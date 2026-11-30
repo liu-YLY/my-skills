@@ -27,7 +27,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 
 | Skill | 版本 | 功能 | MCP Server |
 |---|---|---|---|
-| **testing-bundle** | v3.7.0 | bundle 入口，8 个专业子 skill 路由 + 10 条混合意图链 | - |
+| **testing-bundle** | v3.8.0 | bundle 入口，8 个专业子 skill + 用例执行路由 + 11 条混合意图链 | - |
 | test-strategy-engineer | v1.3.3 | 项目级风险矩阵、按风险分层、契约验证和准入准出 | - |
 | test-case-engineer | v9.16.0 | 需求评审 + 功能用例生成 + 脚本校验闸门 + 10 维度用例评审 + 规模化/干系人评审方案 | review-checker v0.4.1（可选） |
 | performance-test-engineer | v1.2.7 | 负载设计、发起与完成口径、证据驱动的瓶颈定位 | - |
@@ -36,12 +36,12 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | change-impact-analyzer | v1.5.4 | 固定 PR 版本或分析本地 diff，从业务调用链给出影响、测试内容和方式 | - |
 | test-data-generator | v1.1.1 | 可重复离线造数、边界配方、关联与场景验收、JSON/JSONL/CSV 独立校验 | - |
 | [frontend-test-preparation](plugins/testing/skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 前端导航索引、增量维护与单需求测试准备（链 9 协同，亦可单独调用） | - |
-| [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.4.1 | 执行已有用例、续跑回归、按章程探索与暂停交接（独立调用） | - |
+| [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.4.1 | 执行已有用例、续跑回归、按章程探索与暂停交接（可直接调用，也可由 bundle 路由） | - |
 | [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | — | 将已有测试材料整理为离线 HTML 评审看板，支持四种业务视图和用例双向定位（独立调用） | - |
 
-> 上表中 **testing-bundle** 为 bundle 入口，按用户意图把请求路由到 8 个专业子 skill；**frontend-test-preparation** 仅在明确要求读前端代码、定位入口或维护页面索引时接入，普通「测试前端功能」仍由 test-case-engineer 处理。评审看板随测试插件安装，作为独立 skill 直接调用。
+> 上表中 **testing-bundle** 为 bundle 入口，按用户意图把请求路由到 8 个专业子 skill 或用例执行；**frontend-test-preparation** 仅在明确要求读前端代码、定位入口或维护页面索引时接入，普通「测试前端功能」仍由 test-case-engineer 处理。用例执行与评审看板随测试插件安装，可独立调用，执行类请求也可经 bundle 路由。
 
-**10 条混合意图链**：
+**11 条混合意图链**：
 - 链 1：Bug 分析 + 补充用例 → bug-analyzer → case-engineer
 - 链 2：测试策略 + 分层用例 → strategy → case-engineer
 - 链 3：性能测试 + 瓶颈定位 → performance（内部完成）
@@ -52,21 +52,23 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 - 链 8：编写/修订用例→离线数据准备 → case-engineer → test-data-generator
 - 链 9：前端测试准备→用例编写 → frontend-test-preparation → case-engineer
 - 链 10：需求评审→用例生成 → case-engineer（需求评审）→ case-engineer（用例生成）
+- 链 11：评审→执行 → case-engineer 评审模式 → test-case-executor
 
 已有用例或组合矩阵只需准备数据时，直接使用 test-data-generator，保留用例编号与固定维度。数据校验通过只表示已声明约束通过，系统执行仍为 `not_run`。
 
 #### 路由型 Skill：testing-bundle 的任务转发场景
 
-`testing-bundle` 自身不产出测试内容，只负责**意图判断与上下文转交**。8 个子 skill 都能独立使用，因此并非所有请求都需要经过 bundle。
+`testing-bundle` 自身不产出测试内容，只负责**意图判断与上下文转交**。9 个能力都能独立使用，因此并非所有请求都需要经过 bundle。
 
 | 场景 | 由谁处理 | 说明 |
 |---|---|---|
 | 意图单一且明确（只想生成用例 / 只想分析 Bug / 只想定位瓶颈） | 直连对应子 skill | runtime 直接命中子 skill，bundle 不介入 |
 | 请求同时包含多个动作（如「分析 Bug 并补充用例」「评审用例并验证覆盖缺口」） | bundle 按混合意图链串联 | 按业务依赖顺序转交，一次授权内连续执行 |
-| 目标模糊或用户明确要求路由（"不确定用哪个测试能力"） | bundle 追问后路由 | 先列出 8 个能力与适用场景，不默认选择 |
+| 目标模糊或用户明确要求路由（"不确定用哪个测试能力"） | bundle 追问后路由 | 先列出 9 个能力与适用场景，不默认选择 |
 | 只给了代码改动，要影响范围 / 回归测试内容 | bundle 路由到 change-impact-analyzer | 不因出现「测试内容」自动转为完整用例生成 |
 | 只说了「测试前端功能 / 测这个页面」 | bundle 路由到 test-case-engineer | 仅明确要求读前端代码、定位入口或维护页面索引时才转 frontend-test-preparation |
 | 已有用例只要求造数或校验文件 | bundle 路由到 test-data-generator | 出现「用例 / 状态 / 并发」不自动触发用例生成、状态机建模或性能测试 |
+| 已有用例只要求执行/续跑/探索 | bundle 路由到 test-case-executor | 不重新生成或评审用例，不把执行记录写成正式用例通过 |
 
 **路由判定顺序**：提取意图三要素（对象 / 动作 / 交付物）→ 命中混合意图链则按链执行 → 未命中查单意图路由表 → 仍无法判断则追问（🔴 CHECKPOINT）。
 
@@ -94,7 +96,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | "评审用例 + 验证覆盖缺口" | test-case-engineer → change-impact-analyzer | 链 6 |
 | "编写用例 + 生成对应测试数据" | test-case-engineer → test-data-generator | 链 8 |
 | "读前端代码准备 + 编写用例" | frontend-test-preparation → test-case-engineer | 链 9 |
-| "我要做测试，但不知道该用哪个能力" | 追问，列出 8 个能力供选择 | 模糊意图 |
+| "我要做测试，但不知道该用哪个能力" | 追问，列出 9 个能力供选择 | 模糊意图 |
 
 ### Wechat Formatter（微信公众号排版）
 
@@ -122,7 +124,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-review-board | 86 | 2,531 | 8,625 | 6 |
 | test-strategy-engineer | 33 | 893 | 6,344 | 5 |
-| testing-bundle | 122 | 3,389 | 7,174 | 3 |
+| testing-bundle | 106 | 2,870 | 7,077 | 3 |
 | wechat-formatter | 169 | 4,026 | — | 29 |
 
 默认路径按主模式估算；test-case-engineer 另有 requirement-review ≈ 4,863、review ≈ 11,537 token；test-case-executor 另有 exploration ≈ 2,982 token。

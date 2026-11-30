@@ -1,6 +1,6 @@
 # Testing Bundle Skill
 
-> 测试能力 bundle 入口：统一路由到 8 个专业子 skill，覆盖策略、用例、性能、缺陷根因、状态机、变更影响、前端测试准备和离线测试数据。
+> 测试能力 bundle 入口：统一路由到 8 个专业子 skill 和用例执行，覆盖策略、用例、执行、性能、缺陷根因、状态机、变更影响、前端测试准备和离线测试数据。
 
 ## 简介
 
@@ -8,7 +8,7 @@ Testing Bundle 是一个元 skill（meta skill），本身不实现具体测试�
 
 ### 为什么需要 Bundle
 
-插件包含 8 个可独立使用的专业 skill：
+插件包含 8 个专业子 skill 和 1 个用例执行 skill（可独立调用，也可经 bundle 路由）：
 - `test-strategy-engineer`：专注项目级测试策略
 - `test-case-engineer`：专注功能用例生成与用例评审（含规模化评审与干系人评审方案）
 - `performance-test-engineer`：专注性能测试方案与瓶颈定位
@@ -17,10 +17,11 @@ Testing Bundle 是一个元 skill（meta skill），本身不实现具体测试�
 - `change-impact-analyzer`：从实际业务解释代码改动影响，生成测试内容与方式，需求和用例可选
 - `frontend-test-preparation`：读前端代码建立导航索引，把需求映射到入口、角色、数据与检查点
 - `test-data-generator`：根据项目字段、规则、关联与场景生成离线数据，或独立校验已有 JSON/JSONL/CSV
+- `test-case-executor`：执行已有用例、续跑回归或按章程实际探索，保存现场证据并回填结果
 
 用户提出"测试相关"请求时，可能需要其中任何一个，也可能多个协同。Bundle 解决三个问题：
 1. **统一入口**：用户无需预先判断该用哪个 skill
-2. **混合意图协同**：自动编排多 skill 协同流程（10 条混合意图链）
+2. **混合意图协同**：自动编排多 skill 协同流程（11 条混合意图链）
 3. **依赖关系管理**：显式声明 bug-analyzer 对 test-case-engineer 知识库的依赖、state-machine-test-engineer 对可选 state-machine MCP Server 的依赖、test-case-engineer 评审模式对可选 review-checker MCP Server 的依赖
 
 ## 子 skill 说明
@@ -35,10 +36,11 @@ Testing Bundle 是一个元 skill（meta skill），本身不实现具体测试�
 | [change-impact-analyzer](../change-impact-analyzer/) | 代码变更影响分析 | 业务路径 → 改动影响 → 测试内容与方式 → 报告 |
 | [frontend-test-preparation](../frontend-test-preparation/) | 前端测试准备 | 导航索引 → 单需求映射 → 运行核实（条件具备时）→ 交接 |
 | [test-data-generator](../test-data-generator/) | 离线数据生成与校验 | 整理 profile → inspect → generate/validate → 文件与独立校验报告 |
+| [test-case-executor](../test-case-executor/) | 已有用例执行与按章程探索 | 逐例执行/续跑 → 取证与回填；探索按章程记录发现 |
 
 ## 路由规则
 
-完整路由规则、意图解析三要素、10 条混合意图链、使用示例与反例黑名单见 [SKILL.md](SKILL.md)（唯一权威源，不在本 README 重复维护）。单一意图直接调用专业 Skill；已有用例仅准备数据时直接调用 test-data-generator，不重新生成用例。
+完整路由规则、意图解析三要素、九路单意图路由、11 条混合意图链、使用示例与反例黑名单见 [SKILL.md](SKILL.md)（唯一权威源，不在本 README 重复维护）。单一意图直接调用专业 Skill；已有用例执行/续跑/探索走 test-case-executor，仅准备数据时直接调用 test-data-generator，不重新生成用例。
 
 ## 安装方式
 
@@ -54,7 +56,8 @@ skills/
 ├── state-machine-test-engineer/ ← 子 skill（状态机测试）
 ├── change-impact-analyzer/      ← 子 skill（变更影响分析，链 6 协同）
 ├── frontend-test-preparation/   ← 子 skill（前端测试准备，链 9 协同）
-└── test-data-generator/         ← 子 skill（离线数据生成/校验，链 8 协同）
+├── test-data-generator/         ← 子 skill（离线数据生成/校验，链 8 协同）
+└── test-case-executor/          ← 用例执行（可独立调用，也可经 bundle 路由）
 ```
 
 获得完整测试能力，bundle 自动路由，无需用户判断该用哪个子 skill。
@@ -69,6 +72,7 @@ skills/
 - 只需变更影响分析 → 仅安装 `change-impact-analyzer`
 - 只需前端测试准备 → 仅安装 `frontend-test-preparation`
 - 只需离线造数/校验 → 仅安装 `test-data-generator`，按其 [运行指南](../test-data-generator/integrations/quickstart.md) 准备 Python 依赖；无需 MCP
+- 只需已有用例执行/续跑/探索 → 仅安装 `test-case-executor`
 - 不安装 `testing-bundle` 时，用户需自行判断该用哪个子 skill
 
 ## 知识库依赖
@@ -87,7 +91,7 @@ testing-bundle/
 ├── README.md                      # 本说明文档
 ├── CHANGELOG.md                   # 版本变更记录
 ├── knowledge/
-│   ├── mixed-intent-chains.md     # 10 条混合意图链详细步骤流
+│   ├── mixed-intent-chains.md     # 11 条混合意图链详细步骤流
 │   ├── routing-fallbacks.md       # 失败模式、上下文 schema 与路由/安装反例
 │   └── usage-examples.md          # 11 个典型路由演示对话与首次上手引导
 └── test-prompts.json              # 路由验证 prompt
@@ -108,3 +112,4 @@ testing-bundle/
 - [change-impact-analyzer](../change-impact-analyzer/) - 变更影响分析子 skill（链 6 协同使用，亦可单独使用）
 - [frontend-test-preparation](../frontend-test-preparation/) - 前端测试准备子 skill（链 9 协同使用，亦可单独使用）
 - [test-data-generator](../test-data-generator/) - 离线测试数据生成与校验子 skill（链 8 协同使用，亦可单独使用）
+- [test-case-executor](../test-case-executor/) - 已有用例执行、续跑与按章程探索 skill

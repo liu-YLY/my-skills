@@ -6,9 +6,11 @@
 
 | 触发条件 | 一线修复 | 仍失败兜底 |
 |----------|----------|------------|
-| 意图不明确（含「测试」但未指明策略/用例/性能/Bug/状态机/变更/前端/数据） | 追问并列出 8 个子 skill 能力（🔴 CHECKPOINT） | 持续追问，不默认路由；仅用户明确「你来决定」时默认 test-case-engineer，并在首行标注 |
+| 意图不明确（含「测试」但未指明策略/用例/执行/性能/Bug/状态机/变更/前端/数据） | 追问并列出 9 个能力（8 个专业子 skill + 用例执行）（🔴 CHECKPOINT） | 持续追问，不默认路由；仅用户明确「你来决定」时默认 test-case-engineer，并在首行标注 |
+| 已有用例执行与评审混淆 | 按动作分流：评审→test-case-engineer；执行/续跑/探索→test-case-executor；两者都有→链 11（先评审后执行） | 仍不明时追问要评审结论还是执行记录（🔴 CHECKPOINT） |
+| test-case-executor 未安装 | 提示安装并给出安装命令；交付执行计划与取证要求，不代执行 | 标注「子 skill 不可用」，不把计划或离线演练写成真实执行结果 |
 | 混合意图判定争议（如「防御性用例反推」边界模糊） | 有实际故障证据先诊断，再转生成用例；只有用例质量问题直接进用例修订 | 用户明确只要用例时直接 test-case-engineer |
-| 子 skill 未安装 | 提示安装对应 skill 并给安装命令 | 标注「子 skill 不可用」，给方向性模板：bug-analyzer 五步定位；case-engineer 四阶段；strategy 五阶段；performance 四阶段；state-machine 五阶段；frontend 五步 |
+| 子 skill 未安装 | 提示安装对应 skill 并给安装命令 | 标注「子 skill 不可用」，给方向性模板：bug-analyzer 五步定位；case-engineer 四阶段；strategy 五阶段；performance 四阶段；state-machine 五阶段；frontend 五步；其余按其自身说明 |
 | 评审类意图歧义（用例评审/评审方案/覆盖度汇报/规模化） | 按交付物：问题清单 → R2 评审；对外材料 → 评审方案；>100 条或排期 → 规模化 | 仍不明确则追问要意见、材料还是抽样方案（🔴 CHECKPOINT） |
 | 混合协同失败（上游完成但下游不可用） | 输出上游中间产物，提示手动转交或自行处理 | 标注「协同中断」，仅输出上游报告，中间产物按 schema 作附录 |
 | 子 skill 执行失败 | 捕获错误，回 bundle 层报告原因 | 提示直接调用子 skill 重试，或降级为方向性模板 |
@@ -49,5 +51,5 @@
 
 | # | 反模式 | 替代做法 |
 |---|--------|----------|
-| 1 | 只装 bundle 不装子 skill | 整体安装 testing plugin（bundle + 8 个子 skill） |
+| 1 | 只装 bundle 不装子 skill | 整体安装 testing plugin（含 bundle 与全部测试 skill） |
 | 2 | bug-analyzer 单独安装不告知降级 | 安装时提示「缺陷模式库会降级，同时安装 test-case-engineer 获得完整能力」 |

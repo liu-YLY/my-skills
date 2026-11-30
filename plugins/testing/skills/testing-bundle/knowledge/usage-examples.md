@@ -34,7 +34,7 @@ testing-bundle:
 
 ### 示例 3：意图不明确（追问）
 
-🔴 **CHECKPOINT · 意图不明确时强制追问**：不得"默认路由"，必须列出 7 个子 skill 的能力让用户选择。
+🔴 **CHECKPOINT · 意图不明确时强制追问**：不得"默认路由"，必须列出 9 个能力让用户选择。
 
 ```
 用户：我有个测试相关的问题
@@ -44,12 +44,14 @@ testing-bundle:
   → 追问用户：
     "请告诉我您需要哪类帮助：
      A. 项目级测试策略（test-strategy-engineer）
-     B. 生成测试用例（test-case-engineer）
-     C. 性能测试方案/瓶颈定位（performance-test-engineer）
-     D. 分析 Bug 根因（bug-analyzer）
-     E. 状态机驱动的状态型需求测试（state-machine-test-engineer）
-     F. 变更影响分析（change-impact-analyzer）
-     G. 离线测试数据生成/校验（test-data-generator）"
+     B. 用例生成与评审（test-case-engineer）
+     C. 前端测试准备（frontend-test-preparation）
+     D. Bug 根因（bug-analyzer）
+     E. 性能测试方案/瓶颈定位（performance-test-engineer）
+     F. 状态机驱动的状态型需求测试（state-machine-test-engineer）
+     G. 变更影响分析（change-impact-analyzer）
+     H. 离线测试数据生成/校验（test-data-generator）
+     I. 已有用例执行/续跑/按章程探索（test-case-executor）"
 ```
 
 ### 示例 4：测试策略（自动路由到 strategy）
@@ -164,12 +166,41 @@ testing-bundle:
 
 只含「测这个页面」等普通用例信号时不进入链 9，直接路由 test-case-engineer。
 
+### 示例 12：执行已有用例（直接路由到 test-case-executor）
+
+```
+用户：把这批已有用例在新环境跑一轮，逐例回填结果和证据，不新增用例
+
+testing-bundle:
+  → 意图判断：已有用例 + 执行（交付物=执行记录）
+  → 路由到 test-case-executor
+  → 逐例执行、保存现场证据并回填；按章程探索时另记发现
+  → 输出执行记录、证据缺口与未执行项
+```
+
+只评审不执行走 test-case-engineer；执行中发现问题按证据转交，不把执行记录写成正式用例通过。
+
+### 示例 13：评审 → 执行（链 11）
+
+```
+用户：先评审这批用例的可执行性，再把可执行的部分跑一轮并回填结果
+
+testing-bundle:
+  → 意图判断：评审 + 执行（混合）
+  → 按链 11 先路由 test-case-engineer 评审，标出不可执行项与 P0/P1 待确认
+  → CHECKPOINT 展示评审结论与可执行范围
+  → 转交 test-case-executor 执行可执行范围并回填
+  → 输出评审结论 + 执行记录 + 未执行项
+```
+
+P0 未澄清或用例不可执行时先修订/保留待确认，不执行问题用例；评审结论与执行记录分开交付。
+
 ## 快速上手
 
-1. 确认已安装 8 个子 skill（test-strategy-engineer / test-case-engineer / performance-test-engineer / bug-analyzer / state-machine-test-engineer / change-impact-analyzer / frontend-test-preparation / test-data-generator）
+1. 确认已安装 9 个可路由能力（test-strategy-engineer / test-case-engineer / frontend-test-preparation / bug-analyzer / performance-test-engineer / state-machine-test-engineer / change-impact-analyzer / test-data-generator / test-case-executor）；评审看板为独立 skill，不在 bundle 路由清单
 2. 混合、模糊或明确要求路由的请求触发 testing-bundle；单一意图直接使用对应 Skill
-3. bundle 按意图三要素与八路路由决策表判断意图并路由到对应子 skill
-4. 混合意图按对应链路执行（10 条链），转交点披露依据并按既有授权继续
+3. bundle 按意图三要素与九路路由决策表判断意图并路由到对应子 skill
+4. 混合意图按对应链路执行（11 条链），转交点披露依据并按既有授权继续
 5. 子 skill 执行具体任务并输出结果
 6. state-machine-test-engineer 可选安装配套 MCP Server 进入增强模式（v0.8.5 协议层 stdio + HTTP 已端到端联调验证，安装后增强模式可用；详见 [state-machine-test-engineer/integrations/quickstart.md](../../state-machine-test-engineer/integrations/quickstart.md)）
 7. test-case-engineer 评审模式可选安装配套 review-checker MCP Server 进入增强模式（详见 [review-checker README](https://github.com/liu-YLY/my-skills/blob/main/plugins/testing/mcp-servers/review-checker/README.md)）

@@ -8,7 +8,7 @@
 
 | Plugin | 版本 | 类别 | 简介 | 包含 skill 数 |
 |---|---|---|---|---|
-| [testing](./testing/) | v3.7.0 | testing | 策略 / 用例 / 性能 / Bug 根因 / 状态机 / 变更影响 / 前端测试准备 / 离线测试数据 / 用例执行 / 评审看板 | 11（1 路由入口 + 8 子 skill + 2 个独立 skill：用例执行、评审看板），另含 2 个可选 MCP Server |
+| [testing](./testing/) | v3.8.0 | testing | 策略 / 用例 / 性能 / Bug 根因 / 状态机 / 变更影响 / 前端测试准备 / 离线测试数据 / 用例执行 / 评审看板 | 11（1 路由入口 + 9 个可路由能力 + 独立评审看板），另含 2 个可选 MCP Server |
 | [wechat-formatter](./wechat-formatter/) | v3.0.16 | content | 微信公众号排版：6 种风格 + 高级排版模块 + HTML 生成 | 1 |
 
 ## 安装方式
