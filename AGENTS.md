@@ -121,6 +121,11 @@ git checkout -b feat/xxx
 - 备份分支：`backup/[pre-xxx]`（大范围重构前必须创建）
   - 示例：`backup/pre-refactor-auth`
 
+- **推送至远程的分支名必须语义明确**：体现变更类型、对象（skill / 模块）和版本或目的，能直接从分支名判断内容
+  - 示例：`feat/test-case-executor-v0.4.1`、`fix/token-expiry`
+- **禁止**推送无语义的自动生成名（如 `trae/agent-xxxx`、`tmp`、`test`、`dev`）
+- 推送前用 `git branch --show-current` 核对分支名；不符合命名规则时先重命名再推送
+
 ### 分支生命周期
 
 - Feature 分支存活时间**不得超过 2 天**；超过则必须拆分为更小的增量

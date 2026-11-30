@@ -52,13 +52,13 @@ npx skills add liu-YLY/my-skills --list
 
 **场景 1：安装所有 skill（推荐）**
 ```bash
-# 包含测试插件的 10 个 skill 和 wechat-formatter，共 11 个 skill
+# 包含测试插件和 wechat-formatter 的全部 skill
 npx skills add liu-YLY/my-skills --skill '*' -g -y
 ```
 
 **场景 2：仅安装测试能力 bundle**
 ```bash
-# 安装测试插件全部 10 个 skill，含独立评审看板
+# 安装测试插件全部 skill
 npx skills add liu-YLY/my-skills \
   --skill 'testing-bundle' \
   --skill 'test-strategy-engineer' \
@@ -69,6 +69,7 @@ npx skills add liu-YLY/my-skills \
   --skill 'change-impact-analyzer' \
   --skill 'test-data-generator' \
   --skill 'frontend-test-preparation' \
+  --skill 'test-case-executor' \
   --skill 'test-review-board' \
   -g -y
 ```
@@ -107,7 +108,7 @@ Claude Code 用户可通过原生 `/plugin` 命令，按 plugin 粒度一键安�
 /plugin marketplace add liu-YLY/my-skills
 
 # 步骤 2：安装测试能力 bundle
-# 含 testing-bundle、8 个路由子 skill 和独立评审看板
+# 含 testing-bundle、8 个路由子 skill、用例执行和独立评审看板
 /plugin install testing-bundle@my-skill-marketplace
 
 # 步骤 3：安装微信公众号排版 skill（可选）
@@ -153,6 +154,7 @@ cp -r plugins/testing/skills/state-machine-test-engineer ~/.claude/skills/
 cp -r plugins/testing/skills/change-impact-analyzer ~/.claude/skills/
 cp -r plugins/testing/skills/test-data-generator ~/.claude/skills/
 cp -r plugins/testing/skills/frontend-test-preparation ~/.claude/skills/
+cp -r plugins/testing/skills/test-case-executor ~/.claude/skills/
 cp -r plugins/testing/skills/test-review-board ~/.claude/skills/
 
 # 示例：复制 wechat-formatter

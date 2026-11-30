@@ -262,10 +262,10 @@ def check_plugin_readme_skill_versions(plugin_root: Path, skills_dir: Path) -> l
         if not expected:
             continue
         # Match "skill-name vX.Y.Z" or "[skill-name](path) ... vX.Y.Z"
-        # in README (architecture diagram, capability matrix).
+        # on the same line (architecture diagram, capability matrix).
         # Allows optional markdown link syntax and separator chars between
         # the skill name and the version number.
-        pattern = rf'{re.escape(skill_name)}(?:\]\([^)]*\))?[^\d]*v(\d+\.\d+\.\d+)'
+        pattern = rf'{re.escape(skill_name)}(?:\]\([^)]*\))?[^\d\n]*v(\d+\.\d+\.\d+)'
         for m in re.finditer(pattern, content):
             found = m.group(1)
             if found != expected:

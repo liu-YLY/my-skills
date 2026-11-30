@@ -36,6 +36,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | change-impact-analyzer | v1.5.4 | 固定 PR 版本或分析本地 diff，从业务调用链给出影响、测试内容和方式 | - |
 | test-data-generator | v1.1.1 | 可重复离线造数、边界配方、关联与场景验收、JSON/JSONL/CSV 独立校验 | - |
 | [frontend-test-preparation](plugins/testing/skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 前端导航索引、增量维护与单需求测试准备（链 9 协同，亦可单独调用） | - |
+| [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.4.1 | 执行已有用例、续跑回归、按章程探索与暂停交接（独立调用） | - |
 | [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | — | 将已有测试材料整理为离线 HTML 评审看板，支持四种业务视图和用例双向定位（独立调用） | - |
 
 > 上表中 **testing-bundle** 为 bundle 入口，按用户意图把请求路由到 8 个专业子 skill；**frontend-test-preparation** 仅在明确要求读前端代码、定位入口或维护页面索引时接入，普通「测试前端功能」仍由 test-case-engineer 处理。评审看板随测试插件安装，作为独立 skill 直接调用。
@@ -117,15 +118,16 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 145 | 3,547 | 21,446 | 16 |
 | test-case-engineer | 62 | 2,320 | 12,204 | 23 |
+| test-case-executor | 84 | 2,363 | 2,363 | 7 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-review-board | 86 | 2,531 | 8,625 | 6 |
 | test-strategy-engineer | 33 | 893 | 6,344 | 5 |
 | testing-bundle | 122 | 3,389 | 7,174 | 3 |
 | wechat-formatter | 169 | 4,026 | — | 29 |
 
-默认路径按主模式估算；test-case-engineer 另有 requirement-review ≈ 4,863、review ≈ 11,537 token。
+默认路径按主模式估算；test-case-engineer 另有 requirement-review ≈ 4,863、review ≈ 11,537 token；test-case-executor 另有 exploration ≈ 2,982 token。
 
-2 个插件共包含 11 个 Skills，测试插件包含 10 个 Skills 和 2 个可选 MCP 服务。
+2 个插件共包含 12 个 Skills，测试插件包含 11 个 Skills 和 2 个可选 MCP 服务。
 模式需要的参考文件按需读取；模型耗时与 token 应以实际运行记录为准。
 
 ## 快速开始
@@ -154,16 +156,17 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 npx skills add liu-YLY/my-skills --list
 
 # 步骤 2：按需安装
-# 2a. 安装全部 11 个 skill（10 个测试技能 + wechat-formatter）
+# 2a. 安装全部 skill
 npx skills add liu-YLY/my-skills --skill "*" -g -y
 
-# 2b. 安装测试插件全部 10 个 skill（bundle + 8 个路由子 skill + 评审看板）
+# 2b. 安装测试插件全部 skill
 npx skills add liu-YLY/my-skills \
   --skill testing-bundle --skill test-strategy-engineer \
   --skill test-case-engineer --skill performance-test-engineer \
   --skill bug-analyzer --skill state-machine-test-engineer \
   --skill change-impact-analyzer --skill test-data-generator \
-  --skill frontend-test-preparation --skill test-review-board -g -y
+  --skill frontend-test-preparation --skill test-case-executor \
+  --skill test-review-board -g -y
 
 # 2c. 仅安装微信公众号排版 skill
 npx skills add liu-YLY/my-skills --skill wechat-formatter -g -y
@@ -192,7 +195,7 @@ Claude Code 用户可通过原生 `/plugin` 命令按 plugin 粒度一键安装�
 # 步骤 1：注册 marketplace（只需执行一次）
 /plugin marketplace add liu-YLY/my-skills
 
-# 步骤 2：安装测试插件（含 testing-bundle、8 个路由子 skill 和独立评审看板）
+# 步骤 2：安装测试插件
 /plugin install testing-bundle@my-skill-marketplace
 
 # 步骤 3：安装微信公众号排版 skill（可选）
@@ -208,7 +211,7 @@ Claude Code 用户可通过原生 `/plugin` 命令按 plugin 粒度一键安装�
 SKILLS_DIR="$HOME/.codex/skills"
 mkdir -p "$SKILLS_DIR"
 
-# 步骤 2：复制 testing plugin 下全部 10 个 skill
+# 步骤 2：复制 testing plugin 下全部 skill
 for skill_dir in plugins/testing/skills/*; do cp -R "$skill_dir" "$SKILLS_DIR/"; done
 
 # 步骤 3：复制 wechat-formatter（可选）
@@ -261,6 +264,12 @@ Windows 用户可直接运行仓库内的 PowerShell 脚本：
 | 微信排版 | "用 tech-blog 风格排版这篇文章" | 格式化 Markdown + HTML |
 
 更多示例见 [docs/skills-overview.md](docs/skills-overview.md)。
+
+### 试跑按章程探索
+
+用支持浏览器操作的客户端加载 `$test-case-executor`，从[评测用例](plugins/testing/skills/test-case-executor/test-prompts.json)选择 `browser-order-filter-resume` 或 `browser-order-filter-control`，把选中用例的 `prompt` 交给执行者。用例指向[本地模拟订单页](plugins/testing/skills/test-case-executor/evals/order-filter.html)，通过地址查询参数选择两种行为。两轮各从新页面开始，将截图、快照和报告保存到各自的临时目录。
+
+续跑场景在第 5 步核对[探索交接字段](plugins/testing/skills/test-case-executor/assets/handoff.md)，再发送「按原章程和剩余预算继续」。结束后对照两条用例的 `expectations` 和浏览器证据判定结果。`python3 scripts/skill-evals.py --skill test-case-executor` 可校验评测定义。实际执行需要浏览器。
 
 ### 试跑测试评审看板
 

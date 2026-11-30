@@ -71,6 +71,7 @@ my-skill/
 │   │   │   │   ├── README.md
 │   │   │   │   ├── knowledge/     # diff-modes / cross-impact-analysis / report-template / anti-patterns
 │   │   │   │   └── test-prompts.json
+│   │   │   ├── test-case-executor/ # 独立用例执行与按章程探索
 │   │   │   ├── test-review-board/  # 独立评审看板，含 HTML 样板、JSON 示例、生成与校验脚本
 │   │   │   └── test-data-generator/  # 离线数据生成与校验 v1.1.1（链 8 协同，亦可独立使用）
 │   │   │       ├── SKILL.md       # profile 整理、生成/校验模式与交付边界

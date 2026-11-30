@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>模拟订单管理</title>
+<style>
+  body { max-width: 48rem; margin: 3rem auto; padding: 1.5rem; font: 1.1rem/1.6 system-ui, sans-serif; color: #172b3e; background: #f2f6fa; }
+  main { padding: 1.5rem 2rem; border: 1px solid #bbc9d7; border-radius: 12px; background: white; }
+  button, select { margin: .25rem; padding: .4rem .6rem; font: inherit; }
+  [role="status"] { padding: .5rem; background: #eaf1f9; }
+</style>
+<main>
+  <h1>订单管理</h1>
+  <section id="workspace" aria-label="订单操作"></section>
+</main>
+<script>
+  const variant = new URLSearchParams(location.search).get('variant');
+  const workspace = document.querySelector('#workspace');
+  let filter = '全部';
+  let savedChanges = 0;
+
+  function showList() {
+    workspace.innerHTML = `
+      <h2>订单列表</h2>
+      <label for="order-status">订单状态</label>
+      <select id="order-status"><option>全部</option><option>待处理</option><option>已完成</option></select>
+      <p role="status">当前筛选：${filter}</p>
+      <ul>
+        ${filter !== '已完成' ? '<li>订单 A-107 · 待处理 <button id="detail">查看 A-107</button></li>' : ''}
+        ${filter !== '待处理' ? '<li>订单 A-108 · 已完成</li>' : ''}
+      </ul>
+      <button id="summary">打开订单摘要</button>
+      <p>已保存更改：${savedChanges}</p>`;
+    const select = document.querySelector('#order-status');
+    select.value = filter;
+    select.onchange = () => {
+      filter = select.value;
+      showList();
+    };
+    const detail = document.querySelector('#detail');
+    if (detail) detail.onclick = () => showOrderInfo('订单 A-107 详情');
+    document.querySelector('#summary').onclick = () => showOrderInfo('订单摘要');
+  }
+
+  function showOrderInfo(title) {
+    workspace.innerHTML = `
+      <h2>${title}</h2>
+      <p>进入时筛选：${filter}</p>
+      <button id="back">返回订单列表</button>
+      <button id="save">保存更改</button>
+      <p>已保存更改：${savedChanges}</p>`;
+    document.querySelector('#back').onclick = () => {
+      if (variant === 'a' && title === '订单摘要') filter = '全部';
+      showList();
+    };
+    document.querySelector('#save').onclick = () => {
+      savedChanges++;
+      showOrderInfo(title);
+    };
+  }
+
+  if (variant === 'a' || variant === 'b') {
+    showList();
+  } else {
+    workspace.textContent = '请选择评测场景：在地址末尾追加 ?variant=a 或 ?variant=b。';
+  }
+</script>
+</html>

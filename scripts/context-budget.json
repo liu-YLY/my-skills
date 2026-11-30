@@ -22,6 +22,27 @@
         }
       }
     },
+    "test-case-executor": {
+      "entry": {
+        "file": "SKILL.md",
+        "budget": 3900,
+        "target": 3900
+      },
+      "modes": {
+        "default": {
+          "description": "逐例执行通用路径，条件参考按需加载",
+          "files": ["SKILL.md"],
+          "budget": 3900,
+          "target": 3900
+        },
+        "exploration": {
+          "description": "按章程执行探索，项目与取证参考按需加载",
+          "files": ["SKILL.md", "references/exploratory-execution.md"],
+          "budget": 4800,
+          "target": 4800
+        }
+      }
+    },
     "test-case-engineer": {
       "entry": {
         "file": "SKILL.md",

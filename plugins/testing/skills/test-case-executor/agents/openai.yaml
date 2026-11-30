@@ -1,0 +1,4 @@
+interface:
+  display_name: "用例执行"
+  short_description: "执行既有用例或按章程探索，保存现场证据、结果和待续事项"
+  default_prompt: "使用 $test-case-executor 执行指定的已有测试用例，优先复用数据，保存真实证据并回填结果。"
