@@ -18,7 +18,7 @@
 | [performance-test-engineer](skills/performance-test-engineer/) | v1.2.7 | 子 skill | 负载设计、发起与完成统计、证据驱动的瓶颈定位（资源与架构层） |
 | [bug-analyzer](skills/bug-analyzer/) | v1.2.4 | 子 skill | Bug 根因分析（代码逻辑层）：五步定位法 / 鱼骨图 / 5 Whys |
 | [state-machine-test-engineer](skills/state-machine-test-engineer/) | v1.7.7 | 子 skill | 状态机驱动的状态型需求测试：10 类场景穷举 |
-| [change-impact-analyzer](skills/change-impact-analyzer/) | v1.5.4 | 协同 skill | 固定 PR 版本，沿业务链路说明改动影响和测试方式（链 6 协同，可独立使用） |
+| [change-impact-analyzer](skills/change-impact-analyzer/) | v1.6.0 | 协同 skill | 固定 PR 版本，分列改动范围与影响范围，沿业务链路说明测试方式（链 6 协同，可独立使用） |
 | [test-data-generator](skills/test-data-generator/) | v1.1.1 | 子 skill | 项目规则配置 → 可重复数据、边界与异常配方 → 场景验收与独立文件校验 |
 | [frontend-test-preparation](skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 子 skill | 前端导航索引、需求入口和测试前置（链 9） |
 | [test-case-executor](skills/test-case-executor/SKILL.md) | v0.4.1 | 可独立调用 / bundle 可路由 | 逐例执行、回归续跑、按章程探索与暂停交接 |

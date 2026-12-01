@@ -66,7 +66,7 @@ my-skill/
 │   │   │   ├── frontend-test-preparation/  # 前端测试准备（链 9 协同）
 │   │   │   │   ├── SKILL.md       # 分层索引、增量更新与单需求映射
 │   │   │   │   └── references/handoff-template.md
-│   │   │   ├── change-impact-analyzer/  # 变更影响分析师 v1.5.4（链 6 协同，亦可独立使用）
+│   │   │   ├── change-impact-analyzer/  # 变更影响分析师 v1.6.0（链 6 协同，亦可独立使用）
 │   │   │   │   ├── SKILL.md       # 入口、固定 PR 快照与按需追踪
 │   │   │   │   ├── README.md
 │   │   │   │   ├── knowledge/     # diff-modes / cross-impact-analysis / report-template / anti-patterns
