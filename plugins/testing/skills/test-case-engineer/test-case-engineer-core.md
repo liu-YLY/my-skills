@@ -92,9 +92,10 @@
 
 **输出**：以 `### TC_{模块}_{功能}_{序号}: 标题` 块承载（表格仅限块内同构 P2/P3 数据组，**严禁整表罗列全部用例**）。
 
-1. **三轮生成**：核心正反向用例 → 补齐未覆盖测试点 → 补命中高危特征的防御性用例（若有产品知识，注入校验规则、状态路径与场景模板）。
-2. **来源与审核诚实**：AI 生成标 `source: ai-generated`、人工补充标 `source: manual`；未经真实人工审阅，状态固定写 `not-reviewed`。
-3. **落笔硬约束**：
+1. **首稿即自然表达**：首次起草前读 [knowledge/writing-rules.md](knowledge/writing-rules.md)「自然表达规则」与 [knowledge/writing-examples.md](knowledge/writing-examples.md) 改写对照，用执行人平时的完整句子写清账号、条件、动作与观察点。
+2. **三轮生成**：核心正反向用例 → 补齐未覆盖测试点 → 补命中高危特征的防御性用例（若有产品知识，注入校验规则、状态路径与场景模板）。
+3. **来源与审核诚实**：AI 生成标 `source: ai-generated`、人工补充标 `source: manual`；未经真实人工审阅，状态固定写 `not-reviewed`。
+4. **落笔硬约束**：
    - 过 [knowledge/scope-discipline.md](knowledge/scope-discipline.md) 淘汰门：禁无依据服务故障、禁虚构夹具/可控时钟、禁同兜底逻辑按状态码机械裂变、禁把查配置/问口径写成用例。
    - 守 [knowledge/writing-rules.md](knowledge/writing-rules.md) 槽位与红线：单条数据自包含（禁外置 `test-data` 暗号表）；前置只写客观业务状态（禁默认无干扰废话、禁取证动作、禁过程叮嘱、禁裸写底表列名）；业务结果禁冠 `步骤 N：` 前缀、禁写防作弊说教与免责备注；单条有效汉字 **≤60 字、最多 1 个分号**，输出前逐句执行**删词脱水测试**。
    - 待确认场景单列，不混入可执行用例；体量大时按 10–15 条分批生成。
@@ -115,6 +116,7 @@ python $SKILL_ROOT/scripts/validate_cases.py <用例文件>
 ### 2. J 类语义自检与独立盲评
 
 - **常规自检**：测试点全覆盖或有裁剪理由；每条可指回需求/变更点；预期可直接判 Pass/Fail 且与实际步骤对应；全文术语动词统一；等价场景已合并；优先级有业务风险依据（**不为凑固定比例增删或调级**）。
+- **独立阅读检查**：逐条单独读前置、步骤和预期，不翻上一条用例也能知道用什么账号、满足什么条件、操作什么、看到什么算通过；需要猜的句子当场改写，并核对改写前后的条件、数量和结果一致。
 - **独立盲评触发**：交付外部团队/正式测试计划、含 P0 用例或总数 >20 条时，调用 `test-case-reviewer` agent 或在新上下文按 [knowledge/review-rubric.md](knowledge/review-rubric.md)（J1–J9）只看产物盲评；修订回填后**必须重跑 `validate_cases.py`**。效率报告按需见 [knowledge/efficiency-metrics.md](knowledge/efficiency-metrics.md)，脚本排障见 [knowledge/anti-patterns.md](knowledge/anti-patterns.md)。
 
 ## 模式切换
