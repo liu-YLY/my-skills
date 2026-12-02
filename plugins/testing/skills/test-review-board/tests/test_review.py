@@ -104,6 +104,26 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(len(generated["lanes"]), 1 + max(n["lane"] for n in generated["nodes"]))
         self.assertTrue(all(not lane["name"] for lane in generated["lanes"]))
 
+    def test_decision_branches_have_one_parent_and_label(self):
+        data = load_data(ROOT / "assets/decision-example.json")
+        _, gaps = render(data)
+        self.assertEqual(gaps, [])
+        data["edges"][0].pop("label")
+        with self.assertRaisesRegex(ValueError, "分支.*条件 label"):
+            render(data)
+        data["edges"][0]["label"] = "未支付"
+        data["edges"].append(dict(a="paid", b="manual", label="额外路径"))
+        with self.assertRaisesRegex(ValueError, "只能有一个上级"):
+            render(data)
+
+    def test_timeline_marks_time_without_requiring_edges(self):
+        data = load_data(ROOT / "assets/timeline-example.json")
+        _, gaps = render(data)
+        self.assertEqual(gaps, [])
+        data["nodes"][-1].pop("time")
+        with self.assertRaisesRegex(ValueError, "expiry 缺少时间标记"):
+            render(data)
+
     def test_all_points_can_be_empty(self):
         self.data["points"] = []
         _, gaps = render(self.data)

@@ -86,6 +86,7 @@ footer{display:flex;gap:15px;justify-content:space-between;align-items:baseline;
 .case-trace:hover{background:#dfeaff;text-decoration:underline}.case-content{padding:4px 12px 10px;background:#f7f9fc}
 .case-field{padding:10px 10px 4px}.case-field h3{font-size:12px;line-height:1.6;font-weight:700;color:#345777;margin-bottom:6px}.case-field h3 small{font-weight:500;font-size:11px;color:#5c6f85;margin-left:8px}
 .case-field ol{padding-left:1.4em;font-size:14px;line-height:1.75}.case-field li+li{margin-top:5px}
+.case-field.case-outcome{margin:9px 0 2px;padding:9px 10px;border-left:3px solid #7095d2;border-radius:4px;background:#edf4ff}
 .case-state{display:inline-block;font-size:11px;color:#7b552b;background:#f5e9d7;margin:0 7px 0 0;padding:1px 5px;border-radius:3px}
 .case-shell.deferred .case-head{background:#faf7f1;color:#766752}
 @media(max-width:780px){.case-panel{position:relative;inset:auto;height:min(82vh,760px);height:min(82dvh,760px);min-height:340px}.point-list{max-height:58vh;overflow:auto}.case-head{font-size:13px;padding-right:77px}.case-trace{right:5px;font-size:11px;padding:3px 5px}.drawer-header,.drawer-body{padding-inline:10px}.drawer-foot{padding-inline:11px}.case-field{padding-inline:3px}.point-entry-top{gap:7px}.view-cases{padding:6px 7px}}
@@ -97,6 +98,7 @@ footer{display:flex;gap:15px;justify-content:space-between;align-items:baseline;
 .case-card[open]>.case-head .close-label{display:inline}
 .case-head:hover .case-toggle-hint,.case-head:focus-visible .case-toggle-hint{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:780px){.case-head{padding-right:124px}.case-toggle-hint{right:84px;font-size:11px}}
+@media(max-width:520px){.case-head{padding-right:52px}.case-toggle-hint{right:10px}.case-shell>.case-trace{position:static;display:flex;width:fit-content;margin:5px 0 0 auto;min-height:34px}}
 @media print{.case-toggle-hint{display:none}.case-head{padding-right:12px}}
 
 .coverage-panel,.sources-panel{margin:12px 0;padding:10px 14px;border:1px solid #e2d5b9;border-radius:8px;background:#fffbf2;font-size:13px;line-height:1.6}
@@ -139,10 +141,18 @@ footer{display:flex;gap:15px;justify-content:space-between;align-items:baseline;
 .transition-target .edge-label{pointer-events:auto}.transition-target:hover .edge,.transition-target:focus-visible .edge{stroke:#1f56d6;stroke-width:4}
 .state-mode .graph-node rect{rx:21px}.state-mode .graph-node.terminal rect{fill:#e8f4ed;stroke:#71a28c}
 .state-mode .graph-node.selected rect{stroke:#2357c6;fill:#dceaff}
+.graph-node.decision-node:not(.selected):not(:hover):not(:focus-visible) rect{fill:#fff4e4;stroke:#be8b4d;stroke-dasharray:none}
+.graph-node .decision-mark{font-size:12px;font-weight:670;fill:#764514;text-anchor:start}
+.timeline-axis,.timeline-tick{stroke:#a5b9d4;stroke-width:2}
+.timeline-dot{fill:#fff;stroke:#6289c3;stroke-width:2}.graph-node.selected .timeline-dot{fill:#2658b4;stroke:#2658b4}
+.graph-node .timeline-label{font-size:13px;font-weight:670;fill:#345777;text-anchor:end;pointer-events:auto}
+@media(max-width:1050px){.review-mode-timeline .graph-view svg{min-width:0}}
 .case-original{margin:9px 3px 2px;color:#526782;font-size:12px;line-height:1.6}
 .case-original>summary{cursor:pointer}.case-original pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;padding:9px;background:#fff}
-.source-dialog{border:1px solid var(--border);border-radius:10px;padding:20px;width:min(520px,calc(100% - 24px));color:var(--ink);box-shadow:0 10px 40px #152b4736}
-.source-dialog::backdrop{background:#10284355}.source-dialog h2{font-size:17px;margin:0 0 9px}.source-dialog p{font-size:13px;line-height:1.65;overflow-wrap:anywhere}.source-dialog form{text-align:right;margin-top:13px}
+.source-dialog{border:1px solid var(--border);border-radius:10px;padding:18px;width:min(560px,calc(100% - 24px));max-height:calc(100vh - 32px);color:var(--ink);box-shadow:0 10px 40px #152b4736}
+.source-dialog::backdrop{background:#10284355}.source-dialog h2{font-size:17px;margin:0 0 9px;overflow-wrap:anywhere}
+.source-dialog p{padding:10px 12px;border-radius:6px;background:#f4f7fb;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.source-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:13px}.source-actions form{margin-inline-start:auto}.source-actions .tool{min-height:36px}
 @media(max-width:780px){
  .hero .intro{font-size:12px}.hero{padding-bottom:7px}.hero-meta{gap:4px 10px}
  .top nav a:first-child{display:inline}.top nav a{font-size:11px}.top nav{gap:6px}.top{gap:6px}
@@ -541,14 +551,15 @@ footer{display:flex;gap:15px;justify-content:space-between;align-items:baseline;
   </section>
 </section></div>
 <details id="sources-panel" class="sources-panel" hidden><summary id="source-count"></summary><ul id="source-list"></ul></details><footer><p id="provenance"></p><a id="md"></a></footer></main>
-<dialog class="source-dialog" id="source-dialog" aria-labelledby="source-title"><h2 id="source-title"></h2><p id="source-location"></p><a id="source-document" class="small-link" target="_blank" rel="noopener">打开来源材料</a><form method="dialog"><button class="tool">关闭</button></form></dialog>
+<dialog class="source-dialog" id="source-dialog" aria-labelledby="source-title"><h2 id="source-title"></h2><p id="source-location"></p><div class="source-actions"><a id="source-document" class="small-link" target="_blank" rel="noopener">打开来源材料</a><form method="dialog"><button class="tool" autofocus>关闭</button></form></div></dialog>
 <script>
 'use strict';
 const data = JSON.parse(document.getElementById('review-data').textContent);
 const $ = id => document.getElementById(id);
 const mode = data.view || ('rules' in data ? 'rules' : data.lanes.length > 1 ? 'swimlane' : 'flow');
 const rulesMode = mode === 'rules', stateMode = mode === 'state', swimlane = mode === 'swimlane';
-const businessTitle = {swimlane:'业务泳道图',flow:'业务流程图',state:'业务状态图',rules:'业务规则表'}[mode];
+const timeline = mode === 'timeline', decision = mode === 'decision';
+const businessTitle = {swimlane:'业务泳道图',flow:'业务流程图',state:'业务状态图',rules:'业务规则表',decision:'业务决策树',timeline:'业务时间线'}[mode];
 const board = document.querySelector('.board');
 const smallScreen = matchMedia('(max-width:780px)');
 const paneButtons = [...document.querySelectorAll('#mobile-views button')];
@@ -563,6 +574,8 @@ $('mobile-views').hidden=rulesMode;$('flow').hidden=rulesMode;$('rules-board').h
 $('business-tab').textContent=businessTitle;$('graph-title').textContent=businessTitle;
 $('view').setAttribute('aria-label',businessTitle+'，F 切换视图');
 if(stateMode){$('main-line').textContent='状态转移';$('alt-line').textContent='拒绝或恢复';}
+if(decision){$('main-line').textContent='条件路径';$('alt-line').textContent='备选分支';$('alt-line').hidden=!data.edges.some(e=>e.alt);}
+if(timeline){$('main-line').textContent='已知业务依赖';$('main-line').hidden=!data.edges.length;$('alt-line').hidden=!data.edges.some(e=>e.alt);}
 const stageMap = new Map(data.stages.map(s=>[s.id,s]));
 const nodeMap = new Map(data.nodes.map(n=>[n.id,n]));
 for(const point of data.points)point.nodes??=[];
@@ -572,7 +585,7 @@ const transitionMap = new Map(stateMode?data.edges.map(edge=>[edge.id,edge]):[])
 const anchorMap = rulesMode?ruleMap:transitionMap;
 const anchorPrefix = rulesMode?'r-':'t-';
 const anchorLabel = rulesMode?'规则':'转移';
-const traceLabel = rulesMode?'定位规则':stateMode?'定位状态图':'定位流程';
+const traceLabel = {rules:'定位规则',state:'定位状态图',decision:'定位决策树',timeline:'定位时间线'}[mode]||'定位流程';
 const anchorField = rulesMode?'rule_ids':'transition_ids';
 function anchorsOf(p,c){
   if(c?.[anchorField])return c[anchorField];
@@ -681,7 +694,7 @@ function coverageGaps(){
   }
   for(const n of data.nodes){
     if(!linked.has(n.id)&&!n.no_test_reason)add('node_without_point',n.id,n.title+'尚无直接关联的测试点','n-'+n.id);
-    if(data.nodes.length>1&&!incident.has(n.id))add('disconnected_node',n.id,n.title+'与其他流程节点未连通','n-'+n.id);
+    if(!timeline&&data.nodes.length>1&&!incident.has(n.id))add('disconnected_node',n.id,n.title+'与其他流程节点未连通','n-'+n.id);
   }
   for(const p of data.points){
     if(mode==='rules'&&!anchored.has(p.id))add('point_without_rule',p.id,p.title+'尚未定位规则','p-'+p.id);
@@ -772,7 +785,8 @@ function wrapLabel(str,limit,maxLines=Infinity) {
   kept[maxLines-1]=Array.from(last).slice(0,-1).join('')+'…';
   return kept;
 }
-const width=Math.max(1,data.lanes.length)*280, height=Math.max(0,...data.nodes.map(n=>n.row))*124+218;
+const laneWidth=timeline?400:280, axisX=127;
+const width=Math.max(1,data.lanes.length)*laneWidth, height=Math.max(0,...data.nodes.map(n=>n.row))*124+218;
 const denseGraph=data.edges.length>12||data.nodes.length>10;
 const graph=svg('svg',{class:'diagram'+(stateMode?' state-mode':'')+(denseGraph?' dense-labels':''),viewBox:'0 0 '+width+' '+height,role:'group','aria-label':businessTitle+'，可用键盘或鼠标选择'});
 $('view').append(graph);$('view').style.setProperty('--natural',width+'px');
@@ -786,7 +800,11 @@ if(swimlane)data.lanes.forEach((lane,i)=>{
  graph.append(svg('rect',{x,y:0,width:280,height,fill:i%2?'#ffffff':'#f5f8fd'}),svg('line',{x1:x,y1:0,x2:x,y2:height,stroke:'#dce4ef'}),svg('rect',{x,y:0,width:280,height:74,fill:'#edf3fb'}),svg('title',{},lane.name+' · '+lane.note),svg('text',{x:x+140,y:31,class:'lane-label','text-anchor':'middle'},name),svg('text',{x:x+140,y:54,class:'lane-note','text-anchor':'middle'},note));
 });
 if(swimlane)graph.append(svg('line',{x1:0,y1:74,x2:width,y2:74,stroke:'#cbd7e7'}));
-for(const n of data.nodes)boxes.set(n.id,{x:39+n.lane*280,y:(swimlane?108:64)+n.row*124,w:202,h:74});
+for(const n of data.nodes)boxes.set(n.id,{x:(timeline?151:39)+n.lane*laneWidth,y:(swimlane?108:64)+n.row*124,w:202,h:74});
+if(timeline&&data.nodes.length){
+ const moments=[...boxes.values()].map(b=>b.y+b.h/2);
+ graph.append(svg('line',{x1:axisX,x2:axisX,y1:Math.min(...moments),y2:Math.max(...moments),class:'timeline-axis'}));
+}
 const rowStep=124, nodeW=202, nodeH=74, topBase=swimlane?108:64;
 const pairCounts=new Map();
 for(const edge of data.edges){
@@ -863,8 +881,9 @@ function autoRoute(edge,pairIndex=0,pairCount=1) {
  else if(ax===bx)add([vExit,vEntry]);
  add([hExit,[bx,ay],[bx,by-dirY*b.h/2]]);
  add([[ax,ay+dirY*a.h/2],[ax,by],[bx-dirX*b.w/2,by]]);
- const midY=(vExit[1]+vEntry[1])/2;
- add([vExit,[ax,midY],[bx,midY],vEntry]);
+ const midY=(vExit[1]+vEntry[1])/2, split=[vExit,[ax,midY],[bx,midY],vEntry];
+ if(decision&&b.y-a.y===rowStep)return {path:pathFromPoints(split),labelAt:[(ax+bx)/2,midY],points:split};
+ add(split);
  const rowMax=Math.max(0,...data.nodes.map(n=>n.row));
  const rowA=Math.round((a.y-topBase)/rowStep), rowB=Math.round((b.y-topBase)/rowStep);
  const gutters=new Set([topBase+rowMax*rowStep+nodeH+26]);
@@ -878,9 +897,9 @@ function autoRoute(edge,pairIndex=0,pairCount=1) {
    const tx=bx>ax?b.x-26:b.x+b.w+26, ex=bx>ax?b.x:b.x+b.w;
    add([[ax,sy],[ax,g],[tx,g],[tx,by],[ex,by]]);
  }
- const laneA=Math.floor(ax/280), laneB=Math.floor(bx/280);
+ const laneA=Math.floor(ax/laneWidth), laneB=Math.floor(bx/laneWidth);
  const columns=new Set([a.x-26,a.x+a.w+26,b.x-26,b.x+b.w+26]);
- for(let k=Math.min(laneA,laneB)+1;k<Math.max(laneA,laneB);k++)columns.add(k*280);
+ for(let k=Math.min(laneA,laneB)+1;k<Math.max(laneA,laneB);k++)columns.add(k*laneWidth);
  for(const xg of columns){
    if(xg>a.x-4&&xg<a.x+a.w+4)continue;
    if(xg>b.x-4&&xg<b.x+b.w+4)continue;
@@ -1020,17 +1039,27 @@ for(const edge of data.edges){
  lines.push({edge,path,caption,target,points:route.points,manual:route.manual});
 }
 const stepNumbers=orderedSteps();
+const outgoingCounts=new Map();
+if(decision)for(const edge of data.edges)outgoingCounts.set(edge.a,(outgoingCounts.get(edge.a)||0)+1);
 for(const n of data.nodes){
- const b=boxes.get(n.id),a=svg('a',{id:'diagram-'+n.id,href:'#n-'+n.id,class:'graph-node '+n.kind,'aria-label':(swimlane?data.lanes[n.lane].name+'，':'')+n.title+'，查看关联测试点'});
- a.append(svg('title',{},n.title+' · '+n.note),svg('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:8}));
+ const branch=decision&&outgoingCounts.get(n.id)>1;
+ const context=timeline?n.time+'，':swimlane?data.lanes[n.lane].name+'，':branch?'判断，':'';
+ const b=boxes.get(n.id),a=svg('a',{id:'diagram-'+n.id,href:'#n-'+n.id,class:'graph-node '+n.kind+(branch?' decision-node':''),'aria-label':context+n.title+'，查看关联测试点'});
+ a.append(svg('title',{},context+n.title+' · '+n.note),svg('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:8}));
+ if(branch)a.append(svg('text',{x:b.x,y:b.y-9,class:'decision-mark'},'判断'));
+ if(timeline){
+   const center=b.y+b.h/2, words=wrapLabel(n.time,8,2);
+   a.append(svg('line',{x1:axisX,x2:b.x,y1:center,y2:center,class:'timeline-tick'}),svg('circle',{cx:axisX,cy:center,r:5,class:'timeline-dot'}));
+   words.forEach((word,i)=>a.append(svg('text',{x:axisX-13,y:center+(i-(words.length-1)/2)*17+4,class:'timeline-label'},word)));
+ }
  const names=wrapLabel(n.title,12,2),notes=wrapLabel(n.note,15,2);
  let y=b.y+(b.h-(names.length*18+notes.length*15+3))/2+14;
  for(const s of names){a.append(svg('text',{x:b.x+b.w/2,y,class:'nt'},s));y+=18;}
  y+=2;for(const s of notes){a.append(svg('text',{x:b.x+b.w/2,y,class:'nd'},s));y+=15;}
  const badgeX=b.x+5,badgeY=b.y+5;
  a.dataset.step=n.id;
- if(!stateMode){
-   a.setAttribute('aria-label','流程第 '+stepNumbers.get(n.id)+' 步，'+a.getAttribute('aria-label'));
+ if(!stateMode&&!timeline){
+   a.setAttribute('aria-label',(decision?'决策第 ':'流程第 ')+stepNumbers.get(n.id)+' 步，'+a.getAttribute('aria-label'));
    a.append(svg('circle',{cx:badgeX,cy:badgeY,r:12,class:'badge','aria-hidden':true}),svg('text',{x:badgeX,y:badgeY,class:'badge-label','aria-hidden':true},stepNumbers.get(n.id)));
  }
  const label=[n.changed?'本期变化':'',factLabels[n.fact_status]||''].filter(Boolean).join(' · ');
@@ -1052,7 +1081,6 @@ const strip = $('lane-strip');
 const modeButtons = [...document.querySelectorAll('#view-modes button')];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const fullBox = {x:0, y:0, w:width, h:height};
-const laneWidth = 280;
 const stripLabels = (swimlane?data.lanes:[]).map(lane => {
   const label = el('span','',lane.name);
   strip.append(label);
@@ -1294,9 +1322,10 @@ function nodeChips(ids,key) {
   for(const id of ids) {
     const a=el('a','step-chip');
     a.href=href(key,id);a.dataset.step=id;
-    a.title=stateMode?'定位状态 '+nodeMap.get(id).title:'定位流程第 '+stepNumbers.get(id)+' 步';
-    if(!stateMode)a.append(el('b','',stepNumbers.get(id)));
-    a.append(el('span','',nodeMap.get(id).title));
+    const node=nodeMap.get(id);
+    a.title=timeline?'定位时间 '+node.time:stateMode?'定位状态 '+node.title:(decision?'定位决策第 ':'定位流程第 ')+stepNumbers.get(id)+' 步';
+    if(!stateMode&&!timeline)a.append(el('b','',stepNumbers.get(id)));
+    a.append(el('span','',timeline?node.time+' · '+node.title:node.title));
     group.append(a);
   }
   return group;
@@ -1340,7 +1369,7 @@ function updateDisclosureButton() {
   const toggle=$('toggle-cases');
   toggle.hidden=cards.length<=1;
   toggle.disabled=!cards.length;
-  toggle.textContent=cards.some(card=>card.open)?'收起全部用例':'展开全部用例';
+  toggle.textContent=cards.length&&cards.every(card=>card.open)?'收起全部用例':'展开全部用例';
   document.querySelector('.drawer-controls').hidden=$('previous-point').hidden&&$('next-point').hidden&&toggle.hidden;
 }
 function caseField(title,values,caption) {
@@ -1367,7 +1396,11 @@ function caseCard(c,open,skip) {
   const content=el('div','case-content');
   if(c.unmapped_reason)content.append(note('未映射原因',[c.unmapped_reason]));
   if(c.annotation||c.deferred)content.append(note(c.deferred?'待删除 · 不参与执行':'本条用例的评审口径',[c.annotation||'保留此条评审记录。']));
-  if(!c.deferred)content.append(caseField('前置条件',c.pre),caseField('测试步骤',c.steps,c.summary?'业务操作摘要':''),caseField('预期结果',c.expected));
+  if(!c.deferred){
+    const outcome=caseField('预期结果',c.expected);
+    outcome.classList.add('case-outcome');
+    content.append(caseField('前置条件',c.pre),caseField('测试步骤',c.steps,c.summary?'业务操作摘要':''),outcome);
+  }
   const sources=evidence(c,skip,false);
   if(sources.childElementCount)content.append(sources);
   if(c.original_case){
@@ -1578,8 +1611,9 @@ for(const [control,delta] of [['previous-point',-1],['next-point',1]]){
   });
 }
 $('toggle-cases').addEventListener('click',()=>{
-  const expand=!drawerBody.querySelector('.case-card[open]');
-  for(const card of drawerBody.querySelectorAll('.case-card'))card.open=expand;
+  const cards=[...drawerBody.querySelectorAll('.case-card')];
+  const expand=cards.some(card=>!card.open);
+  for(const card of cards)card.open=expand;
   updateDisclosureButton();
 });
 drawerBody.addEventListener('toggle',updateDisclosureButton,true);
@@ -1699,11 +1733,18 @@ function render(move=false){
  document.querySelectorAll('.graph-legend .direct').forEach(e=>e.hidden=!directIds.size);
  document.querySelectorAll('.graph-legend .route').forEach(e=>e.hidden=!trace.path.size);
  document.querySelectorAll('.graph-legend .nearby').forEach(e=>e.hidden=!nearby.length);
+ if(timeline){
+   const legend=document.querySelector('.graph-legend');
+   legend.hidden=[...legend.children].every(item=>item.hidden);
+ }
  activeId=primaryList[0] || (isStage?data.nodes.find(n=>stageNodes.has(n.id))?.id:null);
  frameIds=(currentHighlight.length||directIds.size)?[...new Set([...primaryList,...directIds,...trace.via,...nearby])]:(isStage?[...stageNodes]:[]);
  focusCoreIds=(currentHighlight.length||directIds.size)?[...new Set([...primaryList,...directIds])]:[];
  focusViaIds=new Set([...trace.via].filter(id=>!primaryIds.has(id)&&!directIds.has(id)));
- const locationLabel=id=>stateMode?nodeMap.get(id).title:'第 '+stepNumbers.get(id)+' 步 '+nodeMap.get(id).title;
+ const locationLabel=id=>{
+   const node=nodeMap.get(id);
+   return timeline?node.time+' · '+node.title:stateMode?node.title:'第 '+stepNumbers.get(id)+' 步 '+node.title;
+ };
  const directNames=[...directIds].map(locationLabel);
  $('graph-info').textContent=anchor?(stateMode?'当前转移　':'当前规则　')+nodeMap.get(anchor.a).title+' → '+nodeMap.get(anchor.b).title+' · '+anchor.label:
    primaryList.length?'当前对象　'+primaryList.map(locationLabel).join('、')+(directNames.length?' · 直接关联　'+directNames.join('、'):'')+(nearby.length?' · 上下游　'+nearby.length+' 个节点':''):

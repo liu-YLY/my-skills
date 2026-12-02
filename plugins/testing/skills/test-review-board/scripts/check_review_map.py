@@ -85,18 +85,18 @@ def presentation(data):
         view = "rules" if "rules" in data else (
             "swimlane" if len(lanes) > 1 else "flow"
         )
-    if view not in ("swimlane", "flow", "state", "rules"):
-        raise ValueError("view 应为 swimlane、flow、state 或 rules")
+    if view not in ("swimlane", "flow", "state", "rules", "decision", "timeline"):
+        raise ValueError("view 应为 swimlane、flow、state、rules、decision 或 timeline")
     return view
 
 
 def with_layout(data):
     view = presentation(data)
     result = {"nodes": [], "edges": [], "lanes": [], **data, "view": view}
-    if view in ("flow", "state") and not result["lanes"]:
+    if view in ("flow", "state", "decision", "timeline") and not result["lanes"]:
         columns = [node.get("lane") for node in index_rows(result, "nodes").values()]
         if any(type(column) is not int or column < 0 for column in columns):
-            raise ValueError("单流程图和状态图的节点 lane 应为从 0 开始的列坐标")
+            raise ValueError("节点 lane 应为从 0 开始的列坐标")
         result["lanes"] = [{"name": ""} for _ in range(max(columns, default=0) + 1)]
     return result
 
@@ -113,6 +113,8 @@ def normalize_viewer(data):
         raise ValueError("规则表使用 rules 记录条件与结果")
     if data["view"] != "rules" and (not lanes or not nodes):
         raise ValueError("业务图至少需要一个布局列和节点")
+    if data["view"] == "timeline" and len(lanes) != 1:
+        raise ValueError("时间线应使用单列，所有节点 lane 为 0")
     if any(not isinstance(lane, dict) or not isinstance(lane.get("name"), str) for lane in lanes):
         raise ValueError("每条泳道应有 name 字符串")
     occupied = set()
@@ -126,6 +128,8 @@ def normalize_viewer(data):
         if (lane, row) in occupied:
             raise ValueError(f"{ident} 与其他节点占用相同的 lane、row")
         occupied.add((lane, row))
+        if data["view"] == "timeline" and (not isinstance(node.get("time"), str) or not node["time"].strip()):
+            raise ValueError(f"{ident} 缺少时间标记 time")
         if node.get("source") is not None:
             check_refs(ident, "source", [node["source"]], {**stages, **points})
         if "step" in node:
@@ -298,7 +302,7 @@ def coverage_gaps(data, owners):
         ident = node["id"]
         if ident not in linked and not node.get("no_test_reason"):
             add("node_without_point", ident, node["title"] + "尚无直接关联的测试点", "n-" + ident)
-        if len(data["nodes"]) > 1 and ident not in incident:
+        if mode != "timeline" and len(data["nodes"]) > 1 and ident not in incident:
             add("disconnected_node", ident, node["title"] + "与其他节点未连通", "n-" + ident)
     for point in data["points"]:
         ident = point["id"]
@@ -311,6 +315,25 @@ def coverage_gaps(data, owners):
     for case in data.get("orphan_cases", []):
         add("unmapped_case", case["id"], case["title"] + " · " + case["unmapped_reason"], "c-" + case["id"])
     return gaps
+
+
+def validate_decision_tree(nodes, edges):
+    parents, outgoing = set(), {}
+    for edge in edges:
+        start, end = edge["from"], edge["to"]
+        if end in parents or nodes[start]["row"] >= nodes[end]["row"]:
+            raise ValueError("决策树每个分支只能有一个上级，且须指向下方；汇合或回环请用流程图")
+        parents.add(end)
+        outgoing.setdefault(start, []).append(edge)
+    if len(nodes) - len(parents) != 1:
+        raise ValueError("决策树须有一个共同的入口")
+    forks = [branches for branches in outgoing.values() if len(branches) > 1]
+    if not forks:
+        raise ValueError("决策树至少需要一个有多个结果的判断节点")
+    for branches in forks:
+        labels = [edge.get("label") for edge in branches]
+        if any(not isinstance(label, str) or not label.strip() for label in labels):
+            raise ValueError("决策树的每条分支都需要条件 label")
 
 
 def validate(data, quiet=False):
@@ -341,6 +364,9 @@ def validate(data, quiet=False):
             raise ValueError(f"连线 {i} 应为对象")
         for side in ("from", "to"):
             check_refs(f"连线 {i}", side, [edge.get(side)], nodes)
+
+    if viewer and original["view"] == "decision":
+        validate_decision_tree(nodes, edges)
 
     point_nodes = {}
     unresolved = []

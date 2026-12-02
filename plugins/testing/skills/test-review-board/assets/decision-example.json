@@ -1,0 +1,61 @@
+{
+  "view": "decision",
+  "title": "退款处理决策",
+  "context": "虚构示例",
+  "intro": "先核对支付状态，已支付时才继续判断发货状态。",
+  "scope": "仅用于演示评审视图。",
+  "status": "示例 · 未执行",
+  "stages": [
+    {"id": "refund", "title": "退款处理决策", "note": "先核对支付状态，已支付时才继续判断发货状态。"}
+  ],
+  "nodes": [
+    {"id": "paid", "title": "订单已支付？", "note": "退款请求的入口判断", "lane": 1, "row": 0, "kind": "behavior"},
+    {"id": "stop", "title": "提示没有可退金额", "note": "结束本次退款请求", "lane": 0, "row": 1, "kind": "behavior"},
+    {"id": "shipped", "title": "订单已发货？", "note": "检查实际履约状态", "lane": 2, "row": 1, "kind": "behavior"},
+    {"id": "direct", "title": "进入直接退款", "note": "按未发货路径处理", "lane": 1, "row": 2, "kind": "behavior"},
+    {"id": "manual", "title": "进入人工审核", "note": "按已发货路径处理", "lane": 2, "row": 2, "kind": "behavior"}
+  ],
+  "edges": [
+    {"a": "paid", "b": "stop", "label": "未支付"},
+    {"a": "paid", "b": "shipped", "label": "已支付"},
+    {"a": "shipped", "b": "direct", "label": "未发货"},
+    {"a": "shipped", "b": "manual", "label": "已发货"}
+  ],
+  "points": [
+    {
+      "id": "TP-REFUND",
+      "title": "从订单事实找到退款处理结果",
+      "stage": "refund",
+      "nodes": ["paid", "stop", "shipped", "direct", "manual"],
+      "rule": ["未支付提示无可退金额；已支付且未发货进入直接退款，已发货转人工审核。"],
+      "context": [],
+      "reminders": [],
+      "cases": [
+        {
+          "id": "TC-UNPAID",
+          "title": "未支付订单提交退款",
+          "nodes": ["stop"],
+          "pre": ["订单尚未支付。"],
+          "steps": ["提交退款。"],
+          "expected": ["提示没有可退金额。"]
+        },
+        {
+          "id": "TC-DIRECT",
+          "title": "已支付未发货订单提交退款",
+          "nodes": ["direct"],
+          "pre": ["订单已支付且未发货。"],
+          "steps": ["提交退款。"],
+          "expected": ["进入直接退款。"]
+        },
+        {
+          "id": "TC-MANUAL",
+          "title": "已发货订单提交退款",
+          "nodes": ["manual"],
+          "pre": ["订单已支付且已发货。"],
+          "steps": ["提交退款。"],
+          "expected": ["进入人工审核。"]
+        }
+      ]
+    }
+  ]
+}

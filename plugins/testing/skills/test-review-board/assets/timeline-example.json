@@ -1,0 +1,46 @@
+{
+  "view": "timeline",
+  "title": "订单支付时间窗口",
+  "context": "虚构示例",
+  "intro": "核对支付截止前后，订单还可不可以付款。",
+  "scope": "仅用于演示评审视图。",
+  "status": "示例 · 未执行",
+  "stages": [
+    {"id": "payment", "title": "订单支付时间窗口", "note": "核对支付截止前后，订单还可不可以付款。"}
+  ],
+  "nodes": [
+    {"id": "open", "title": "订单进入待支付", "note": "开始计算支付时限", "lane": 0, "row": 0, "kind": "behavior", "time": "创建时"},
+    {"id": "before", "title": "仍可提交付款", "note": "订单仍为待支付", "lane": 0, "row": 1, "kind": "behavior", "time": "截止前"},
+    {"id": "expiry", "title": "拒绝付款", "note": "支付窗口结束", "lane": 0, "row": 2, "kind": "behavior", "time": "截止时及之后"}
+  ],
+  "edges": [],
+  "points": [
+    {
+      "id": "TP-PAY",
+      "title": "支付时间窗口的生效与截止",
+      "stage": "payment",
+      "nodes": ["open", "before", "expiry"],
+      "rule": ["示例口径为截止前可以付款，截止时及之后拒绝付款。"],
+      "context": [],
+      "reminders": [],
+      "cases": [
+        {
+          "id": "TC-BEFORE",
+          "title": "在截止前付款",
+          "nodes": ["before"],
+          "pre": ["订单处于支付窗口内。"],
+          "steps": ["提交付款。"],
+          "expected": ["允许提交付款。"]
+        },
+        {
+          "id": "TC-EXPIRY",
+          "title": "在截止时付款",
+          "nodes": ["expiry"],
+          "pre": ["请求到达时间等于截止时间。"],
+          "steps": ["提交付款。"],
+          "expected": ["拒绝付款。"]
+        }
+      ]
+    }
+  ]
+}
