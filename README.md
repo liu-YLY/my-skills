@@ -37,7 +37,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | change-impact-analyzer | v1.6.0 | 固定 PR 版本或分析本地 diff，分列改动范围与影响范围，从业务调用链给出测试内容和方式 | - |
 | test-data-generator | v1.1.1 | 可重复离线造数、边界配方、关联与场景验收、JSON/JSONL/CSV 独立校验 | - |
 | [frontend-test-preparation](plugins/testing/skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 前端导航索引、增量维护与单需求测试准备（链 9 协同，亦可单独调用） | - |
-| [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.4.1 | 执行已有用例、续跑回归、按章程探索与暂停交接（可直接调用，也可由 bundle 路由） | - |
+| [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.5.0 | 执行已有用例、续跑回归、按章程探索与暂停交接，逐例保存结果截图/按需录屏（可直接调用，也可由 bundle 路由） | - |
 | [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | — | 将已有测试材料整理为离线 HTML 评审看板，支持六种业务视图和用例双向定位（独立调用） | - |
 
 > 上表中 **testing-bundle** 为 bundle 入口，按用户意图把请求路由到 8 个专业子 skill 或用例执行；**frontend-test-preparation** 仅在明确要求读前端代码、定位入口或维护页面索引时接入，普通「测试前端功能」仍由 test-case-engineer 处理。用例执行与评审看板随测试插件安装，可独立调用，执行类请求也可经 bundle 路由。
@@ -121,14 +121,14 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 145 | 3,547 | 21,446 | 16 |
 | test-case-engineer | 62 | 2,320 | 12,548 | 23 |
-| test-case-executor | 84 | 2,363 | 2,363 | 7 |
+| test-case-executor | 84 | 2,415 | 2,415 | 8 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-review-board | 74 | 2,328 | 8,637 | 9 |
 | test-strategy-engineer | 33 | 893 | 6,344 | 5 |
 | testing-bundle | 106 | 2,870 | 7,077 | 3 |
 | wechat-formatter | 169 | 4,026 | — | 29 |
 
-默认路径按主模式估算；test-case-engineer 另有 requirement-review ≈ 4,863、review ≈ 11,537 token；test-case-executor 另有 exploration ≈ 2,982 token。
+默认路径按主模式估算；test-case-engineer 另有 requirement-review ≈ 4,863、review ≈ 11,537 token；test-case-executor 另有 exploration ≈ 3,035 token。
 
 2 个插件共包含 12 个 Skills，测试插件包含 11 个 Skills 和 2 个可选 MCP 服务。
 模式需要的参考文件按需读取；模型耗时与 token 应以实际运行记录为准。
