@@ -8,7 +8,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 
 ### 本次迭代
 
-- **测试评审看板**将已有规则、测试点和用例生成离线 HTML。支持泳道图、单流程图、状态图和规则表，可从业务位置和用例双向定位，查看来源与覆盖缺口。
+- **测试评审看板**将已有规则、测试点和用例生成离线 HTML。支持泳道图、单流程图、状态图、规则表、决策树和时间线，可从业务位置和用例双向定位，查看来源与覆盖缺口。
 - **测试策略、变更影响和性能测试**同步升级。按风险选择测试层和契约方法，按固定 PR 快照分析差异，明确计划与实际发压及完成量的统计口径。三个入口均删减重复流程，参考资料按任务读取。
 - **测试用例工程师**新增自然表达规则：首稿用完整句子写清账号、条件、动作与观察点，阶段 4 增加独立阅读检查。
 
@@ -38,7 +38,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | test-data-generator | v1.1.1 | 可重复离线造数、边界配方、关联与场景验收、JSON/JSONL/CSV 独立校验 | - |
 | [frontend-test-preparation](plugins/testing/skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 前端导航索引、增量维护与单需求测试准备（链 9 协同，亦可单独调用） | - |
 | [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.4.1 | 执行已有用例、续跑回归、按章程探索与暂停交接（可直接调用，也可由 bundle 路由） | - |
-| [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | — | 将已有测试材料整理为离线 HTML 评审看板，支持四种业务视图和用例双向定位（独立调用） | - |
+| [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | — | 将已有测试材料整理为离线 HTML 评审看板，支持六种业务视图和用例双向定位（独立调用） | - |
 
 > 上表中 **testing-bundle** 为 bundle 入口，按用户意图把请求路由到 8 个专业子 skill 或用例执行；**frontend-test-preparation** 仅在明确要求读前端代码、定位入口或维护页面索引时接入，普通「测试前端功能」仍由 test-case-engineer 处理。用例执行与评审看板随测试插件安装，可独立调用，执行类请求也可经 bundle 路由。
 
@@ -123,7 +123,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | test-case-engineer | 62 | 2,320 | 12,548 | 23 |
 | test-case-executor | 84 | 2,363 | 2,363 | 7 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
-| test-review-board | 83 | 2,540 | 8,828 | 8 |
+| test-review-board | 74 | 2,328 | 8,637 | 9 |
 | test-strategy-engineer | 33 | 893 | 6,344 | 5 |
 | testing-bundle | 106 | 2,870 | 7,077 | 3 |
 | wechat-formatter | 169 | 4,026 | — | 29 |

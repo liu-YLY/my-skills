@@ -9,7 +9,7 @@
 | 字段 | 用途与填写方式 |
 | --- | --- |
 | `title`、`context`、`intro`、`scope`、`status`、`provenance` | 页面名称、所属需求、一句话目标、范围、当前状态及来源说明。只写材料支持的事实。 |
-| `view` | 填写 `swimlane`、`flow`、`state` 或 `rules`。旧样板省略时沿用泳道字段或规则表结构推定；状态图请显式指定。 |
+| `view` | 按[选图规则](view-selection.md)填写 `swimlane`、`flow`、`state`、`rules`、`decision` 或 `timeline`。旧稿省略时沿用原推定规则。 |
 | `lanes` | 泳道图的责任方数组，每项包含 `name` 和简短的 `note`。单流程图和状态图可省略，由节点列坐标确定画布。 |
 | `stages` | 讲解环节，包含唯一 `id`、`title`、`note`。数组顺序决定导航顺序。 |
 | `nodes` | 节点具有唯一 `id`、`title`、`note`、从 0 开始的列坐标 `lane` 和行坐标 `row`。流程节点可用 `behavior`、`support` 或 `branch`，状态图终态可用 `terminal`。同一坐标只放一个节点。规则表可省略。 |
