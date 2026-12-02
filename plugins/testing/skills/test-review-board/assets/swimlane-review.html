@@ -86,6 +86,7 @@ footer{display:flex;gap:15px;justify-content:space-between;align-items:baseline;
 .case-trace:hover{background:#dfeaff;text-decoration:underline}.case-content{padding:4px 12px 10px;background:#f7f9fc}
 .case-field{padding:10px 10px 4px}.case-field h3{font-size:12px;line-height:1.6;font-weight:700;color:#345777;margin-bottom:6px}.case-field h3 small{font-weight:500;font-size:11px;color:#5c6f85;margin-left:8px}
 .case-field ol{padding-left:1.4em;font-size:14px;line-height:1.75}.case-field li+li{margin-top:5px}
+.case-field.case-outcome{margin:9px 0 2px;padding:9px 10px;border-left:3px solid #7095d2;border-radius:4px;background:#edf4ff}
 .case-state{display:inline-block;font-size:11px;color:#7b552b;background:#f5e9d7;margin:0 7px 0 0;padding:1px 5px;border-radius:3px}
 .case-shell.deferred .case-head{background:#faf7f1;color:#766752}
 @media(max-width:780px){.case-panel{position:relative;inset:auto;height:min(82vh,760px);height:min(82dvh,760px);min-height:340px}.point-list{max-height:58vh;overflow:auto}.case-head{font-size:13px;padding-right:77px}.case-trace{right:5px;font-size:11px;padding:3px 5px}.drawer-header,.drawer-body{padding-inline:10px}.drawer-foot{padding-inline:11px}.case-field{padding-inline:3px}.point-entry-top{gap:7px}.view-cases{padding:6px 7px}}
@@ -97,6 +98,7 @@ footer{display:flex;gap:15px;justify-content:space-between;align-items:baseline;
 .case-card[open]>.case-head .close-label{display:inline}
 .case-head:hover .case-toggle-hint,.case-head:focus-visible .case-toggle-hint{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:780px){.case-head{padding-right:124px}.case-toggle-hint{right:84px;font-size:11px}}
+@media(max-width:520px){.case-head{padding-right:52px}.case-toggle-hint{right:10px}.case-shell>.case-trace{position:static;display:flex;width:fit-content;margin:5px 0 0 auto;min-height:34px}}
 @media print{.case-toggle-hint{display:none}.case-head{padding-right:12px}}
 
 .coverage-panel,.sources-panel{margin:12px 0;padding:10px 14px;border:1px solid #e2d5b9;border-radius:8px;background:#fffbf2;font-size:13px;line-height:1.6}
@@ -141,8 +143,10 @@ footer{display:flex;gap:15px;justify-content:space-between;align-items:baseline;
 .state-mode .graph-node.selected rect{stroke:#2357c6;fill:#dceaff}
 .case-original{margin:9px 3px 2px;color:#526782;font-size:12px;line-height:1.6}
 .case-original>summary{cursor:pointer}.case-original pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;padding:9px;background:#fff}
-.source-dialog{border:1px solid var(--border);border-radius:10px;padding:20px;width:min(520px,calc(100% - 24px));color:var(--ink);box-shadow:0 10px 40px #152b4736}
-.source-dialog::backdrop{background:#10284355}.source-dialog h2{font-size:17px;margin:0 0 9px}.source-dialog p{font-size:13px;line-height:1.65;overflow-wrap:anywhere}.source-dialog form{text-align:right;margin-top:13px}
+.source-dialog{border:1px solid var(--border);border-radius:10px;padding:18px;width:min(560px,calc(100% - 24px));max-height:calc(100vh - 32px);color:var(--ink);box-shadow:0 10px 40px #152b4736}
+.source-dialog::backdrop{background:#10284355}.source-dialog h2{font-size:17px;margin:0 0 9px;overflow-wrap:anywhere}
+.source-dialog p{padding:10px 12px;border-radius:6px;background:#f4f7fb;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.source-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:13px}.source-actions form{margin-inline-start:auto}.source-actions .tool{min-height:36px}
 @media(max-width:780px){
  .hero .intro{font-size:12px}.hero{padding-bottom:7px}.hero-meta{gap:4px 10px}
  .top nav a:first-child{display:inline}.top nav a{font-size:11px}.top nav{gap:6px}.top{gap:6px}
@@ -541,7 +545,7 @@ footer{display:flex;gap:15px;justify-content:space-between;align-items:baseline;
   </section>
 </section></div>
 <details id="sources-panel" class="sources-panel" hidden><summary id="source-count"></summary><ul id="source-list"></ul></details><footer><p id="provenance"></p><a id="md"></a></footer></main>
-<dialog class="source-dialog" id="source-dialog" aria-labelledby="source-title"><h2 id="source-title"></h2><p id="source-location"></p><a id="source-document" class="small-link" target="_blank" rel="noopener">打开来源材料</a><form method="dialog"><button class="tool">关闭</button></form></dialog>
+<dialog class="source-dialog" id="source-dialog" aria-labelledby="source-title"><h2 id="source-title"></h2><p id="source-location"></p><div class="source-actions"><a id="source-document" class="small-link" target="_blank" rel="noopener">打开来源材料</a><form method="dialog"><button class="tool" autofocus>关闭</button></form></div></dialog>
 <script>
 'use strict';
 const data = JSON.parse(document.getElementById('review-data').textContent);
@@ -1340,7 +1344,7 @@ function updateDisclosureButton() {
   const toggle=$('toggle-cases');
   toggle.hidden=cards.length<=1;
   toggle.disabled=!cards.length;
-  toggle.textContent=cards.some(card=>card.open)?'收起全部用例':'展开全部用例';
+  toggle.textContent=cards.length&&cards.every(card=>card.open)?'收起全部用例':'展开全部用例';
   document.querySelector('.drawer-controls').hidden=$('previous-point').hidden&&$('next-point').hidden&&toggle.hidden;
 }
 function caseField(title,values,caption) {
@@ -1367,7 +1371,11 @@ function caseCard(c,open,skip) {
   const content=el('div','case-content');
   if(c.unmapped_reason)content.append(note('未映射原因',[c.unmapped_reason]));
   if(c.annotation||c.deferred)content.append(note(c.deferred?'待删除 · 不参与执行':'本条用例的评审口径',[c.annotation||'保留此条评审记录。']));
-  if(!c.deferred)content.append(caseField('前置条件',c.pre),caseField('测试步骤',c.steps,c.summary?'业务操作摘要':''),caseField('预期结果',c.expected));
+  if(!c.deferred){
+    const outcome=caseField('预期结果',c.expected);
+    outcome.classList.add('case-outcome');
+    content.append(caseField('前置条件',c.pre),caseField('测试步骤',c.steps,c.summary?'业务操作摘要':''),outcome);
+  }
   const sources=evidence(c,skip,false);
   if(sources.childElementCount)content.append(sources);
   if(c.original_case){
@@ -1578,8 +1586,9 @@ for(const [control,delta] of [['previous-point',-1],['next-point',1]]){
   });
 }
 $('toggle-cases').addEventListener('click',()=>{
-  const expand=!drawerBody.querySelector('.case-card[open]');
-  for(const card of drawerBody.querySelectorAll('.case-card'))card.open=expand;
+  const cards=[...drawerBody.querySelectorAll('.case-card')];
+  const expand=cards.some(card=>!card.open);
+  for(const card of cards)card.open=expand;
   updateDisclosureButton();
 });
 drawerBody.addEventListener('toggle',updateDisclosureButton,true);

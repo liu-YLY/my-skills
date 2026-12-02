@@ -18,7 +18,7 @@
 | `edges` | 用 `a`、`b` 引用起终点，`label` 写触发条件，`alt` 为 true 时显示分支虚线。状态转移还需唯一 `id`，用 `point_ids` 关联测试点。自动连线发生遮挡时，可配对填写 SVG `path` 和坐标 `labelAt`。规则表可省略。 |
 | `rules` | 规则表使用。每行含唯一 `id`、`title`、所属 `stage`、非空条件数组 `conditions`、业务结果 `expected`，以及所关联的 `point_ids`。可填写来源、状态和无需独立测试的理由。 |
 | `points` | 每项有唯一 `id`、`title`、所属 `stage`，以及 `rule`、`context`、`reminders` 三个数组。`rule` 支持字符串和含 `text` 的来源状态对象，另两个为字符串数组。没有补充口径或提醒时用空数组。流程图使用 `nodes` 关联节点；规则或转移已关联时可省略。 |
-| `points[].cases` | 此点下的用例数组，每项有全页唯一 `id`、`title` 和字符串数组 `pre`、`steps`、`expected`。暂无用例时填空数组，页面显示待补项。原用例数和顺序按输入保留。 |
+| `points[].cases` | 此点下的用例数组，每项有全页唯一 `id`、`title` 和字符串数组 `pre`、`steps`、`expected`。暂无用例时填空数组，页面显示待补项。原用例数和顺序按输入保留。缺少前置时写明「原稿未说明，待确认」。 |
 | 用例的可选字段 | `nodes`、`rule_ids` 或 `transition_ids` 细分父点已关联的位置。`annotation` 保留口径，`deferred` 标记待删除，`summary` 标明步骤使用了已有业务摘要，`original_case` 可保留原始字段。 |
 | `sources` | 可选来源数组，每项含 `id`、`title`、`location`。有材料链接时可填写 `url`，支持相对路径。来源通过 `source_ids` 引用。 |
 | `fact_status`、`source_ids`、`changed` | 节点、测试点、用例和规则对象可增量标注事实状态、来源与本期变化。见 [覆盖缺口与来源依据](coverage-sources.md)。 |
