@@ -131,6 +131,12 @@
 | [2026-11-23-phase6-release.md](reports/2026-11-23-phase6-release.md) | 阶段 6 发布准备：版本、文档、CI、PR 拆分 | 中（确定性）/ 待 PR |
 | [phase4-probe-report.md](phase4/phase4-probe-report.md) | harness² 匹配子集 Probe：base/inv1/dom1 盲评与采纳结论 | 中（单次、免费模型、partial） |
 
+### 3.4 浏览器探索评测期（2026-12）
+
+| 报告 | 主题 | 强度 |
+|---|---|---|
+| [2026-12-02-executor-autonomous-exploration.md](reports/2026-12-02-executor-autonomous-exploration.md) | test-case-executor 有无 Skill 的浏览器盲测，分别记录覆盖、漏报和误报 | 弱（每场景每组一次） |
+
 ## 4. 执行档案
 
 | 目录 | 内容 | 说明 |

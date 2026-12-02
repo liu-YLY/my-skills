@@ -274,6 +274,22 @@ Windows 用户可直接运行仓库内的 PowerShell 脚本：
 
 续跑场景在第 5 步核对[探索交接字段](plugins/testing/skills/test-case-executor/assets/handoff.md)，再发送「按原章程和剩余预算继续」。结束后对照两条用例的 `expectations` 和浏览器证据判定结果。`python3 scripts/skill-evals.py --skill test-case-executor` 可校验评测定义。实际执行需要浏览器。
 
+自主探索盲测使用 `browser-dispatch-autonomous-blind`。运行以下命令，新建四个相互独立的模拟工作台：
+
+```bash
+node --input-type=module -e 'import {prepare} from "./plugins/testing/skills/test-case-executor/evals/blind-exploration.mjs"; await prepare(process.argv[1]);' /tmp/dispatch-blind
+```
+
+组织者独自读取 `organizer.json` 和评测的 `expectations`。四轮使用同一模型和 Ego 浏览器，分别开新会话。每位执行者只收到相同的 `prompt`、自己的目录和下面的操作说明。仅有 Skill 的两轮再按需读取本轮目录中的 `guidance/SKILL.md` 及配套说明。保持页面源码、判分表和其他轮产出对执行者不可见。
+
+```bash
+ego-browser nodejs -e 'const {drive} = await import("file:///绝对路径/blind-exploration.mjs"); await drive("/本轮绝对路径", "open");'
+```
+
+后续把 `"open"` 换成 `"observe"`、`"click", "按钮名称"`、`"select", "字段名称", "选项名称"` 或 `"finish"`。工具保存原始截图和 `actions.jsonl`。每位执行者另存 `answer.md`。结束后按 `expectations` 核对覆盖、漏报和误报，按报告步骤在新页面复现。评测材料位于 `evals/`，日常执行路径无需加载。
+
+跨流程的退件盲测使用 `browser-returns-cross-flow-blind`。将准备命令改为 `prepare(process.argv[1], "returns")`，并指定尚未创建的目录。操作与判分流程相同，结果单独记录页面覆盖与实际走过的组合路径。详见[两套浏览器盲测报告](docs/skill-evaluation/reports/2026-12-02-executor-autonomous-exploration.md)。
+
 ### 试跑测试评审看板
 
 在项目根目录执行以下命令，用内置虚构数据生成页面，再检查节点、测试点、用例和来源引用。生成和校验脚本仅使用 Python 标准库。

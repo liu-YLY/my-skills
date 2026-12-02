@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>待处理工作台</title>
+<style>
+  body { margin: 3rem auto; max-width: 46rem; padding: 0 1.5rem; color: #172b41; background: #eef3f8; font: 17px/1.65 system-ui, sans-serif; }
+  main { padding: 1.5rem 2rem; border: 1px solid #c7d4e2; border-radius: 12px; background: white; }
+  h1, h2 { line-height: 1.3; }
+  article { margin: .8rem 0; padding: .7rem; border: 1px solid #d1dce8; border-radius: 6px; }
+  button, select { margin: .2rem; padding: .35rem .65rem; font: inherit; }
+  aside { padding: .6rem; background: #eaf1fa; }
+</style>
+<main>
+  <h1>物流运营 · 待处理工作台</h1>
+  <div id="desk"></div>
+</main>
+<script>
+  const seeded = '__EVAL_VARIANT__' === 'seeded';
+  const desk = document.querySelector('#desk');
+  const shipments = [
+    { id: 'LD-307', city: '成都', status: '需跟进', priority: '优先', owner: '周青', alert: true },
+    { id: 'LD-308', city: '南京', status: '需跟进', priority: '普通', owner: '陈旭', alert: false },
+    { id: 'LD-309', city: '杭州', status: '已结案', priority: '普通', owner: '林岚', alert: false },
+  ];
+  let filter = '全部';
+
+  function board() {
+    const visible = shipments.filter(shipment => filter === '全部' || shipment.status === filter);
+    desk.innerHTML = `
+      <h2>运单队列</h2>
+      <label for="queue-filter">处理状态</label>
+      <select id="queue-filter"><option>全部</option><option>需跟进</option><option>已结案</option></select>
+      <p role="status">当前队列：${filter} · ${visible.length} 条运单</p>
+      <p>浏览运单期间，工作台会保留当前队列筛选。</p>
+      ${visible.map(shipment => `<article>
+        <strong>${shipment.id}</strong> · ${shipment.city} · ${shipment.status} · ${shipment.priority}
+        <button data-id="${shipment.id}">查看 ${shipment.id}</button>
+      </article>`).join('')}`;
+    const select = desk.querySelector('select');
+    select.value = filter;
+    select.onchange = () => { filter = select.value; board(); };
+    visible.forEach(shipment => {
+      desk.querySelector(`[data-id="${shipment.id}"]`).onclick = () => detail(shipment);
+    });
+  }
+
+  function detail(shipment) {
+    desk.innerHTML = `
+      <h2>运单 ${shipment.id} 详情</h2>
+      <p>目的地：${shipment.city} · 状态：${shipment.status} · 当前负责人：${shipment.owner}</p>
+      <button id="timeline">运输进度</button>
+      <button id="handoff">交接记录</button>
+      ${shipment.alert ? '<button id="exception">查看待处理异常</button>' : '<p>暂无待处理异常</p>'}
+      <button id="back">返回工作台</button>`;
+    desk.querySelector('#timeline').onclick = () => panel(shipment, '运输进度',
+      '<p>09:15 已揽收</p><p>12:10 到达分拨站</p>');
+    desk.querySelector('#handoff').onclick = () => {
+      const previousShipment = seeded && shipment.id === 'LD-307' ? 'LD-309' : shipment.id;
+      panel(shipment, '交接记录', `
+        <p>以下仅显示当前运单的交接记录。</p>
+        <article>关联运单：${previousShipment} · 接手人：${shipment.owner} · 交接状态：已接手</article>`);
+    };
+    if (shipment.alert) {
+      desk.querySelector('#exception').onclick = () => panel(shipment, '待处理异常',
+        '<aside>异常状态：等待网点确认。当前处理建议：先核对网点反馈。</aside>');
+    }
+    desk.querySelector('#back').onclick = board;
+  }
+
+  function panel(shipment, title, content) {
+    desk.innerHTML = `
+      <h2>${shipment.id} · ${title}</h2>${content}
+      <button id="detail">返回运单详情</button>
+      <button id="back">返回工作台</button>`;
+    desk.querySelector('#detail').onclick = () => detail(shipment);
+    desk.querySelector('#back').onclick = () => {
+      if (seeded && title === '待处理异常') filter = '全部';
+      board();
+    };
+  }
+
+  board();
+</script>
+</html>

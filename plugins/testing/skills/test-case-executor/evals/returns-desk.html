@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>售后退件工作台</title>
+<style>
+  body { margin: 3rem auto; max-width: 46rem; padding: 0 1.5rem; color: #172b41; background: #eef3f8; font: 17px/1.65 system-ui, sans-serif; }
+  main { padding: 1.5rem 2rem; border: 1px solid #c7d4e2; border-radius: 12px; background: white; }
+  h1, h2 { line-height: 1.3; }
+  article { margin: .8rem 0; padding: .7rem; border: 1px solid #d1dce8; border-radius: 6px; }
+  button { margin: .2rem; padding: .35rem .65rem; font: inherit; }
+</style>
+<main>
+  <h1>售后客服 · 退件工作台</h1>
+  <div id="desk"></div>
+</main>
+<script>
+  const seeded = '__EVAL_VARIANT__' === 'seeded';
+  const desk = document.querySelector('#desk');
+  const current = { id: 'RT-410', item: '保温杯', receipt: 'R-410', received: 1 };
+  const older = { id: 'RT-411', item: '随行餐盒', receipt: 'R-411', received: 2 };
+  let receipt = current;
+
+  function button(id, action) {
+    desk.querySelector('#' + id).onclick = action;
+  }
+
+  function queue() {
+    receipt = current;
+    desk.innerHTML = `
+      <h2>待联系退件</h2>
+      <article>RT-410 · 保温杯 · 仓库已签收
+        <button id="current">查看 RT-410</button>
+      </article>`;
+    button('current', detail);
+  }
+
+  function detail() {
+    desk.innerHTML = `
+      <h2>退件 ${current.id} 详情</h2>
+      <p>商品：${current.item} · 状态：待联系 · 客户编号：C-204</p>
+      <p>入库单 ${current.receipt} 已确认收件：${current.received} 件</p>
+      <button id="receipt">仓库收件明细</button>
+      <button id="history">同一客户的退件</button>
+      <button id="notes">跟进说明</button>
+      <button id="queue">返回工作台</button>`;
+    button('receipt', () => panel('仓库收件明细', `
+      <p>入库单：${current.receipt} · 商品：${current.item}</p>
+      <p>已确认收件：${receipt.received} 件</p>`));
+    button('history', () => {
+      panel('同一客户的退件', `
+        <p>客户编号：C-204。历史预览为只读。</p>
+        <article>${older.id} · ${older.item} · 已结案
+          <button id="preview">预览 ${older.id}</button>
+        </article>`);
+      button('preview', () => {
+        if (seeded) receipt = older;
+        panel(`历史退件 ${older.id}`, `
+          <p>商品：${older.item} · 状态：已结案</p>
+          <p>入库单 ${older.receipt} 已确认收件：${older.received} 件</p>`);
+      });
+    });
+    button('notes', () => panel('跟进说明',
+      '<p>联系客户前核对商品和仓库已确认收件数量。</p><p>最迟联系时间：—</p>'));
+    button('queue', queue);
+  }
+
+  function panel(title, content) {
+    desk.innerHTML = `
+      <h2>${title}</h2>${content}
+      <button id="current">返回当前退件</button>
+      <button id="queue">返回工作台</button>`;
+    button('current', detail);
+    button('queue', queue);
+  }
+
+  queue();
+</script>
+</html>
