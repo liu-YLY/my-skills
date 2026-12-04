@@ -121,14 +121,14 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 145 | 3,547 | 21,446 | 16 |
 | test-case-engineer | 62 | 2,320 | 12,548 | 23 |
-| test-case-executor | 84 | 2,363 | 2,363 | 7 |
+| test-case-executor | 85 | 2,437 | 2,437 | 7 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-review-board | 74 | 2,328 | 8,637 | 9 |
 | test-strategy-engineer | 33 | 893 | 6,344 | 5 |
 | testing-bundle | 106 | 2,870 | 7,077 | 3 |
 | wechat-formatter | 169 | 4,026 | — | 29 |
 
-默认路径按主模式估算；test-case-engineer 另有 requirement-review ≈ 4,863、review ≈ 11,537 token；test-case-executor 另有 exploration ≈ 2,982 token。
+默认路径按主模式估算；test-case-engineer 另有 requirement-review ≈ 4,863、review ≈ 11,537 token；test-case-executor 另有 exploration ≈ 3,056 token。
 
 2 个插件共包含 12 个 Skills，测试插件包含 11 个 Skills 和 2 个可选 MCP 服务。
 模式需要的参考文件按需读取；模型耗时与 token 应以实际运行记录为准。
