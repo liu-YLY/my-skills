@@ -62,14 +62,61 @@ await recordPage(page, mp4Path, async () => {
 
 `skillRecordingModuleUrl` 指向已加载的 Skill 目录下 `scripts/ego-page-recording.mjs` 的绝对 `file:` URL。脚本单独输出录屏路径或采集错误，业务回调的返回值和错误沿用原路径。最终状态是关键证据时，在停止录制前保存该状态的截图，回看录屏确认最后一步已经入镜。
 
+### 运行命令和依赖
+
+| 用途 | 需要什么 | 检查命令 |
+| --- | --- | --- |
+| 截图或录制原生 MP4 | 能正常启动的 Ego Lite 和完整的 Skill 目录。脚本使用 Ego Lite 内置的 Node.js 和标准库 | `ego-browser --version` |
+| 将 MP4 导出为 GIF | 终端的 PATH 上有 FFmpeg，能解码 Ego Lite 原片并编码 GIF | `ffmpeg -version` |
+| 查看分辨率、编码或帧率 | 可选的 FFprobe | `ffprobe -version` |
+
+已在 macOS 的 Ego Lite `0.6.4.28` 和 FFmpeg `8.1.1` 验证。录制 MP4 无需另外安装 Node.js、npm 包、Python 或 FFmpeg。
+
+下面以 macOS 终端为例。把 `skillDir` 替换为仓库或已安装副本中 `test-case-executor` 目录的绝对路径。示例打开随 Skill 提供的本地订单页，录制打开摘要的过程，并把 MP4 和结果 PNG 保存到一个新的临时目录。
+
+```bash
+ego-browser nodejs -e '
+const { mkdtemp } = await import("node:fs/promises");
+const { tmpdir } = await import("node:os");
+const { basename, join } = await import("node:path");
+const { pathToFileURL } = await import("node:url");
+const skillDir = "/你的绝对路径/test-case-executor";
+const output = await mkdtemp(join(tmpdir(), "ego-evidence-"));
+const task = await taskSpace(basename(output));
+console.log({ spaceId: task.spaceId, output });
+const page = task.page("p1");
+const { recordPage } = await import(pathToFileURL(join(skillDir, "scripts/ego-page-recording.mjs")).href);
+await page.goto(pathToFileURL(join(skillDir, "evals/order-filter.html")).href + "?variant=b");
+await page.waitForSelector("#summary", { state: "visible" });
+await recordPage(page, join(output, "order-summary.mp4"), async () => {
+  await page.waitForTimeout(500);
+  await page.click("#summary");
+  await page.waitForSelector("loc=role:heading[name=\"订单摘要\"]", { state: "visible" });
+  await page.screenshot({ path: join(output, "order-summary.png") });
+  await page.waitForTimeout(800);
+});
+'
+```
+
+试跑结束后，将下方命令中的 `123` 替换为输出里的 `spaceId`，关闭这次试跑的浏览器空间。文件仍在输出的 `output` 目录中。
+
+```bash
+ego-browser nodejs -e 'const task = await taskSpace(123); await task.finish({ keep: [] });'
+```
+
 - **MP4** 用于本地留证或需要回放短暂变化时，直接保留录制原片。
 - **GIF** 用于用户明确要求或平台只收图片附件时。录完后用 FFmpeg 转出，默认保留原片尺寸。普通过程可从 8 fps 起步，需要复核瞬时状态时按画面选择帧率，导出后回读确认关键变化存在。需要缩小附件时按页面文字可读性等比缩放。
 
+将终端输出里的目录填入下面的 `output`，把试跑 MP4 导出为 GIF。
+
 ```bash
-ffmpeg -n -i "$mp4" -vf 'fps=8,split[a][b];[a]palettegen[p];[b][p]paletteuse' "$gif"
+output="/上一步输出的临时目录"
+ffmpeg -n -i "$output/order-summary.mp4" \
+  -vf 'fps=8,split[a][b];[a]palettegen[p];[b][p]paletteuse' \
+  "$output/order-summary.gif"
 ```
 
-`mp4` 和 `gif` 使用本轮证据目录中的绝对路径。转码失败时保留 MP4 并记录 GIF 缺口。业务已执行时使用同次获得的截图、录屏和结果，避免为补录重复提交。按用例、分组和轮次保存文件，在执行记录填写实际格式、文件位置、覆盖的动作及结果。Casebook 通过已有图片附件入口上传 GIF，回读本轮计划下的用例归属。
+执行实际用例时，将试跑中的页面、操作和断言换成当前用例的内容，文件使用本轮证据目录中的绝对路径。转码失败时保留 MP4 并记录 GIF 缺口。业务已执行时使用同次获得的截图、录屏和结果，避免为补录重复提交。按用例、分组和轮次保存文件，在执行记录填写实际格式、文件位置、覆盖的动作及结果。Casebook 通过已有图片附件入口上传 GIF，回读本轮计划下的用例归属。
 
 ## 采集故障的执行分支
 

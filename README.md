@@ -274,6 +274,8 @@ Windows 用户可直接运行仓库内的 PowerShell 脚本：
 
 续跑场景在第 5 步核对[探索交接字段](plugins/testing/skills/test-case-executor/assets/handoff.md)，再发送「按原章程和剩余预算继续」。结束后对照两条用例的 `expectations` 和浏览器证据判定结果。`python3 scripts/skill-evals.py --skill test-case-executor` 可校验评测定义。实际执行需要浏览器。
 
+需要保存截图、MP4 或 GIF 时，见 [Ego Lite 录屏的运行命令和依赖](plugins/testing/skills/test-case-executor/references/evidence-and-results.md#运行命令和依赖)。
+
 自主探索盲测使用 `browser-dispatch-autonomous-blind`。运行以下命令，新建四个相互独立的模拟工作台：
 
 ```bash
