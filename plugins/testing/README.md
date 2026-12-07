@@ -1,6 +1,6 @@
 # Testing Bundle Plugin
 
-> 测试能力 plugin，提供项目级测试策略、功能用例生成、性能测试、Bug 根因分析、状态机驱动的状态型需求测试、变更影响分析、前端测试准备、离线测试数据生成与校验、测试评审看板。
+> 测试能力 plugin，提供项目级测试策略、功能用例生成、性能测试、Bug 根因分析、状态机驱动的状态型需求测试、变更影响分析、前端测试准备、离线测试数据生成与校验、测试评审看板和测试文档整理。
 >
 > testing-bundle 按用户意图路由到 8 个专业子 skill 和用例执行；前端测试准备仅在明确要求读前端代码、定位入口或维护页面索引时接入。各能力均可独立调用。
 
@@ -24,6 +24,7 @@
 | [test-case-executor](skills/test-case-executor/SKILL.md) | v0.4.1 | 可独立调用 / bundle 可路由 | 逐例执行、回归续跑、按章程探索与暂停交接 |
 | [test-review-board](skills/test-review-board/SKILL.md) | — | 独立 skill | 六种业务视图、离线 HTML、用例双向定位、来源和设计缺口 |
 | [business-flow-diagram](skills/business-flow-diagram/SKILL.md) | — | 独立 skill | 按业务问题选图，默认业务侧，可选技术侧或双版，支持图片、离线 HTML 和 Mermaid |
+| [test-doc-organizer](skills/test-doc-organizer/SKILL.md) | — | 独立 skill | 整理测试说明、结果和交接记录，按需调用业务图解配图 |
 
 test-data-generator 可独立调用，也可经 bundle 路由或链 8 协同；使用 Python 3.11 和其 scripts/requirements.txt，Faker 使用可选 requirements-faker.txt，无需 MCP。数据校验通过只表示已声明约束通过，系统执行保持 not_run。使用方式见 [运行指南](skills/test-data-generator/integrations/quickstart.md)（v1.1.1）。
 
@@ -32,6 +33,8 @@ test-data-generator 可独立调用，也可经 bundle 路由或链 8 协同；�
 评审看板随插件安装，可直接调用。用现有需求、测试点和用例准备 `review.json`，生成泳道图、单流程图、状态图、规则表、决策树或时间线。查看 [内置样例与生成命令](skills/test-review-board/references/template-data.md)。
 
 只需要一张图讲清业务流程、状态或数据规则时，直接用 `$business-flow-diagram`。例如「画图说明关闭自动续费后，付费权益什么时候结束」。查看 [业务侧和技术侧样例](skills/business-flow-diagram/references/examples.md)。
+
+用 `$test-doc-organizer` 整理测试说明、结果和交接记录。需要把流程、状态变化或等待条件画进正文时，按需调用 `$business-flow-diagram`。
 
 用 `$test-case-executor` 执行已有用例，或给定章程与测试前置后明确要求实际探索。探索模式记录实际触达的状态、发现和证据。只编写探索章程时走用例设计流程。 [按需录屏](skills/test-case-executor/references/evidence-and-results.md#按需录屏)
 
@@ -91,6 +94,7 @@ testing/
     ├── change-impact-analyzer/       # 协同 skill（链 6，随 plugin 整体安装）
     ├── test-review-board/            # 独立测试评审看板（HTML 样板、生成器和测试）
     ├── business-flow-diagram/       # 独立业务图解（选图、业务侧和技术侧样例）
+    ├── test-doc-organizer/          # 测试文档整理（成稿示例和评估素材）
     └── test-data-generator/          # 离线数据生成/校验（链 8，含 Python 脚本与 Schema）
 ```
 

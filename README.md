@@ -40,6 +40,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.4.1 | 执行已有用例、续跑回归、按章程探索与暂停交接（可直接调用，也可由 bundle 路由） | - |
 | [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | — | 将已有测试材料整理为离线 HTML 评审看板，支持六种业务视图和用例双向定位（独立调用） | - |
 | [business-flow-diagram](plugins/testing/skills/business-flow-diagram/SKILL.md) | — | 按问题选择业务图，默认业务侧，可选技术侧或双版（独立调用） | - |
+| [test-doc-organizer](plugins/testing/skills/test-doc-organizer/SKILL.md) | — | 按实际场景写测试说明，整理结果和交接记录，按需配图（独立调用） | - |
 
 > 上表中 **testing-bundle** 为 bundle 入口，按用户意图把请求路由到 8 个专业子 skill 或用例执行；**frontend-test-preparation** 仅在明确要求读前端代码、定位入口或维护页面索引时接入，普通「测试前端功能」仍由 test-case-engineer 处理。用例执行与评审看板随测试插件安装，可独立调用，执行类请求也可经 bundle 路由。
 
@@ -72,6 +73,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | 已有用例只要求造数或校验文件 | bundle 路由到 test-data-generator | 出现「用例 / 状态 / 并发」不自动触发用例生成、状态机建模或性能测试 |
 | 已有用例只要求执行/续跑/探索 | bundle 路由到 test-case-executor | 不重新生成或评审用例，不把执行记录写成正式用例通过 |
 | 只想画图讲清业务规则，或在评审图上查看用例 | 直接调用业务图解或测试评审看板 | 独立说明图用 `$business-flow-diagram`，图与用例联动用 `$test-review-board` |
+| 整理测试说明、结果或交接记录 | 直接调用测试文档整理 | `$test-doc-organizer` 按需调用业务图解，让流程和等待条件在正文里可读 |
 
 **路由判定顺序**：提取意图三要素（对象 / 动作 / 交付物）→ 命中混合意图链则按链执行 → 未命中查单意图路由表 → 仍无法判断则追问（🔴 CHECKPOINT）。
 
@@ -118,21 +120,23 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | Skill | 入口行数 | 入口 Token(估) | 默认路径 Token(估) | 配套 Markdown 文件数 |
 |---|---:|---:|---:|---:|
 | bug-analyzer | 199 | 3,540 | 7,994 | 6 |
+| business-flow-diagram | 62 | 1,722 | — | 1 |
 | change-impact-analyzer | 45 | 1,365 | 15,967 | 6 |
 | frontend-test-preparation | 91 | 2,896 | 3,867 | 1 |
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 145 | 3,547 | 21,446 | 16 |
 | test-case-engineer | 62 | 2,320 | 12,548 | 23 |
-| test-case-executor | 85 | 2,437 | 2,437 | 7 |
+| test-case-executor | 85 | 2,417 | 2,417 | 8 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
+| test-doc-organizer | 177 | 3,393 | — | 7 |
 | test-review-board | 74 | 2,328 | 8,637 | 9 |
 | test-strategy-engineer | 33 | 893 | 6,344 | 5 |
-| testing-bundle | 106 | 2,870 | 7,077 | 3 |
+| testing-bundle | 116 | 3,242 | 7,450 | 3 |
 | wechat-formatter | 169 | 4,026 | — | 29 |
 
-默认路径按主模式估算；test-case-engineer 另有 requirement-review ≈ 4,863、review ≈ 11,537 token；test-case-executor 另有 exploration ≈ 3,056 token。
+默认路径按主模式估算；test-case-engineer 另有 requirement-review ≈ 4,863、review ≈ 11,537 token；test-case-executor 另有 exploration ≈ 3,036 token。
 
-2 个插件共包含 12 个 Skills，测试插件包含 11 个 Skills 和 2 个可选 MCP 服务。
+2 个插件共包含 14 个 Skills，测试插件包含 13 个 Skills 和 2 个可选 MCP 服务。
 模式需要的参考文件按需读取；模型耗时与 token 应以实际运行记录为准。
 
 ## 快速开始
@@ -171,7 +175,7 @@ npx skills add liu-YLY/my-skills \
   --skill bug-analyzer --skill state-machine-test-engineer \
   --skill change-impact-analyzer --skill test-data-generator \
   --skill frontend-test-preparation --skill test-case-executor \
-  --skill test-review-board --skill business-flow-diagram -g -y
+  --skill test-review-board --skill business-flow-diagram --skill test-doc-organizer -g -y
 
 # 2c. 仅安装微信公众号排版 skill
 npx skills add liu-YLY/my-skills --skill wechat-formatter -g -y

@@ -71,6 +71,8 @@ npx skills add liu-YLY/my-skills \
   --skill 'frontend-test-preparation' \
   --skill 'test-case-executor' \
   --skill 'test-review-board' \
+  --skill 'business-flow-diagram' \
+  --skill 'test-doc-organizer' \
   -g -y
 ```
 
@@ -156,6 +158,8 @@ cp -r plugins/testing/skills/test-data-generator ~/.claude/skills/
 cp -r plugins/testing/skills/frontend-test-preparation ~/.claude/skills/
 cp -r plugins/testing/skills/test-case-executor ~/.claude/skills/
 cp -r plugins/testing/skills/test-review-board ~/.claude/skills/
+cp -r plugins/testing/skills/business-flow-diagram ~/.claude/skills/
+cp -r plugins/testing/skills/test-doc-organizer ~/.claude/skills/
 
 # 示例：复制 wechat-formatter
 cp -r plugins/wechat-formatter/skills/wechat-formatter ~/.claude/skills/
