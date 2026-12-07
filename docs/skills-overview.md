@@ -5,7 +5,7 @@
 ### 1. Testing Bundle (testing-bundle)
 
 **版本**：v3.8.0
-**功能**：测试能力 bundle 入口，统一路由到 8 个专业子 skill 和用例执行：test-strategy-engineer（项目级策略）/ test-case-engineer（功能用例生成、需求评审与用例评审）/ performance-test-engineer（性能测试）/ bug-analyzer（Bug 根因分析）/ state-machine-test-engineer（状态机测试）/ change-impact-analyzer（变更影响分析）/ frontend-test-preparation（前端测试准备）/ test-data-generator（离线数据生成与校验）/ test-case-executor（已有用例执行、续跑与按章程探索）。
+**功能**：测试能力 bundle 入口，统一路由到 8 个专业子 skill 和用例执行：test-strategy-engineer（项目级策略）/ test-case-engineer（功能用例生成、需求评审与用例评审）/ performance-test-engineer（性能测试）/ bug-analyzer（Bug 根因分析）/ state-machine-test-engineer（状态机测试）/ change-impact-analyzer（变更影响分析）/ frontend-test-preparation（前端测试准备）/ test-data-generator（离线数据生成与校验）/ test-case-executor（已有用例执行、续跑与按章程探索）。另有可独立调用的测试评审看板、业务图解和测试文档整理。
 
 > Bundle 是元 skill，本身不实现具体能力，而是根据用户意图自动路由到对应子 skill。
 
@@ -23,6 +23,8 @@
 | 状态机、状态流转、状态转换、生命周期、非法跳转、幂等、并发冲突、消息乱序、终态吸收 | state-machine-test-engineer | 状态机建模 + 10 类场景穷举 |
 | 变更影响、diff 分析、改动影响范围与测试内容 | change-impact-analyzer | 从实际业务解释改动影响，需求与用例可选 |
 | 造测试数据、生成关联数据、按规则校验 JSON/JSONL/CSV | test-data-generator | 离线文件与独立校验，系统执行保持 not_run |
+| 画业务流程图、数据流、状态或时间规则 | business-flow-diagram | 独立说明图；需要图与用例联动时用 test-review-board |
+| 整理测试说明、结果或交接记录 | test-doc-organizer | 按需调用 business-flow-diagram 配图 |
 | 混合意图（11 条链） | 见 SKILL.md 混合意图链 | 转交披露依据，按既有授权继续 |
 | 意图不明确 | 追问用户 | 列出 9 个能力让用户选择 |
 
@@ -42,7 +44,7 @@
 已有用例或组合矩阵仅准备数据时，直接调用 test-data-generator；链 8 只在明确要求新编/修订用例并交付对应数据时触发。
 
 **安装方式**：
-- **整体安装（推荐）**：测试插件包括 testing-bundle、8 个专业子 skill、[用例执行](../plugins/testing/skills/test-case-executor/SKILL.md)和[测试评审看板](../plugins/testing/skills/test-review-board/SKILL.md)，均可独立调用
+- **整体安装（推荐）**：测试插件包括 testing-bundle、8 个专业子 skill、[用例执行](../plugins/testing/skills/test-case-executor/SKILL.md)、[测试评审看板](../plugins/testing/skills/test-review-board/SKILL.md)、[业务图解](../plugins/testing/skills/business-flow-diagram/SKILL.md)和[测试文档整理](../plugins/testing/skills/test-doc-organizer/SKILL.md)，均可独立调用
 - **按需安装**：仅安装需要的子 skill（bug-analyzer 单独安装时缺陷模式库引用会降级；state-machine-test-engineer 可选再装配套 MCP Server 进入增强模式）
 
 **使用场景**：
@@ -550,6 +552,26 @@ AI（change-impact-analyzer）：
 在需求评审之后、用例编写或执行之前，读取前端代码建立分层导航索引，再把单需求映射到页面入口、角色、数据、操作与检查点。后续按代码差异增量更新相关页面。具备环境、身份、浏览器工具及当次授权时核实运行页面，结论区分代码推断、运行已验证与待确认。
 
 直接调用示例：“用 $frontend-test-preparation 理解当前前端仓库，为本次需求准备测试。先读取已有索引并增量更新，暂不访问业务环境。”主索引默认保存在业务仓库 `docs/testing/frontend-navigation.md`，模块索引放在同级 `frontend-index/`；项目数据不写回全局 Skill。
+
+### 1i. 业务图解 (business-flow-diagram)
+
+**功能**：把需求、代码、数据规则或现有草图整理成独立的业务图解。根据读者要回答的问题自动选图，默认业务侧，可指定技术侧或同题双版。
+
+按「入口 → 动作 → 关键条件 → 可观察结果」梳理业务主线，再按问题选择流程图、泳道图、时序图、数据流图、状态图、规则表、决策树或时间轴。只画会改变判断的异常、异步更新和停止条件；来源不一致或实现与需求冲突时标注「待确认」并写明出处。
+
+优先交付可直接查看的图片；无法渲染时可交付 Mermaid 或可离线打开的 HTML，需要多个页面或服务的请求顺序时可选内联 SVG 泳道时序图。图片由 HTML、Mermaid 等原稿生成时一并交付原稿。交付前检查业务主线、文件结构和视觉可读性，无视觉预览时标明「视觉待检查」。
+
+需要从图定位测试点和用例时，使用 [测试评审看板](../plugins/testing/skills/test-review-board/SKILL.md)。选图、双版和分镜示例见 [Skill 入口](../plugins/testing/skills/business-flow-diagram/SKILL.md)与[示例](../plugins/testing/skills/business-flow-diagram/references/examples.md)。
+
+### 1j. 测试文档整理 (test-doc-organizer)
+
+**功能**：把测试结果、测试范围、代码分析、执行进展、问题汇总和交接材料整理成同事能快速看懂的文档，默认中文 Markdown。
+
+默认先出「同步版」：一屏内给出结论、通过项、问题和未完成项；需要复现、交接或审计时，再展开「归档版」，补业务影响、准备、步骤、预期、实际、验证范围、证据和技术记录。可按用户指定的语言、模板和格式重排、改写或局部润色；仅评审时只指出问题和改法，不写回文件。
+
+写测试说明或复测指引时按实际场景组织准备、操作和预期；后台处理、延迟刷新或任务进度要写清观察位置、计时起点和结束条件。需要配图时按需调用 [业务图解](../plugins/testing/skills/business-flow-diagram/SKILL.md)，把要读者记住的一句话、已核实事实和出处交给它，图嵌在对应步骤旁并用一句图注说明该看什么。
+
+输入、成稿与归档示例见 [Skill 入口](../plugins/testing/skills/test-doc-organizer/SKILL.md)、[成稿示例](../plugins/testing/skills/test-doc-organizer/references/examples.md)和[完整报告示例](../plugins/testing/skills/test-doc-organizer/references/report-example.md)。
 
 ### 2. 微信公众号排版 (wechat-formatter)
 
