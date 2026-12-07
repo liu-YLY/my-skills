@@ -1,7 +1,7 @@
 {
   "version": 1,
   "unit": "characters",
-  "note": "budget = 当前基线 + 约 2% 缓冲，用于阶段 1 不阻断；target = 阶段 2/5 瘦身后预算；--target 模式会在瘦身完成前失败，属预期。",
+  "note": "按模式所列文件的完整字符数计量。budget 是常规检查门槛，target 是 CI 检查门槛。可选文件只计入用到它的模式。",
   "skills": {
     "testing-bundle": {
       "entry": {
@@ -51,7 +51,20 @@
       },
       "modes": {
         "default": {
-          "description": "默认/快速生成主路径（按需知识延迟加载）",
+          "description": "用已提供的可读材料生成用例，无须查项目或转换附件",
+          "files": [
+            "SKILL.md",
+            "test-case-engineer-core.md",
+            "knowledge/scope-discipline.md",
+            "knowledge/writing-rules.md",
+            "knowledge/test-standards.md",
+            "knowledge/case-arrangement.md"
+          ],
+          "budget": 37000,
+          "target": 22000
+        },
+        "project-input": {
+          "description": "生成用例时另查项目资料或文档转换指引",
           "files": [
             "SKILL.md",
             "test-case-engineer-core.md",
@@ -61,7 +74,7 @@
             "knowledge/case-arrangement.md",
             "knowledge/project-knowledge.md"
           ],
-          "budget": 37000,
+          "budget": 22000,
           "target": 22000
         },
         "review": {
@@ -77,7 +90,7 @@
           "target": 23500
         },
         "requirement-review": {
-          "description": "需求评审模式（PRD/需求文档）",
+          "description": "需求评审，按需查项目资料的路径",
           "files": [
             "SKILL.md",
             "knowledge/requirement-review.md",
@@ -102,10 +115,22 @@
             "state-machine-core.md",
             "knowledge/state-modeling.md",
             "knowledge/completeness-check.md",
+            "knowledge/scenario-types.md"
+          ],
+          "budget": 45200,
+          "target": 28000
+        },
+        "anti-pattern-review": {
+          "description": "完整走完建模与场景生成，并按需查阅反模式正反例",
+          "files": [
+            "SKILL.md",
+            "state-machine-core.md",
+            "knowledge/state-modeling.md",
+            "knowledge/completeness-check.md",
             "knowledge/scenario-types.md",
             "knowledge/anti-patterns.md"
           ],
-          "budget": 45200,
+          "budget": 33300,
           "target": 33300
         }
       }
@@ -118,16 +143,34 @@
       },
       "modes": {
         "default": {
-          "description": "变更影响分析与报告",
+          "description": "一般 diff 或 PR 的只读采集与深入影响分析",
+          "files": ["SKILL.md", "knowledge/diff-modes.md", "knowledge/cross-impact-analysis.md"],
+          "budget": 16000,
+          "target": 15600
+        },
+        "brief": {
+          "description": "依据已提供片段直接作简要分析",
+          "files": ["SKILL.md"],
+          "budget": 2300,
+          "target": 2300
+        },
+        "detailed-report": {
+          "description": "完成 diff 分析并输出业务测试方案，含详细追溯与场景模板",
           "files": [
             "SKILL.md",
             "knowledge/diff-modes.md",
-            "knowledge/anti-patterns.md",
             "knowledge/cross-impact-analysis.md",
+            "templates/business-impact-test-scope.md",
             "knowledge/report-template.md"
           ],
-          "budget": 39600,
-          "target": 31000
+          "budget": 27000,
+          "target": 26500
+        },
+        "collection-troubleshooting": {
+          "description": "采集变更时遇到采样、格式不明或资料中断",
+          "files": ["SKILL.md", "knowledge/diff-modes.md", "knowledge/anti-patterns.md"],
+          "budget": 10100,
+          "target": 10100
         }
       }
     },
@@ -229,6 +272,81 @@
           ],
           "budget": 10200,
           "target": 9000
+        }
+      }
+    },
+    "business-flow-diagram": {
+      "entry": {
+        "file": "SKILL.md",
+        "budget": 3100,
+        "target": 3100
+      },
+      "modes": {
+        "default": {
+          "description": "用已核对的材料整理常规业务图解，示例按需读取",
+          "files": ["SKILL.md"],
+          "budget": 3100,
+          "target": 3100
+        },
+        "svg-sequence": {
+          "description": "内联 SVG 泳道时序图，含可复用的 HTML 样例",
+          "files": ["SKILL.md", "assets/v4-refresh-sequence.html"],
+          "budget": 11600,
+          "target": 11600
+        }
+      }
+    },
+    "test-doc-organizer": {
+      "entry": {
+        "file": "SKILL.md",
+        "budget": 5500,
+        "target": 5500
+      },
+      "modes": {
+        "default": {
+          "description": "整篇新写或重排，按需读取成稿示例的对应段落，预算按整份示例计",
+          "files": ["SKILL.md", "references/examples.md"],
+          "budget": 9300,
+          "target": 9300
+        },
+        "archive": {
+          "description": "完整归档，读取完整报告示例",
+          "files": ["SKILL.md", "references/report-example.md"],
+          "budget": 7000,
+          "target": 7000
+        },
+        "svg-sequence": {
+          "description": "整篇测试说明内嵌 SVG 时序图，含业务图解入口和 HTML 样例",
+          "files": [
+            "SKILL.md",
+            "references/examples.md",
+            "../business-flow-diagram/SKILL.md",
+            "../business-flow-diagram/assets/v4-refresh-sequence.html"
+          ],
+          "budget": 20900,
+          "target": 20900
+        }
+      }
+    },
+    "wechat-formatter": {
+      "entry": {
+        "file": "SKILL.md",
+        "budget": 6400,
+        "target": 6400
+      },
+      "modes": {
+        "default": {
+          "description": "从推荐风格到 Markdown 校验，以 deep-dive 单个模板为例，规则文件按整份计",
+          "files": [
+            "SKILL.md",
+            "templates/template-index.md",
+            "templates/deep-dive.md",
+            "references/formatting-rules.md",
+            "references/wechat-markdown.md",
+            "knowledge/wechat-traps.md"
+          ],
+          "budget": 24500,
+          "target": 24500
         }
       }
     },

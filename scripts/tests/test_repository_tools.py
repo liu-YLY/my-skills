@@ -413,11 +413,14 @@ def test_skill_context_measures_entry_and_mode(tmp_path):
     (skill / "knowledge").mkdir(parents=True)
     (skill / "SKILL.md").write_text("entry", encoding="utf-8")
     (skill / "knowledge/a.md").write_text("knowledge", encoding="utf-8")
+    (skill / "knowledge/extra.md").write_text("extra", encoding="utf-8")
+    (skill / "example.html").write_text("<p>example</p>", encoding="utf-8")
     config = {"skills": {"sample": {
         "entry": {"file": "SKILL.md", "budget": 10, "target": 5},
-        "modes": {"default": {
-            "files": ["SKILL.md", "knowledge/a.md"], "budget": 20, "target": 10,
-        }},
+        "modes": {
+            "default": {"files": ["SKILL.md", "knowledge/a.md"], "budget": 20, "target": 10},
+            "html": {"files": ["SKILL.md", "example.html"], "budget": 25, "target": 25},
+        },
     }}}
     measured = skill_context.measure_files(tmp_path, "sample", ["SKILL.md", "knowledge/a.md"])
     assert measured["characters"] == 14
@@ -425,8 +428,11 @@ def test_skill_context_measures_entry_and_mode(tmp_path):
     mode = skill_context.measure_mode(tmp_path, "sample", config["skills"]["sample"]["modes"]["default"])
     assert mode["characters"] == 14
     assert mode["tokens"] > 0
+    report = skill_context.measure_skill(tmp_path, "sample", config)
+    assert report["total_markdown_characters"] == 19
+    assert report["other_markdown_characters"] == 5
     rows = context_budget.check(tmp_path, config, "sample", use_target=False)
-    assert len(rows) == 2
+    assert len(rows) == 3
     assert not any(row["over"] for row in rows)
 
 

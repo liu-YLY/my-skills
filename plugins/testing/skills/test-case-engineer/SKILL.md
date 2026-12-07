@@ -43,16 +43,17 @@ keywords:
 
 ## 模式路由与按需知识索引
 
-`$SKILL_ROOT` = 本目录；跑 shell 前必读 [integrations/quickstart.md](integrations/quickstart.md)。评审首轮只读 `review-mode` + `test-standards`；需求评审只读 `requirement-review`（有项目目录加读 `project-knowledge`）。
+`$SKILL_ROOT` = 本目录；跑 shell 前必读 [integrations/quickstart.md](integrations/quickstart.md)。
 
 | 模式 | 必读主路径 |
 |------|------------|
-| **默认 / 快速** | 阶段 1：[test-case-engineer-core.md](test-case-engineer-core.md) + [knowledge/project-knowledge.md](knowledge/project-knowledge.md) → 阶段 2：[knowledge/scope-discipline.md](knowledge/scope-discipline.md) + [knowledge/case-arrangement.md](knowledge/case-arrangement.md)（跑 [scripts/validate_points.py](scripts/validate_points.py)）→ 阶段 3：[knowledge/writing-rules.md](knowledge/writing-rules.md) + [knowledge/test-standards.md](knowledge/test-standards.md) → 阶段 4：跑 [scripts/validate_cases.py](scripts/validate_cases.py) |
+| **默认 / 快速** | 阶段 1：[test-case-engineer-core.md](test-case-engineer-core.md) → 阶段 2：[knowledge/scope-discipline.md](knowledge/scope-discipline.md) + [knowledge/case-arrangement.md](knowledge/case-arrangement.md)（跑 [scripts/validate_points.py](scripts/validate_points.py)）→ 阶段 3：[knowledge/writing-rules.md](knowledge/writing-rules.md) + [knowledge/test-standards.md](knowledge/test-standards.md) → 阶段 4：跑 [scripts/validate_cases.py](scripts/validate_cases.py) |
 | **回归验证清单 / 探索式** | [test-case-engineer-core.md](test-case-engineer-core.md) 对应章节 |
 | **评审** | [knowledge/review-mode.md](knowledge/review-mode.md) + [knowledge/test-standards.md](knowledge/test-standards.md) |
 | **需求评审** | [knowledge/requirement-review.md](knowledge/requirement-review.md)（跑 [scripts/validate_requirement_review.py](scripts/validate_requirement_review.py) `--prd`） |
 
 **按需延迟加载（未命中禁预读）**：
+- **读取材料**：需要查项目资料或转换附件时读 [knowledge/project-knowledge.md](knowledge/project-knowledge.md)；已有可读需求且足以完成任务时直接使用。
 - **阶段 1/2**：有产品读 [knowledge/products/](knowledge/products/)（[knowledge/products/README.md](knowledge/products/README.md)）；命中封顶/通配符/模板/上传/安全查 [knowledge/bug-patterns.md](knowledge/bug-patterns.md)；有 NPE/500/超时史查 [knowledge/runtime-error-patterns.md](knowledge/runtime-error-patterns.md)。
 - **阶段 3**：正反锚点 [knowledge/writing-examples.md](knowledge/writing-examples.md)；句式细则 [knowledge/readability.md](knowledge/readability.md)；超时/重试/幂等/`traceability` 契约 [knowledge/failure-semantics.md](knowledge/failure-semantics.md)。
 - **阶段 4 与扩展**：排障 [knowledge/anti-patterns.md](knowledge/anti-patterns.md)；效率 [knowledge/efficiency-metrics.md](knowledge/efficiency-metrics.md)；盲评 [knowledge/review-rubric.md](knowledge/review-rubric.md)；R3 模板/增量 [knowledge/review-reference.md](knowledge/review-reference.md)；R2 抽事实 [knowledge/prompt-strategy.md](knowledge/prompt-strategy.md)。

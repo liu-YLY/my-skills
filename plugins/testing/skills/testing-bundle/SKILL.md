@@ -11,6 +11,9 @@ description: >-
   state-machine only, change-impact only, frontend navigation preparation only,
   offline test-data generation/validation only, existing-case execution only),
   the corresponding sub-skill handles directly without bundle routing.
+  Standalone business diagrams use business-flow-diagram. Interactive test-review
+  boards linking business nodes to test points and cases use test-review-board.
+  Writing or editing test notes, results, or handoffs uses test-doc-organizer.
   Triggers on: 混合测试意图、模糊测试请求、测试bundle、测试路由、不确定需要哪种测试能力.
   This is a bundle entry that routes to test-strategy-engineer, test-case-engineer,
   performance-test-engineer, bug-analyzer, state-machine-test-engineer,
@@ -27,6 +30,13 @@ keywords:
 # Testing Bundle
 
 测试能力 bundle 入口：统一路由到 8 个专业子 skill（策略、用例、性能、缺陷根因、状态机、变更影响、前端准备、离线数据）和独立用例执行 skill，只判断与传递上下文，不实现专业流程。各能力均可独立调用，随 testing plugin 整体安装。
+
+## 独立图解、评审看板与文档整理
+
+- 交付物是解释业务流程、数据走向、状态或时间规则的独立图，直接用 [business-flow-diagram](../business-flow-diagram/SKILL.md)。
+- 交付物是可从业务节点定位测试点和用例的交互评审页，直接用 [test-review-board](../test-review-board/SKILL.md)。
+- 交付物是测试说明、测试结果或交接记录，直接用 [test-doc-organizer](../test-doc-organizer/SKILL.md)。
+- 明确要求建立状态机模型、分析非法跳转或设计状态测试场景时，走下方的状态机路由。只把已有状态规则画出来时走业务图解。
 
 ## 路由顺序
 
