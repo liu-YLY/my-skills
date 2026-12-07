@@ -17,7 +17,7 @@
 
 ## 一次执行的证据关系
 
-按用例和分组保存业务动作、请求标识、实际响应、必要状态变化及最终结果。同次操作的现场图与接口或存储审计建立关联，来源不同的证据保留各自时间和轮次。
+按用例和分组保存业务动作、请求标识、实际响应、必要状态变化及最终结果。同次操作的截图或录屏可与接口或存储审计关联，来源不同的证据保留各自时间和轮次。
 
 | 断言 | 主要观察点 |
 | --- | --- |
@@ -43,9 +43,69 @@
 
 采集时避开密码、OTP、完整 Token 和访问链接。若原图包含敏感值，按项目规则受控保存和处理，报告保留原图来源、处理方式与可证明范围；不要将重新绘制图片冒称原图。
 
+## 按需录屏
+
+静态结果截图，需要回放时只录与判据相关的操作段。开始前避开凭据等敏感信息。
+
+按用例设置视口，将目标标签页的 `page`、唯一的 MP4 绝对路径和业务操作传给 [录屏脚本](../scripts/ego-page-recording.mjs)。Ego Lite 以实际视口尺寸录可见网页，帧率上限为 24 fps。录制、动作、断言和停止在同一次 `ego-browser nodejs` 调用中完成。跨标签或调用时分段录制，或截图说明缺口。回看确认关键变化和最终状态入镜。
+
+用稳定定位器，或在录制启动后重新取快照引用。终态是关键判据时补截图。录屏失败单独记证据缺口，业务回调沿用原返回值和错误，无需重做动作。
+
+### 运行命令和依赖
+
+需要 Ego Lite（用 `ego-browser --version` 检查）和完整的 Skill 目录。GIF 导出使用内置浏览器解码和随 Skill 分发的 `gifenc`，无需另装 Node.js、npm 包或 FFmpeg。macOS Ego Lite `0.6.4.31` 已实测，Windows 待实测。
+
+把 `skillDir` 换成 `test-case-executor` 的绝对目录（Windows 可用 `C:/…/test-case-executor`）。下例录制本地订单摘要，输出 MP4 和 PNG。
+
+```bash
+ego-browser nodejs -e '
+const { mkdtemp } = await import("node:fs/promises");
+const { tmpdir } = await import("node:os");
+const { basename, join } = await import("node:path");
+const { pathToFileURL } = await import("node:url");
+const skillDir = "/你的绝对路径/test-case-executor";
+const output = await mkdtemp(join(tmpdir(), "ego-evidence-"));
+const task = await taskSpace(basename(output));
+console.log({ spaceId: task.spaceId, output });
+const page = task.page("p1");
+const { recordPage } = await import(pathToFileURL(join(skillDir, "scripts/ego-page-recording.mjs")).href);
+await page.goto(pathToFileURL(join(skillDir, "evals/order-filter.html")).href + "?variant=b");
+await page.waitForSelector("#summary", { state: "visible" });
+await recordPage(page, join(output, "order-summary.mp4"), async () => {
+  await page.waitForTimeout(500);
+  await page.click("#summary");
+  await page.waitForSelector("loc=role:heading[name=\"订单摘要\"]", { state: "visible" });
+  await page.screenshot({ path: join(output, "order-summary.png") });
+  await page.waitForTimeout(800);
+});
+'
+```
+
+需要 GIF 时，用试跑输出的 `spaceId`、`output` 和同一个 `skillDir` 调用 [导出脚本](../scripts/ego-gif-export.mjs)。默认 8 fps，保留原片尺寸，可传 `{ frameRate, maxWidth }` 调整。导出失败时保留 MP4。
+
+```bash
+ego-browser nodejs -e '
+const { join } = await import("node:path");
+const { pathToFileURL } = await import("node:url");
+const skillDir = "/你的绝对路径/test-case-executor";
+const output = "/上一步输出的临时目录";
+const task = await taskSpace(123);
+const { exportRecordingGif } = await import(pathToFileURL(join(skillDir, "scripts/ego-gif-export.mjs")).href);
+console.log(await exportRecordingGif(task, join(output, "order-summary.mp4"), join(output, "order-summary.gif")));
+'
+```
+
+录制及按需导出结束后，用原 `spaceId` 关闭试跑空间。文件保留在 `output` 目录。
+
+```bash
+ego-browser nodejs -e 'const task = await taskSpace(123); await task.finish({ keep: [] });'
+```
+
+按用例和轮次保存证据，记录格式、路径及覆盖动作。Casebook 用已有图片附件入口上传 GIF，回读用例归属。
+
 ## 采集故障的执行分支
 
-业务动作、业务断言、截图/快照、发布附件和最终恢复分别记录结果。采集异常的异常处理不应直接落入整例清理，提前失去后续必要分组的前置。
+业务动作、业务断言、截图/快照/录屏、发布附件和最终恢复分别记录结果。采集异常时保留后续必要分组的前置，按实际情况继续执行和收尾。
 
 | 实际情况 | 当下动作 | 后续范围 |
 | --- | --- | --- |

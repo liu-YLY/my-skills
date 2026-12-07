@@ -176,6 +176,8 @@ cd plugins/testing/skills/test-case-engineer/scripts
 pip install -r requirements.txt
 ```
 
+录制 MP4 和导出 GIF 需要 Ego Lite 与完整的 `test-case-executor` 目录，无需另装 FFmpeg。 [运行说明](../plugins/testing/skills/test-case-executor/references/evidence-and-results.md#运行命令和依赖)
+
 #### 步骤 2：重启运行环境
 
 test-data-generator 的离线引擎需要 Python 3.11 或以上；复制 Skill 后另行安装其 scripts/requirements.txt，使用方式见 [运行指南](../plugins/testing/skills/test-data-generator/integrations/quickstart.md)。安装 Skill 本身不会自动安装这些依赖。

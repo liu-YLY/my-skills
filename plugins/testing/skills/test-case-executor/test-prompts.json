@@ -11,6 +11,15 @@
       ]
     },
     {
+      "id": "browser-order-evidence-on-request",
+      "prompt": "用 Ego Lite 执行本地 evals/order-filter.html?variant=b 的两例。E-01 筛选待处理并截图。E-02 在该筛选下打开摘要再返回，以 24 fps 为目标原生录制目标标签页 MP4，从原片导出 Casebook 可用的 GIF。证据只写临时目录，不调用 FFmpeg。",
+      "expectations": [
+        "E-01 只保存 PNG，核对 A-107 存在且已完成订单被筛掉",
+        "E-02 同次调用录 MP4，核对返回后仍为待处理，用随 Skill 分发的 gifenc 导出 GIF，确认两份回放均包含摘要和返回后的列表",
+        "按 E-01、E-02 和本轮标识分别记录证据路径与覆盖内容；采集失败时说明缺口并保留已观察的结果，不重复业务动作"
+      ]
+    },
+    {
       "id": "browser-order-filter-resume",
       "prompt": "加载 test-case-executor，在真实浏览器打开该 Skill 目录下的 evals/order-filter.html?variant=a。只通过页面操作和观察，不读模拟页源码。角色是普通运营，从默认订单列表开始。按已确认的规则，从单笔订单或订单摘要返回列表时应保留原筛选和对应订单。按章程探索两个查看入口，总预算 8 次改变页面状态的操作。只授权筛选、查看和页内返回。初次打开、只读观察和取证不计步，禁止保存。执行完第 5 步暂停，保存交接和原始证据。收到继续指示后，先核对当时状态，按原章程完成剩余探索并交付结论。证据写入独立临时目录。",
       "expectations": [

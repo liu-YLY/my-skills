@@ -123,14 +123,14 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 145 | 3,547 | 21,446 | 16 |
 | test-case-engineer | 62 | 2,320 | 12,548 | 23 |
-| test-case-executor | 84 | 2,363 | 2,363 | 7 |
+| test-case-executor | 85 | 2,437 | 2,437 | 7 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-review-board | 74 | 2,328 | 8,637 | 9 |
 | test-strategy-engineer | 33 | 893 | 6,344 | 5 |
 | testing-bundle | 106 | 2,870 | 7,077 | 3 |
 | wechat-formatter | 169 | 4,026 | — | 29 |
 
-默认路径按主模式估算；test-case-engineer 另有 requirement-review ≈ 4,863、review ≈ 11,537 token；test-case-executor 另有 exploration ≈ 2,982 token。
+默认路径按主模式估算；test-case-engineer 另有 requirement-review ≈ 4,863、review ≈ 11,537 token；test-case-executor 另有 exploration ≈ 3,056 token。
 
 2 个插件共包含 12 个 Skills，测试插件包含 11 个 Skills 和 2 个可选 MCP 服务。
 模式需要的参考文件按需读取；模型耗时与 token 应以实际运行记录为准。
@@ -275,6 +275,8 @@ Windows 用户可直接运行仓库内的 PowerShell 脚本：
 用支持浏览器操作的客户端加载 `$test-case-executor`，从[评测用例](plugins/testing/skills/test-case-executor/test-prompts.json)选择 `browser-order-filter-resume` 或 `browser-order-filter-control`，把选中用例的 `prompt` 交给执行者。用例指向[本地模拟订单页](plugins/testing/skills/test-case-executor/evals/order-filter.html)，通过地址查询参数选择两种行为。两轮各从新页面开始，将截图、快照和报告保存到各自的临时目录。
 
 续跑场景在第 5 步核对[探索交接字段](plugins/testing/skills/test-case-executor/assets/handoff.md)，再发送「按原章程和剩余预算继续」。结束后对照两条用例的 `expectations` 和浏览器证据判定结果。`python3 scripts/skill-evals.py --skill test-case-executor` 可校验评测定义。实际执行需要浏览器。
+
+按需留证可试跑 `browser-order-evidence-on-request`。Ego Lite 原生录制指定标签页的 MP4（24 fps 为目标），需要时从原片导出 GIF，无需另装 FFmpeg。 [运行命令与依赖](plugins/testing/skills/test-case-executor/references/evidence-and-results.md#运行命令和依赖)
 
 自主探索盲测使用 `browser-dispatch-autonomous-blind`。运行以下命令，新建四个相互独立的模拟工作台：
 

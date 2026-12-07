@@ -33,7 +33,7 @@ test-data-generator 可独立调用，也可经 bundle 路由或链 8 协同；�
 
 只需要一张图讲清业务流程、状态或数据规则时，直接用 `$business-flow-diagram`。例如「画图说明关闭自动续费后，付费权益什么时候结束」。查看 [业务侧和技术侧样例](skills/business-flow-diagram/references/examples.md)。
 
-用 `$test-case-executor` 执行已有用例，或给定章程与测试前置后明确要求实际探索。探索模式记录实际触达的状态、发现和证据。只编写探索章程时走用例设计流程。
+用 `$test-case-executor` 执行已有用例，或给定章程与测试前置后明确要求实际探索。探索模式记录实际触达的状态、发现和证据。只编写探索章程时走用例设计流程。 [按需录屏](skills/test-case-executor/references/evidence-and-results.md#按需录屏)
 
 **可选配套**：[state-machine-testing MCP Server](mcp-servers/state-machine-testing/) v0.8.5 — 为 state-machine-test-engineer 提供 5 个工具（build / validate / generate / export / coverage，协议层 stdio + HTTP 已端到端联调验证），未安装时降级为纯 LLM 推理。
 
