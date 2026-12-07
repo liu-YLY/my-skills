@@ -1,7 +1,7 @@
 {
   "version": 1,
   "unit": "characters",
-  "note": "budget = 当前基线 + 约 2% 缓冲，用于阶段 1 不阻断；target = 阶段 2/5 瘦身后预算；--target 模式会在瘦身完成前失败，属预期。",
+  "note": "按模式所列文件的完整字符数计量。budget 是常规检查门槛，target 是 CI 检查门槛。可选文件只计入用到它的模式。",
   "skills": {
     "testing-bundle": {
       "entry": {
@@ -229,6 +229,81 @@
           ],
           "budget": 10200,
           "target": 9000
+        }
+      }
+    },
+    "business-flow-diagram": {
+      "entry": {
+        "file": "SKILL.md",
+        "budget": 3100,
+        "target": 3100
+      },
+      "modes": {
+        "default": {
+          "description": "用已核对的材料整理常规业务图解，示例按需读取",
+          "files": ["SKILL.md"],
+          "budget": 3100,
+          "target": 3100
+        },
+        "svg-sequence": {
+          "description": "内联 SVG 泳道时序图，含可复用的 HTML 样例",
+          "files": ["SKILL.md", "assets/v4-refresh-sequence.html"],
+          "budget": 11600,
+          "target": 11600
+        }
+      }
+    },
+    "test-doc-organizer": {
+      "entry": {
+        "file": "SKILL.md",
+        "budget": 5500,
+        "target": 5500
+      },
+      "modes": {
+        "default": {
+          "description": "整篇新写或重排，按需读取成稿示例的对应段落，预算按整份示例计",
+          "files": ["SKILL.md", "references/examples.md"],
+          "budget": 9300,
+          "target": 9300
+        },
+        "archive": {
+          "description": "完整归档，读取完整报告示例",
+          "files": ["SKILL.md", "references/report-example.md"],
+          "budget": 7000,
+          "target": 7000
+        },
+        "svg-sequence": {
+          "description": "整篇测试说明内嵌 SVG 时序图，含业务图解入口和 HTML 样例",
+          "files": [
+            "SKILL.md",
+            "references/examples.md",
+            "../business-flow-diagram/SKILL.md",
+            "../business-flow-diagram/assets/v4-refresh-sequence.html"
+          ],
+          "budget": 20900,
+          "target": 20900
+        }
+      }
+    },
+    "wechat-formatter": {
+      "entry": {
+        "file": "SKILL.md",
+        "budget": 6400,
+        "target": 6400
+      },
+      "modes": {
+        "default": {
+          "description": "从推荐风格到 Markdown 校验，以 deep-dive 单个模板为例，规则文件按整份计",
+          "files": [
+            "SKILL.md",
+            "templates/template-index.md",
+            "templates/deep-dive.md",
+            "references/formatting-rules.md",
+            "references/wechat-markdown.md",
+            "knowledge/wechat-traps.md"
+          ],
+          "budget": 24500,
+          "target": 24500
         }
       }
     },

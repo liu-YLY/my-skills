@@ -44,10 +44,11 @@ def measure_files(root: Path, skill: str, files: Iterable[str]) -> dict:
             missing.append(rel)
             continue
         text = read_text(path)
+        file_lines = len(text.splitlines())
         chars += len(text)
-        lines += text.count("\n") + 1
+        lines += file_lines
         size += len(text.encode("utf-8"))
-        measured.append({"path": rel, "characters": len(text), "lines": text.count("\n") + 1})
+        measured.append({"path": rel, "characters": len(text), "lines": file_lines})
     return {
         "characters": chars,
         "lines": lines,
@@ -55,11 +56,6 @@ def measure_files(root: Path, skill: str, files: Iterable[str]) -> dict:
         "files": measured,
         "missing": missing,
     }
-
-
-def all_markdown_characters(root: Path, skill: str) -> int:
-    base = skill_dir(root, skill)
-    return sum(len(read_text(path)) for path in base.rglob("*.md"))
 
 
 def count_tokens(text: str) -> int | None:
@@ -110,13 +106,16 @@ def measure_skill(root: Path, skill: str, config: dict) -> dict:
         measured = measure_mode(root, skill, mode)
         modes[name] = measured
         covered.update(item["path"] for item in measured["files"])
-    total = all_markdown_characters(root, skill)
-    covered_chars = sum(measured["characters"] for measured in modes.values())
+    base = skill_dir(root, skill)
+    covered_paths = {(base / path).resolve() for path in covered}
+    markdown = {path: len(read_text(path)) for path in base.rglob("*.md")}
     return {
         "skill": skill,
         "modes": modes,
-        "total_markdown_characters": total,
-        "other_markdown_characters": max(0, total - covered_chars),
+        "total_markdown_characters": sum(markdown.values()),
+        "other_markdown_characters": sum(
+            characters for path, characters in markdown.items() if path.resolve() not in covered_paths
+        ),
         "covered_files": sorted(covered),
     }
 

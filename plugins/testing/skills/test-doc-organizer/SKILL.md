@@ -23,7 +23,7 @@ description: "把软件测试材料整理成同事能快速看懂的文档：默
 - 用户只说“整理一下”时，先出同步版；材料本身是归档、交接记录，或用户要求完整记录时，出归档版。
 - 用例台账、证据索引保留表格和原编号，不强行改写成段落；可以在前面加几行结论。
 
-整篇新写或重排时，先读 [成稿示例](references/examples.md)；需要完整归档版时读 [完整报告示例](references/report-example.md)；不确定按什么顺序组织时读 [各类文档的组织方式](references/document-types.md)。
+整篇新写或重排时，按交付形式选读一个示例：同步版、测试说明或代码分析看 [成稿示例](references/examples.md) 中对应段落，完整归档看 [完整报告示例](references/report-example.md)。不确定组织顺序时再查 [各类文档的组织方式](references/document-types.md)。
 
 ## 写给准备执行的人
 
@@ -33,7 +33,7 @@ description: "把软件测试材料整理成同事能快速看懂的文档：默
 
 ## 按需配图
 
-整篇新写或重排时，先想清楚读者看完这一段要记住哪一句话。流程、状态变化或时间规则用图更容易讲清时，先加载 [business-flow-diagram](../business-flow-diagram/SKILL.md)，按它的说明选图和出图。把这句话、已经核实的事实和出处、待确认项交给它。已知正文插图宽度时一并提供。技能列表里显示为 `testing-bundle:business-flow-diagram` 时，使用这个完整名称。按文件加载 skill 的环境，画图前先读同级目录下的业务图解说明。
+整篇新写或重排时，先想清楚读者看完这一段要记住哪一句话。流程、状态变化或时间规则用图更容易讲清时，加载 [business-flow-diagram](../business-flow-diagram/SKILL.md)（也可能显示为 `testing-bundle:business-flow-diagram`），按它的说明选图和出图。把这句话、已经核实的事实和出处、待确认项及已知的插图宽度交给它。
 
 用图表现支撑这句话的顺序、对照和关键条件，例如从何时起算、在哪些时点刷新、什么时候停止。正文接着写怎么测、怎样判断，并保留需要准备的数据和证据出处。
 
