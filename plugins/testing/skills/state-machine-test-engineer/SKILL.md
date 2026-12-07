@@ -80,43 +80,21 @@ MCP 配置方式见 [integrations/quickstart.md](integrations/quickstart.md)。
 - 场景至少含 `id / title / current_state / trigger_event / expected_target_state / risk_type / evidence_type / source`；无法唯一匹配的进 `unmatched_scenarios`。
 - 下游只消费场景契约，不依赖 MCP 是否启用。
 
-## 知识库
+## 按阶段查阅
 
 | 文件 | 何时查阅 |
 |------|---------|
-| [state-machine-core.md](state-machine-core.md) | **始终必读**（五阶段核心流程） |
 | [knowledge/state-modeling.md](knowledge/state-modeling.md) | **阶段 2 建模** |
-| [knowledge/completeness-check.md](knowledge/completeness-check.md) | **阶段 3 完整性检查**；不在阶段 2 预读 |
-| [knowledge/scenario-types.md](knowledge/scenario-types.md) | **阶段 4 场景穷举**；不在阶段 2/3 预读 |
-| [knowledge/anti-patterns.md](knowledge/anti-patterns.md) | **输出前自检** |
+| [knowledge/completeness-check.md](knowledge/completeness-check.md) | **阶段 3 完整性检查**；存在结论性矛盾时，先完成模型确认 |
+| [knowledge/scenario-types.md](knowledge/scenario-types.md) | **阶段 4 场景穷举** |
+| [knowledge/anti-patterns.md](knowledge/anti-patterns.md) | 自检发现问题、规则难以判定或需要正反例时，查对应小节 |
 | [knowledge/industry-templates/](knowledge/industry-templates/) | **仅用户指定行业对象时读**（订单退款/审批流/会员/工单，按需加载对应模板） |
 | [knowledge/products/](knowledge/products/) | **仅产品可识别且知识文件存在时读**（产品专项知识） |
 | [knowledge/usage-examples.md](knowledge/usage-examples.md) | **仅用户想看演示对话或首次使用时读**（3 个使用示例 + 快速上手） |
 | [knowledge/mcp-enhancement.md](knowledge/mcp-enhancement.md) | **宿主暴露 MCP 工具或用户要求增强时读**（探测、增强/独立/降级模式细则） |
 | [integrations/quickstart.md](integrations/quickstart.md) | **仅用户要求安装/配置 MCP 时读**（MCP 配置、工具注册与兼容性核对） |
 
-### 阶段读取矩阵
-
-| 阶段 | 首轮可读取 | 延迟读取（进入对应阶段后） |
-|------|-----------|--------------------------|
-| 阶段 1 需求识别 | 入口（本文件）+ core.md 阶段 1 | — |
-| 阶段 2 状态机建模 | state-modeling.md（建模方法论 + 最小 Schema + 命名规则 + 依据类型规则） | — |
-| 🔴 CHECKPOINT 模型确认后 | — | completeness-check.md（完整性检查规则） |
-| 阶段 4 场景穷举 | — | scenario-types.md（10 类场景细则） |
-| 输出前自检 | — | anti-patterns.md（反模式黑名单） |
-| 用户指定行业 | — | industry-templates/{对应行业}.md |
-| 宿主已暴露 MCP | — | mcp-enhancement.md（增强/独立/降级模式细则） |
-| 用户要求 MCP | — | integrations/quickstart.md |
-
-> **阶段隔离**：阶段 2 不预读完整性检查与场景穷举细则；CHECKPOINT 前不加载后续资料；MCP 配置仅在用户要求时读。
-
-## 反模式黑名单
-
-完整清单见 [knowledge/anti-patterns.md](knowledge/anti-patterns.md)。入口只保留 3 条硬禁令：
-
-1. 不把「页面提示/请求受理」等同于「业务状态/处理完成」。
-2. PRD 缺权限、异常、恢复路径时标「待确认」，不脑补。
-3. 只输出场景清单，不输出用例步骤；状态用名词，事件用动词。
+进入对应阶段再加载资料。输出前用核心流程的自检清单。
 
 ## 失败模式与 Fallback
 
@@ -135,10 +113,7 @@ MCP 配置方式见 [integrations/quickstart.md](integrations/quickstart.md)。
 3. **歧义暴露而非补齐**：缺权限/异常/恢复路径时输出「待确认」节点。
 4. **完整性检查独立成阶段**：不混在建模里；skill 是主，MCP 仅复核。
 5. **状态用名词，事件用动词**；输出格式跨模式一致。
-
-## 使用示例
-
-见 [knowledge/usage-examples.md](knowledge/usage-examples.md)（按需）。
+6. **区分操作反馈和业务状态**：页面提示或请求受理不能作为处理完成的依据。
 
 ---
 

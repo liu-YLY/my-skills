@@ -121,11 +121,11 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 |---|---:|---:|---:|---:|
 | bug-analyzer | 199 | 3,540 | 7,994 | 6 |
 | business-flow-diagram | 64 | 1,922 | 1,922 | 1 |
-| change-impact-analyzer | 45 | 1,365 | 15,967 | 6 |
+| change-impact-analyzer | 45 | 1,365 | 9,746 | 6 |
 | frontend-test-preparation | 91 | 2,896 | 3,867 | 1 |
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
-| state-machine-test-engineer | 145 | 3,547 | 21,446 | 16 |
-| test-case-engineer | 62 | 2,320 | 12,548 | 23 |
+| state-machine-test-engineer | 120 | 3,018 | 17,463 | 16 |
+| test-case-engineer | 63 | 2,286 | 11,882 | 23 |
 | test-case-executor | 85 | 2,417 | 2,417 | 8 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-doc-organizer | 181 | 3,465 | 5,834 | 7 |
@@ -135,7 +135,9 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | wechat-formatter | 169 | 4,026 | 15,463 | 29 |
 
 - business-flow-diagram 的其他路径估算（Token）为 svg-sequence ≈ 7,317。
-- test-case-engineer 的其他路径估算（Token）为 requirement-review ≈ 4,863、review ≈ 11,537。
+- change-impact-analyzer 的其他路径估算（Token）为 brief ≈ 1,365、collection-troubleshooting ≈ 6,319、detailed-report ≈ 16,615。
+- state-machine-test-engineer 的其他路径估算（Token）为 anti-pattern-review ≈ 20,852。
+- test-case-engineer 的其他路径估算（Token）为 project-input ≈ 12,500、requirement-review ≈ 4,814、review ≈ 11,503。
 - test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,036。
 - test-doc-organizer 的其他路径估算（Token）为 archive ≈ 4,349、svg-sequence ≈ 13,150。
 

@@ -8,7 +8,7 @@
 
 ### 信息收集优先级
 
-1. **P0 项目/产品/代码/已有用例**：扫 `docs/`、`testing-tm-cases/`（见 [knowledge/project-knowledge.md](knowledge/project-knowledge.md)）；存在对应产品时加载 `knowledge/products/{product-id}.md`（无则标「未找到产品知识文件」）；搜索 API、数据模型与控制器/服务层实际校验逻辑；读取同模块已有用例继承 ID 前缀与风格。
+1. **P0 已提供需求 / 项目资料**：优先使用已提供的可读需求。需要核对项目资料或转换附件时，按 [knowledge/project-knowledge.md](knowledge/project-knowledge.md) 查阅。存在对应产品时加载 `knowledge/products/{product-id}.md`（无则标「未找到产品知识文件」）；按任务核对 API、数据模型与控制器/服务层实际校验逻辑；有同模块用例时继承 ID 前缀与风格。
 2. **P1 公开规范**：第三方服务文档、协议标准。
 3. **P2 追问用户**：列出具体阻塞问题，不做隐式假设。
 
