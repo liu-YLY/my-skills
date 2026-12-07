@@ -39,7 +39,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | [frontend-test-preparation](plugins/testing/skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 前端导航索引、增量维护与单需求测试准备（链 9 协同，亦可单独调用） | - |
 | [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.4.1 | 执行已有用例、续跑回归、按章程探索与暂停交接（可直接调用，也可由 bundle 路由） | - |
 | [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | — | 将已有测试材料整理为离线 HTML 评审看板，支持六种业务视图和用例双向定位（独立调用） | - |
-| [business-flow-diagram](plugins/testing/skills/business-flow-diagram/SKILL.md) | — | 按问题选择业务图，默认业务侧，可选技术侧或双版（独立调用） | - |
+| [business-flow-diagram](plugins/testing/skills/business-flow-diagram/SKILL.md) | — | 按问题选择业务图，支持内联 SVG 泳道时序图，可选业务侧、技术侧或双版（独立调用） | - |
 | [test-doc-organizer](plugins/testing/skills/test-doc-organizer/SKILL.md) | — | 按实际场景写测试说明，整理结果和交接记录，按需配图（独立调用） | - |
 
 > 上表中 **testing-bundle** 为 bundle 入口，按用户意图把请求路由到 8 个专业子 skill 或用例执行；**frontend-test-preparation** 仅在明确要求读前端代码、定位入口或维护页面索引时接入，普通「测试前端功能」仍由 test-case-engineer 处理。用例执行与评审看板随测试插件安装，可独立调用，执行类请求也可经 bundle 路由。
@@ -120,7 +120,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | Skill | 入口行数 | 入口 Token(估) | 默认路径 Token(估) | 配套 Markdown 文件数 |
 |---|---:|---:|---:|---:|
 | bug-analyzer | 199 | 3,540 | 7,994 | 6 |
-| business-flow-diagram | 62 | 1,722 | — | 1 |
+| business-flow-diagram | 64 | 1,922 | — | 1 |
 | change-impact-analyzer | 45 | 1,365 | 15,967 | 6 |
 | frontend-test-preparation | 91 | 2,896 | 3,867 | 1 |
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
@@ -128,7 +128,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | test-case-engineer | 62 | 2,320 | 12,548 | 23 |
 | test-case-executor | 85 | 2,417 | 2,417 | 8 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
-| test-doc-organizer | 177 | 3,393 | — | 7 |
+| test-doc-organizer | 181 | 3,484 | — | 7 |
 | test-review-board | 74 | 2,328 | 8,637 | 9 |
 | test-strategy-engineer | 33 | 893 | 6,344 | 5 |
 | testing-bundle | 116 | 3,242 | 7,450 | 3 |
@@ -263,6 +263,7 @@ Windows 用户可直接运行仓库内的 PowerShell 脚本：
 | 生成测试用例 | "我有一个用户登录功能需要测试" | 四阶段流程 + 完整用例 |
 | 评审已有用例 | "评审 docs/test-cases.md 的用例质量" | 10 维度评审报告 + 度量报告 |
 | 制作测试评审看板 | "把已有规则、测试点和用例整理成可反查来源的 HTML 评审页" | 离线互动看板、用例双向定位、设计缺口与来源状态 |
+| 整理测试说明 | 「用 `$test-doc-organizer` 整理列表刷新的测试材料，交付一份能直接打开的说明」 | 按场景写准备、操作和预期，正文内嵌需要的图示 |
 | 状态机测试场景 | "订单退款流程要做测试，状态有待支付/已支付/退款中…" | 状态机模型 + 10 类场景清单 |
 | 变更影响分析 | "分析当前改动对 docs/test-cases.md 用例的影响" | 影响报告 + 覆盖缺口 + 建议操作 |
 | Bug 根因分析 | "线上重复扣款，帮我分析根因" | 五步定位法 + 根因报告 |
@@ -273,6 +274,10 @@ Windows 用户可直接运行仓库内的 PowerShell 脚本：
 | 微信排版 | "用 tech-blog 风格排版这篇文章" | 格式化 Markdown + HTML |
 
 更多示例见 [docs/skills-overview.md](docs/skills-overview.md)。
+
+整理测试说明时，`test-doc-organizer` 先明确读者要记住的一句话。需要配图时，由 `business-flow-diagram` 画清顺序和关键条件，并用一句图注说明读者该看什么。比如用时间轴画出从列表加载起算的刷新时点和停止条件，在正文写清怎么测、去哪看请求、怎样判断结果。 [配图写法](plugins/testing/skills/test-doc-organizer/SKILL.md#按需配图)
+
+同一张时序图需要展示多个页面或服务时，可以要求「用 `$test-doc-organizer` 整理测试说明，把单行更新和整页刷新画成双色 SVG 泳道图，交付一份离线 HTML」。图随正文一起打开，窄屏可在图内横向滚动。 [V4 可复用时序图样例](plugins/testing/skills/business-flow-diagram/assets/v4-refresh-sequence.html)
 
 ### 试跑按章程探索
 
