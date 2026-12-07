@@ -81,7 +81,7 @@ await recordPage(page, join(output, "order-summary.mp4"), async () => {
 '
 ```
 
-需要 GIF 时，用试跑输出的 `spaceId`、`output` 和同一个 `skillDir` 调用 [导出脚本](../scripts/ego-gif-export.mjs)。默认 8 fps，保留原片尺寸，可传 `{ frameRate, maxWidth }` 调整。导出失败时保留 MP4。
+需要 GIF 时，用试跑输出的 `spaceId`、`output` 和同一个 `skillDir` 调用 [导出脚本](../scripts/ego-gif-export.mjs)。默认 8 fps，保留原片尺寸，可传 `{ frameRate, maxWidth }` 调整。导出失败时保留 MP4。依赖许可见 [gifenc 许可证](../scripts/vendor/gifenc-LICENSE.md)。
 
 ```bash
 ego-browser nodejs -e '
