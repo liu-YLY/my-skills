@@ -39,6 +39,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | [frontend-test-preparation](plugins/testing/skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 前端导航索引、增量维护与单需求测试准备（链 9 协同，亦可单独调用） | - |
 | [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.4.1 | 执行已有用例、续跑回归、按章程探索与暂停交接（可直接调用，也可由 bundle 路由） | - |
 | [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | — | 将已有测试材料整理为离线 HTML 评审看板，支持六种业务视图和用例双向定位（独立调用） | - |
+| [business-flow-diagram](plugins/testing/skills/business-flow-diagram/SKILL.md) | — | 按问题选择业务图，默认业务侧，可选技术侧或双版（独立调用） | - |
 
 > 上表中 **testing-bundle** 为 bundle 入口，按用户意图把请求路由到 8 个专业子 skill 或用例执行；**frontend-test-preparation** 仅在明确要求读前端代码、定位入口或维护页面索引时接入，普通「测试前端功能」仍由 test-case-engineer 处理。用例执行与评审看板随测试插件安装，可独立调用，执行类请求也可经 bundle 路由。
 
@@ -70,6 +71,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | 只说了「测试前端功能 / 测这个页面」 | bundle 路由到 test-case-engineer | 仅明确要求读前端代码、定位入口或维护页面索引时才转 frontend-test-preparation |
 | 已有用例只要求造数或校验文件 | bundle 路由到 test-data-generator | 出现「用例 / 状态 / 并发」不自动触发用例生成、状态机建模或性能测试 |
 | 已有用例只要求执行/续跑/探索 | bundle 路由到 test-case-executor | 不重新生成或评审用例，不把执行记录写成正式用例通过 |
+| 只想画图讲清业务规则，或在评审图上查看用例 | 直接调用业务图解或测试评审看板 | 独立说明图用 `$business-flow-diagram`，图与用例联动用 `$test-review-board` |
 
 **路由判定顺序**：提取意图三要素（对象 / 动作 / 交付物）→ 命中混合意图链则按链执行 → 未命中查单意图路由表 → 仍无法判断则追问（🔴 CHECKPOINT）。
 
@@ -169,7 +171,7 @@ npx skills add liu-YLY/my-skills \
   --skill bug-analyzer --skill state-machine-test-engineer \
   --skill change-impact-analyzer --skill test-data-generator \
   --skill frontend-test-preparation --skill test-case-executor \
-  --skill test-review-board -g -y
+  --skill test-review-board --skill business-flow-diagram -g -y
 
 # 2c. 仅安装微信公众号排版 skill
 npx skills add liu-YLY/my-skills --skill wechat-formatter -g -y

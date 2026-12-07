@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V4 列表何时自动刷新？</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f2f5f9;
+      color: #18263a;
+      font: 1rem/1.6 system-ui, sans-serif;
+    }
+    main {
+      max-width: 58rem;
+      margin: auto;
+      padding: clamp(1rem, 5vw, 3.5rem) clamp(0.75rem, 4vw, 2.5rem);
+    }
+    h1 { margin: 0; font-size: clamp(1.55rem, 4.5vw, 2.75rem); line-height: 1.2; text-wrap: balance; }
+    p { margin: 0.75rem 0 0; }
+    section {
+      margin-top: 1.5rem;
+      padding: clamp(0.75rem, 3vw, 1.5rem);
+      background: #fff;
+      border: 1px solid #d8e1ea;
+      border-radius: 0.9rem;
+    }
+    h2 { margin: 0; font-size: 1.15rem; }
+    .timeline {
+      position: relative;
+      min-height: 5.3rem;
+      margin: 1.6rem 0.3rem 0.5rem;
+      padding: 0;
+      list-style: none;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      top: 2.2rem;
+      inset-inline: 0;
+      border-top: 2px solid #9daec2;
+    }
+    .timeline li {
+      position: absolute;
+      left: calc(var(--seconds) * 100% / 60);
+      width: 0;
+      color: #8a3e13;
+      font-size: 0.88rem;
+    }
+    .timeline li:first-child { color: #1c55a8; }
+    .timeline strong, .timeline time {
+      display: block;
+      width: max-content;
+      margin-top: 0.2rem;
+      transform: translateX(-50%);
+    }
+    .timeline time { margin-top: 1.85rem; color: #465974; }
+    .timeline li:first-child > * { transform: none; }
+    .timeline li:last-child > * { transform: translateX(-100%); }
+    .timeline li::before {
+      content: "";
+      position: absolute;
+      top: 1.85rem;
+      left: -0.42rem;
+      width: 0.84rem;
+      height: 0.84rem;
+      background: currentColor;
+      border-radius: 50%;
+    }
+    .stop {
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.5rem;
+      background: #fcf0e5;
+      color: #783812;
+    }
+    footer { margin-top: 1rem; color: #465974; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>V4 列表何时自动刷新？</h1>
+    <p>列表加载后，如果当前页还有单号待更新，就安排三次刷新。</p>
+    <section aria-labelledby="timeline-title">
+      <h2 id="timeline-title">从本轮列表加载起算</h2>
+      <ol class="timeline" role="list">
+        <li style="--seconds: 0"><strong>加载</strong><time datetime="PT0S">0 秒</time></li>
+        <li style="--seconds: 10"><strong>刷新</strong><time datetime="PT10S">10 秒</time></li>
+        <li style="--seconds: 30"><strong>刷新</strong><time datetime="PT30S">30 秒</time></li>
+        <li style="--seconds: 60"><strong>刷新</strong><time datetime="PT60S">60 秒</time></li>
+      </ol>
+      <p class="stop"><strong>提前停止：</strong>当前页的单号已全部更新时，取消剩余刷新。60 秒是本轮最后一次自动刷新。</p>
+    </section>
+    <footer>依据为 V4 列表更新示例中的截图口径。</footer>
+  </main>
+</body>
+</html>

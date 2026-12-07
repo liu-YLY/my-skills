@@ -1,0 +1,4 @@
+interface:
+  display_name: "业务图解"
+  short_description: "按业务问题选择图形，用业务侧或技术侧解释流程、数据规则和时间边界"
+  default_prompt: "使用 $business-flow-diagram 把这段业务画成一张清楚的图，按问题选图，默认从用户视角讲清操作、条件和结果。"
