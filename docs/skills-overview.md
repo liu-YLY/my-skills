@@ -1,10 +1,13 @@
 # 技能详细介绍
 
 > 从 README.md 拆分，包含各 skill 的详细能力、工作流程、使用示例。安装方式见 [installation.md](installation.md)，项目结构见 [project-structure.md](project-structure.md)。
+>
+> 各 skill 的上下文用量按完整字符数除以 1.55 估算，与 README「项目文件构成」及[上下文预算](../scripts/context-budget.json)保持一致，实际消耗以运行记录为准。
 
 ### 1. Testing Bundle (testing-bundle)
 
 **版本**：v3.8.0
+**上下文用量**：入口 ≈ 3,242 Token；默认路径（route）≈ 7,450 Token。其他独立 skill：test-case-executor 入口 ≈ 2,417、默认路径 ≈ 2,417（exploration ≈ 3,036）；test-review-board 入口 ≈ 2,328、默认路径 ≈ 8,637。
 **功能**：测试能力 bundle 入口，统一路由到 8 个专业子 skill 和用例执行：test-strategy-engineer（项目级策略）/ test-case-engineer（功能用例生成、需求评审与用例评审）/ performance-test-engineer（性能测试）/ bug-analyzer（Bug 根因分析）/ state-machine-test-engineer（状态机测试）/ change-impact-analyzer（变更影响分析）/ frontend-test-preparation（前端测试准备）/ test-data-generator（离线数据生成与校验）/ test-case-executor（已有用例执行、续跑与按章程探索）。另有可独立调用的测试评审看板、业务图解和测试文档整理。
 
 > Bundle 是元 skill，本身不实现具体能力，而是根据用户意图自动路由到对应子 skill。
@@ -96,6 +99,7 @@ AI（testing-bundle）：
 ### 1a. 测试策略工程师 (test-strategy-engineer)
 
 **版本**：v1.3.3
+**上下文用量**：入口 ≈ 893 Token；默认路径 ≈ 6,344 Token。
 **功能**：扮演资深测试架构师角色，专注项目级测试策略制定，输出风险矩阵 + 分层策略 + 范围优先级 + 准入准出。
 
 > testing-bundle v2.0.0 新增子 skill（v3.0.0 同步升级），与 test-case-engineer 的粒度边界：本 skill 是项目级（整体），test-case-engineer 是单功能级。
@@ -174,6 +178,7 @@ AI（test-strategy-engineer）：
 ### 1b. 测试用例工程师 (test-case-engineer)
 
 **版本**：v9.16.0
+**上下文用量**：入口 ≈ 2,286 Token；默认路径 ≈ 11,882 Token；其他路径为 project-input ≈ 12,500、requirement-review ≈ 4,814、review ≈ 11,503 Token。
 **功能**：扮演资深测试工程师角色，AI 赋能用例生成，深入理解需求与产品现状，精准提取测试点，输出完整全面可落地的测试用例。
 
 > v8.0.0 起由原 test-engineer v7.0.0 拆分而来，专注正向用例生成。Bug 根因分析能力已迁移至 bug-analyzer skill。
@@ -250,6 +255,7 @@ AI（test-case-engineer）：
 ### 1c. 性能测试工程师 (performance-test-engineer)
 
 **版本**：v1.2.7
+**上下文用量**：入口 ≈ 1,226 Token；默认路径 ≈ 7,283 Token。
 **功能**：扮演资深性能测试工程师角色，专注性能测试方案设计与瓶颈定位（资源/架构层），通过 USE 方法 + 4 种负载模型 + 6 类瓶颈模式完成方案设计与瓶颈定位。
 
 > testing-bundle v2.0.0 新增子 skill（v3.0.0 同步升级），聚焦资源/架构层；当证据指向代码逻辑缺陷（死锁/N+1/内存泄漏）时转交 bug-analyzer。
@@ -323,6 +329,7 @@ AI（performance-test-engineer）：
 ### 1d. Bug 分析师 (bug-analyzer)
 
 **版本**：v1.2.4
+**上下文用量**：入口 ≈ 3,540 Token；默认路径 ≈ 7,994 Token。
 **功能**：扮演资深测试工程师角色，专注于 Bug 根因分析与缺陷定位（代码逻辑层）。使用五步定位法、鱼骨图、5 Whys 等方法，输出结构化根因分析报告与防御性测试用例建议。
 
 **核心能力**：
@@ -395,6 +402,7 @@ AI（bug-analyzer）：
 ### 1e. 状态机测试工程师 (state-machine-test-engineer)
 
 **版本**：v1.7.7
+**上下文用量**：入口 ≈ 3,018 Token；默认路径 ≈ 17,463 Token；其他路径为 anti-pattern-review ≈ 20,852 Token。
 **功能**：扮演资深测试工程师角色，基于 MAE（主流程/替代流程/异常流程）+ State Machine 方法论，为状态型业务对象（订单/审批/工单/会员等）构建状态机模型并穷举 10 类测试场景。
 
 > testing-bundle v3.0.0 新增子 skill，专注状态型需求测试。与 test-case-engineer 的粒度边界：本 skill 输出场景级清单（含依据类型标注），test-case-engineer 基于清单落地用例步骤级（链 5 协同）。
@@ -456,6 +464,7 @@ AI（testing-bundle）：
 ### 1f. 变更影响分析师 (change-impact-analyzer)
 
 **版本**：v1.6.0
+**上下文用量**：入口 ≈ 1,365 Token；默认路径 ≈ 9,746 Token；其他路径为 brief ≈ 1,365、collection-troubleshooting ≈ 6,319、detailed-report ≈ 16,615 Token。
 **功能**：从 git diff、patch、前后片段或具体改动点，分列改动范围和影响范围，再按实际业务解释调用链、影响条件与后果，生成测试内容和方式；旧用例与需求可选，有材料时追加影响、覆盖和实现对照。
 
 > testing plugin 内的专业子 skill（链 6 使用），随 plugin 整体安装，也可单独使用。
@@ -535,6 +544,7 @@ AI（change-impact-analyzer）：
 ### 1g. 通用测试数据生成 (test-data-generator)
 
 **版本**：v1.1.1
+**上下文用量**：入口 ≈ 1,651 Token；默认路径 ≈ 5,801 Token。
 
 根据项目字段、关联、场景和业务约束生成可重复的离线测试数据，输出 JSON、JSONL、CSV 与独立校验报告。正常和边界数据满足已声明规则，异常输入从合法基准构造并核对预期违规。
 
@@ -547,6 +557,7 @@ AI（change-impact-analyzer）：
 ### 1h. 前端测试准备 (frontend-test-preparation)
 
 **版本**：v1.0.1
+**上下文用量**：入口 ≈ 2,896 Token；默认路径 ≈ 3,867 Token。
 **功能**：从本机定制版迁入，保留 [Skill 入口](../plugins/testing/skills/frontend-test-preparation/SKILL.md) 与[交接模板](../plugins/testing/skills/frontend-test-preparation/references/handoff-template.md)；作为 bundle 第 8 个专业子 skill 接入链 9。
 
 在需求评审之后、用例编写或执行之前，读取前端代码建立分层导航索引，再把单需求映射到页面入口、角色、数据、操作与检查点。后续按代码差异增量更新相关页面。具备环境、身份、浏览器工具及当次授权时核实运行页面，结论区分代码推断、运行已验证与待确认。
@@ -556,6 +567,7 @@ AI（change-impact-analyzer）：
 ### 1i. 业务图解 (business-flow-diagram)
 
 **功能**：把需求、代码、数据规则或现有草图整理成独立的业务图解。根据读者要回答的问题自动选图，默认业务侧，可指定技术侧或同题双版。
+**上下文用量**：入口 ≈ 1,922 Token；默认路径 ≈ 1,922 Token；其他路径为 svg-sequence ≈ 7,317 Token。
 
 按「入口 → 动作 → 关键条件 → 可观察结果」梳理业务主线，再按问题选择流程图、泳道图、时序图、数据流图、状态图、规则表、决策树或时间轴。只画会改变判断的异常、异步更新和停止条件；来源不一致或实现与需求冲突时标注「待确认」并写明出处。
 
@@ -566,6 +578,7 @@ AI（change-impact-analyzer）：
 ### 1j. 测试文档整理 (test-doc-organizer)
 
 **功能**：把测试结果、测试范围、代码分析、执行进展、问题汇总和交接材料整理成同事能快速看懂的文档，默认中文 Markdown。
+**上下文用量**：入口 ≈ 3,465 Token；默认路径 ≈ 5,834 Token；其他路径为 archive ≈ 4,349、svg-sequence ≈ 13,150 Token。
 
 默认先出「同步版」：一屏内给出结论、通过项、问题和未完成项；需要复现、交接或审计时，再展开「归档版」，补业务影响、准备、步骤、预期、实际、验证范围、证据和技术记录。可按用户指定的语言、模板和格式重排、改写或局部润色；仅评审时只指出问题和改法，不写回文件。
 
@@ -576,6 +589,7 @@ AI（change-impact-analyzer）：
 ### 2. 微信公众号排版 (wechat-formatter)
 
 **版本**：v3.0.16
+**上下文用量**：入口 ≈ 4,026 Token；默认路径 ≈ 15,463 Token。
 **功能**：微信公众号文章排版技能，提供多种适用于互联网/技术领域的排版风格模板和高级排版模块。自动分析用户文章内容，按选定风格完成排版，支持 `:::module` 语法创建专业视觉卡片组件，输出为可直接复制到公众号编辑器的格式化 Markdown 文件。
 
 **核心能力**：

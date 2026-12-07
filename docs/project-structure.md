@@ -73,6 +73,8 @@ my-skill/
 │   │   │   │   └── test-prompts.json
 │   │   │   ├── test-case-executor/ # 独立用例执行与按章程探索
 │   │   │   ├── test-review-board/  # 独立评审看板，含 HTML 样板、JSON 示例、生成与校验脚本
+│   │   │   ├── business-flow-diagram/  # 独立业务图解，含选图、双版与 SVG 泳道时序图样例
+│   │   │   ├── test-doc-organizer/  # 独立测试文档整理，含成稿示例与评估素材
 │   │   │   └── test-data-generator/  # 离线数据生成与校验 v1.1.1（链 8 协同，亦可独立使用）
 │   │   │       ├── SKILL.md       # profile 整理、生成/校验模式与交付边界
 │   │   │       ├── knowledge/     # 输入协议、生成校验和扩展边界
