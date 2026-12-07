@@ -30,7 +30,7 @@ test-data-generator 可独立调用，也可经 bundle 路由或链 8 协同；�
 
 评审看板随插件安装，可直接调用。用现有需求、测试点和用例准备 `review.json`，生成泳道图、单流程图、状态图、规则表、决策树或时间线。查看 [内置样例与生成命令](skills/test-review-board/references/template-data.md)。
 
-用 `$test-case-executor` 执行已有用例，或给定章程与测试前置后明确要求实际探索。探索模式记录实际触达的状态、发现和证据。只编写探索章程时走用例设计流程。
+用 `$test-case-executor` 执行已有用例，或给定章程与测试前置后明确要求实际探索。探索模式记录实际触达的状态、发现和证据。只编写探索章程时走用例设计流程。 [按需录屏](skills/test-case-executor/references/evidence-and-results.md#按需录屏)
 
 **可选配套**：[state-machine-testing MCP Server](mcp-servers/state-machine-testing/) v0.8.5 — 为 state-machine-test-engineer 提供 5 个工具（build / validate / generate / export / coverage，协议层 stdio + HTTP 已端到端联调验证），未安装时降级为纯 LLM 推理。
 

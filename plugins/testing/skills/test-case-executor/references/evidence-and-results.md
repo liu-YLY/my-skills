@@ -45,34 +45,17 @@
 
 ## 按需录屏
 
-用户要求保留执行画面时，优先遵从指定的范围和格式。能用一张图说明的结果在目标状态出现时截图。要复核提示闪现、滚动或页面状态变化时，只录与判据相关的操作段。开始录制前避开含凭据或其他敏感信息的画面。
+静态结果截图，需要回放时只录与判据相关的操作段。开始前避开凭据等敏感信息。
 
-使用 Ego Lite 时，按用例设计先设置所需窗口或视口，再以当前标签页的可见区域为准。录屏脚本在启动时读取视口宽高作为采集上限，并设置 24 fps 上限。录制只覆盖当前标签页的网页，同一段的开始、业务动作、断言和停止须在同一次 `ego-browser nodejs` 调用内完成。涉及多标签或跨调用时，按实际可证明的范围保存各段，或保存关键截图并说明缺口。
+按用例设置视口，将目标标签页的 `page`、唯一的 MP4 绝对路径和业务操作传给 [录屏脚本](../scripts/ego-page-recording.mjs)。Ego Lite 以实际视口尺寸录可见网页，帧率上限为 24 fps。录制、动作、断言和停止在同一次 `ego-browser nodejs` 调用中完成。跨标签或调用时分段录制，或截图说明缺口。回看确认关键变化和最终状态入镜。
 
-导入 [录屏脚本](../scripts/ego-page-recording.mjs)，传入当前 `page`、本轮唯一的 MP4 绝对路径和原业务操作。用稳定定位器，或在录制启动后再取快照引用。
-
-```js
-const { recordPage } = await import(skillRecordingModuleUrl);
-
-await recordPage(page, mp4Path, async () => {
-  await page.click(actionLocator);
-  await page.waitForSelector(resultLocator, { state: 'visible' });
-});
-```
-
-`skillRecordingModuleUrl` 指向已加载的 Skill 目录下 `scripts/ego-page-recording.mjs` 的绝对 `file:` URL。脚本单独输出录屏路径或采集错误，业务回调的返回值和错误沿用原路径。最终状态是关键证据时，在停止录制前保存该状态的截图，回看录屏确认最后一步已经入镜。
+用稳定定位器，或在录制启动后重新取快照引用。终态是关键判据时补截图。录屏失败单独记证据缺口，业务回调沿用原返回值和错误，无需重做动作。
 
 ### 运行命令和依赖
 
-| 用途 | 需要什么 | 检查命令 |
-| --- | --- | --- |
-| 截图或录制原生 MP4 | 能正常启动的 Ego Lite 和完整的 Skill 目录。脚本使用 Ego Lite 内置的 Node.js 和标准库 | `ego-browser --version` |
-| 将 MP4 导出为 GIF | 终端的 PATH 上有 FFmpeg，能解码 Ego Lite 原片并编码 GIF | `ffmpeg -version` |
-| 查看分辨率、编码或帧率 | 可选的 FFprobe | `ffprobe -version` |
+需要 Ego Lite（用 `ego-browser --version` 检查）和完整的 Skill 目录。GIF 导出使用内置浏览器解码和随 Skill 分发的 `gifenc`，无需另装 Node.js、npm 包或 FFmpeg。macOS Ego Lite `0.6.4.31` 已实测，Windows 待实测。
 
-已在 macOS 的 Ego Lite `0.6.4.28` 和 FFmpeg `8.1.1` 验证。录制 MP4 无需另外安装 Node.js、npm 包、Python 或 FFmpeg。
-
-下面以 macOS 终端为例。把 `skillDir` 替换为仓库或已安装副本中 `test-case-executor` 目录的绝对路径。示例打开随 Skill 提供的本地订单页，录制打开摘要的过程，并把 MP4 和结果 PNG 保存到一个新的临时目录。
+把 `skillDir` 换成 `test-case-executor` 的绝对目录（Windows 可用 `C:/…/test-case-executor`）。下例录制本地订单摘要，输出 MP4 和 PNG。
 
 ```bash
 ego-browser nodejs -e '
@@ -98,25 +81,27 @@ await recordPage(page, join(output, "order-summary.mp4"), async () => {
 '
 ```
 
-试跑结束后，将下方命令中的 `123` 替换为输出里的 `spaceId`，关闭这次试跑的浏览器空间。文件仍在输出的 `output` 目录中。
+需要 GIF 时，用试跑输出的 `spaceId`、`output` 和同一个 `skillDir` 调用 [导出脚本](../scripts/ego-gif-export.mjs)。默认 8 fps，保留原片尺寸，可传 `{ frameRate, maxWidth }` 调整。导出失败时保留 MP4。
+
+```bash
+ego-browser nodejs -e '
+const { join } = await import("node:path");
+const { pathToFileURL } = await import("node:url");
+const skillDir = "/你的绝对路径/test-case-executor";
+const output = "/上一步输出的临时目录";
+const task = await taskSpace(123);
+const { exportRecordingGif } = await import(pathToFileURL(join(skillDir, "scripts/ego-gif-export.mjs")).href);
+console.log(await exportRecordingGif(task, join(output, "order-summary.mp4"), join(output, "order-summary.gif")));
+'
+```
+
+录制及按需导出结束后，用原 `spaceId` 关闭试跑空间。文件保留在 `output` 目录。
 
 ```bash
 ego-browser nodejs -e 'const task = await taskSpace(123); await task.finish({ keep: [] });'
 ```
 
-- **MP4** 用于本地留证或需要回放短暂变化时，直接保留录制原片。
-- **GIF** 用于用户明确要求或平台只收图片附件时。录完后用 FFmpeg 转出，默认保留原片尺寸。普通过程可从 8 fps 起步，需要复核瞬时状态时按画面选择帧率，导出后回读确认关键变化存在。需要缩小附件时按页面文字可读性等比缩放。
-
-将终端输出里的目录填入下面的 `output`，把试跑 MP4 导出为 GIF。
-
-```bash
-output="/上一步输出的临时目录"
-ffmpeg -n -i "$output/order-summary.mp4" \
-  -vf 'fps=8,split[a][b];[a]palettegen[p];[b][p]paletteuse' \
-  "$output/order-summary.gif"
-```
-
-执行实际用例时，将试跑中的页面、操作和断言换成当前用例的内容，文件使用本轮证据目录中的绝对路径。转码失败时保留 MP4 并记录 GIF 缺口。业务已执行时使用同次获得的截图、录屏和结果，避免为补录重复提交。按用例、分组和轮次保存文件，在执行记录填写实际格式、文件位置、覆盖的动作及结果。Casebook 通过已有图片附件入口上传 GIF，回读本轮计划下的用例归属。
+按用例和轮次保存证据，记录格式、路径及覆盖动作。Casebook 用已有图片附件入口上传 GIF，回读用例归属。
 
 ## 采集故障的执行分支
 
