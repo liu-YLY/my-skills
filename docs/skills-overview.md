@@ -566,6 +566,7 @@ AI（change-impact-analyzer）：
 
 ### 1i. 业务图解 (business-flow-diagram)
 
+**版本**：v1.0.0
 **功能**：把需求、代码、数据规则或现有草图整理成独立的业务图解。根据读者要回答的问题自动选图，默认业务侧，可指定技术侧或同题双版。
 **上下文用量**：入口 ≈ 1,922 Token；默认路径 ≈ 1,922 Token；其他路径为 svg-sequence ≈ 7,317 Token。
 
@@ -577,6 +578,7 @@ AI（change-impact-analyzer）：
 
 ### 1j. 测试文档整理 (test-doc-organizer)
 
+**版本**：v1.0.0
 **功能**：把测试结果、测试范围、代码分析、执行进展、问题汇总和交接材料整理成同事能快速看懂的文档，默认中文 Markdown。
 **上下文用量**：入口 ≈ 3,465 Token；默认路径 ≈ 5,834 Token；其他路径为 archive ≈ 4,349、svg-sequence ≈ 13,150 Token。
 
