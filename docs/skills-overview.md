@@ -578,7 +578,7 @@ AI（change-impact-analyzer）：
 
 ### 1j. 测试文档整理 (test-doc-organizer)
 
-**版本**：v1.0.0
+**版本**：v1.1.0
 **功能**：把测试结果、测试范围、代码分析、执行进展、问题汇总和交接材料整理成同事能快速看懂的文档，默认中文 Markdown。
 **上下文用量**：入口 ≈ 3,465 Token；默认路径 ≈ 5,834 Token；其他路径为 archive ≈ 4,349、svg-sequence ≈ 13,150 Token。
 

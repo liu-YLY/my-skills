@@ -24,7 +24,7 @@
 | [test-case-executor](skills/test-case-executor/SKILL.md) | v0.4.1 | 可独立调用 / bundle 可路由 | 逐例执行、回归续跑、按章程探索与暂停交接 |
 | [test-review-board](skills/test-review-board/SKILL.md) | v1.0.0 | 独立 skill | 六种业务视图、离线 HTML、用例双向定位、来源和设计缺口 |
 | [business-flow-diagram](skills/business-flow-diagram/SKILL.md) | v1.0.0 | 独立 skill | 按业务问题选图，默认业务侧，可选技术侧或双版，支持图片、离线 HTML 和 Mermaid |
-| [test-doc-organizer](skills/test-doc-organizer/SKILL.md) | v1.0.0 | 独立 skill | 整理测试说明、结果和交接记录，按需调用业务图解配图 |
+| [test-doc-organizer](skills/test-doc-organizer/SKILL.md) | v1.1.0 | 独立 skill | 整理测试说明、结果和交接记录，按需调用业务图解配图 |
 
 test-data-generator 可独立调用，也可经 bundle 路由或链 8 协同；使用 Python 3.11 和其 scripts/requirements.txt，Faker 使用可选 requirements-faker.txt，无需 MCP。数据校验通过只表示已声明约束通过，系统执行保持 not_run。使用方式见 [运行指南](skills/test-data-generator/integrations/quickstart.md)（v1.1.1）。
 
