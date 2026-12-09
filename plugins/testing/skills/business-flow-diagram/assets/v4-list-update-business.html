@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V4 添加单号后，列表怎么更新？</title>
+  <style>
+    :root {
+      --paper: #f7f8f9;
+      --ink: #1d2329;
+      --muted: #59636e;
+      --rule: #d5dbe0;
+      --line: #7d8894;
+      --accent: #0072b2;
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 400 14px/1.6 "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    main { max-width: 56rem; margin: auto; padding: 32px 24px 40px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.3; }
+    .lead { margin: 8px 0 0; color: var(--muted); }
+    section { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule); }
+    h2 { margin: 0 0 8px; font-size: 14px; font-weight: 500; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { padding: 8px 0; border-top: 1px solid var(--rule); }
+    li:last-child { border-bottom: 1px solid var(--rule); }
+    svg { display: block; width: 100%; height: auto; }
+    .s-lane { stroke: var(--line); stroke-width: 1px; }
+    .s-rule { stroke: var(--rule); stroke-width: 1px; }
+    .s-title { font-size: 14px; font-weight: 500; fill: var(--ink); }
+    .s-small { font-size: 12px; fill: var(--muted); }
+    .s-label { font-size: 12px; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+    .s-line { stroke: var(--ink); stroke-width: 1.5px; }
+    .s-line.ret { stroke: var(--muted); stroke-dasharray: 5 4; }
+    .t-track { stroke: var(--line); stroke-width: 1.5px; }
+    .t-tick { stroke: var(--line); stroke-width: 1px; }
+    .t-start { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5px; }
+    .t-sig { fill: var(--accent); }
+    .t-event { font-size: 14px; fill: var(--ink); }
+    .legend { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+    .legend i { display: inline-block; margin: 0 6px 0 0; vertical-align: middle; }
+    .legend .k-line { width: 24px; border-top: 1.5px solid var(--ink); }
+    .legend .k-ret { width: 24px; border-top: 1.5px dashed var(--muted); }
+    .legend .k-start { width: 10px; height: 10px; border: 1.5px solid var(--ink); border-radius: 50%; }
+    .legend .k-sig { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; }
+    .note { margin: 12px 0 0; }
+    footer { margin-top: 16px; font-size: 12px; color: var(--muted); }
+    footer p { margin: 0 0 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>V4 添加单号后，列表怎么更新？</h1>
+    <p class="lead">列表可以先显示新单号，查到结果后再补上这一行的信息。</p>
+
+    <section aria-labelledby="paths-title">
+      <h2 id="paths-title">两种更新方式</h2>
+      <ul>
+        <li><strong>单独更新这一行：</strong>查到这票的结果后，只更新这票所在的一行。</li>
+        <li><strong>刷新当前页：</strong>本页还有单号待更新时，最多再刷新三次。</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="seq-title">
+      <h2 id="seq-title">添加一票后，用户会看到什么</h2>
+      <figure>
+        <svg viewBox="0 -8 848 504" role="img" aria-labelledby="seq-svg-title seq-svg-desc">
+          <title id="seq-svg-title">添加单号后页面与系统的交互顺序</title>
+          <desc id="seq-svg-desc">提交单号成功后进入列表并加载当前页。单票查询成功后只替换这一行，查询失败时保留原有内容。</desc>
+          <defs>
+            <marker id="b-call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill: var(--ink)"/></marker>
+            <marker id="b-ret" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill: var(--muted)"/></marker>
+          </defs>
+          <line class="s-lane" x1="136" x2="136" y1="72" y2="464"/>
+          <line class="s-lane" x1="424" x2="424" y1="72" y2="464"/>
+          <line class="s-lane" x1="712" x2="712" y1="72" y2="464"/>
+          <line class="s-rule" x1="32" x2="240" y1="72" y2="72"/>
+          <line class="s-rule" x1="320" x2="528" y1="72" y2="72"/>
+          <line class="s-rule" x1="608" x2="816" y1="72" y2="72"/>
+          <g class="s-title" text-anchor="middle">
+            <text x="136" y="40">添加单号页</text>
+            <text x="424" y="40">列表页</text>
+            <text x="712" y="40">系统</text>
+          </g>
+          <g class="s-small" text-anchor="middle">
+            <text x="136" y="60">提交单号</text>
+            <text x="424" y="60">查看当前页</text>
+            <text x="712" y="60">处理添加和查询</text>
+          </g>
+          <line class="s-line" x1="136" y1="112" x2="712" y2="112" marker-end="url(#b-call)"/>
+          <text class="s-label" x="568" y="104" text-anchor="middle">提交要跟踪的单号</text>
+          <line class="s-line ret" x1="712" y1="152" x2="136" y2="152" marker-end="url(#b-ret)"/>
+          <text class="s-label" x="568" y="144" text-anchor="middle">单号添加成功</text>
+          <line class="s-line" x1="136" y1="192" x2="424" y2="192" marker-end="url(#b-call)"/>
+          <text class="s-label" x="280" y="184" text-anchor="middle">看到成功提示，约 1 秒后进入列表</text>
+          <line class="s-line" x1="424" y1="232" x2="712" y2="232" marker-end="url(#b-call)"/>
+          <text class="s-label" x="568" y="224" text-anchor="middle">加载当前页</text>
+          <line class="s-line ret" x1="712" y1="272" x2="424" y2="272" marker-end="url(#b-ret)"/>
+          <text class="s-label" x="568" y="264" text-anchor="middle">显示符合当前筛选的单号</text>
+          <line class="s-rule" x1="320" x2="816" y1="304" y2="304"/>
+          <text class="s-title" x="568" y="328" text-anchor="middle">单行更新 · 这票已发出查询</text>
+          <line class="s-line" x1="424" y1="368" x2="712" y2="368" marker-end="url(#b-call)"/>
+          <text class="s-label" x="568" y="360" text-anchor="middle">单独查询这票的物流信息</text>
+          <line class="s-line ret" x1="712" y1="408" x2="424" y2="408" marker-end="url(#b-ret)"/>
+          <text class="s-label" x="568" y="400" text-anchor="middle">查到这票的结果</text>
+          <text class="s-small" x="568" y="448" text-anchor="middle">查到结果后，列表只替换这一行。</text>
+        </svg>
+        <p class="legend"><i class="k-line"></i>发出请求　<i class="k-ret"></i>返回</p>
+        <ul>
+          <li><strong>先看到单号，再看到结果：</strong>新单号符合筛选条件时，它会出现在列表里。这次查询失败时，这一行继续显示原有内容。</li>
+        </ul>
+      </figure>
+    </section>
+
+    <section aria-labelledby="tl-title">
+      <h2 id="tl-title">列表什么时候会自动刷新</h2>
+      <figure>
+        <svg viewBox="0 -8 848 144" role="img" aria-labelledby="tl-svg-title tl-svg-desc">
+          <title id="tl-svg-title">列表加载后的三次刷新时间点</title>
+          <desc id="tl-svg-desc">列表加载在 0 秒，刷新在第 10、30、60 秒，刻度按秒等比绘制。</desc>
+          <line class="t-track" x1="40" y1="72" x2="808" y2="72"/>
+          <g class="t-tick">
+            <line x1="40" y1="64" x2="40" y2="80"/>
+            <line x1="168" y1="64" x2="168" y2="80"/>
+            <line x1="296" y1="64" x2="296" y2="80"/>
+            <line x1="424" y1="64" x2="424" y2="80"/>
+            <line x1="552" y1="64" x2="552" y2="80"/>
+            <line x1="680" y1="64" x2="680" y2="80"/>
+            <line x1="808" y1="64" x2="808" y2="80"/>
+          </g>
+          <g class="t-event">
+            <text x="40" y="40" text-anchor="start">加载</text>
+            <text x="168" y="40" text-anchor="middle">刷新</text>
+            <text x="424" y="40" text-anchor="middle">刷新</text>
+            <text x="808" y="40" text-anchor="end">刷新</text>
+          </g>
+          <circle class="t-start" cx="40" cy="72" r="5"/>
+          <circle class="t-sig" cx="168" cy="72" r="5"/>
+          <circle class="t-sig" cx="424" cy="72" r="5"/>
+          <circle class="t-sig" cx="808" cy="72" r="5"/>
+          <g class="s-small" text-anchor="middle">
+            <text x="40" y="100" text-anchor="start">0 秒</text>
+            <text x="168" y="100">10 秒</text>
+            <text x="296" y="100">20 秒</text>
+            <text x="424" y="100">30 秒</text>
+            <text x="552" y="100">40 秒</text>
+            <text x="680" y="100">50 秒</text>
+            <text x="808" y="100" text-anchor="end">60 秒</text>
+          </g>
+        </svg>
+        <p class="legend"><i class="k-start"></i>列表加载　<i class="k-sig"></i>定时刷新</p>
+        <p class="note"><strong>提前停止：</strong>本页全部更新后，取消剩余刷新。第 60 秒是本轮最后一次自动刷新，届时仍可能有单号在等待结果。</p>
+      </figure>
+    </section>
+
+    <section aria-labelledby="notes-title">
+      <h2 id="notes-title">还需要知道的两件事</h2>
+      <ul>
+        <li><strong>批量导入时，列表怎么更新：</strong>CSV 上传成功后，列表先刷新一次，系统逐条添加。页面每 3 秒查看一次导入进度。看到导入完成后，点 Refresh 可刷新列表。如果本页仍有单号待更新，倒计时从头开始。</li>
+        <li><strong>单号添加成功后，查询还在继续：</strong>单票添加和批量导入都会触发首次查询。系统查到物流信息后会保存查询结果。列表后继续刷新时，才会显示已查到的信息。</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>待核对：哪些单号会触发单独更新。</p>
+      <p>依据：对话中的两张截图。</p>
+    </footer>
+  </main>
+</body>
+</html>

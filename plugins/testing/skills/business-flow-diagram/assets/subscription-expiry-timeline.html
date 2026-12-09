@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>关闭自动续费后，付费权益还能用多久？</title>
+  <style>
+    :root {
+      --paper: #f7f8f9;
+      --ink: #1d2329;
+      --muted: #59636e;
+      --rule: #d5dbe0;
+      --line: #7d8894;
+      --accent: #0072b2;
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 400 14px/1.6 "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    main { max-width: 56rem; margin: auto; padding: 32px 24px 40px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.3; }
+    .lead { margin: 8px 0 0; color: var(--muted); }
+    section { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule); }
+    h2 { margin: 0 0 8px; font-size: 14px; font-weight: 500; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { padding: 8px 0; border-top: 1px solid var(--rule); }
+    li:last-child { border-bottom: 1px solid var(--rule); }
+    svg { display: block; width: 100%; height: auto; }
+    .t-track { stroke: var(--ink); stroke-width: 1.5px; }
+    .t-future { stroke: var(--muted); stroke-width: 1.5px; stroke-dasharray: 5 4; }
+    .t-start { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5px; }
+    .t-sig { fill: var(--accent); }
+    .t-event { font-size: 14px; fill: var(--ink); }
+    .t-small { font-size: 12px; fill: var(--muted); }
+    .legend { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+    .legend i { display: inline-block; margin: 0 6px 0 0; vertical-align: middle; }
+    .legend .k-solid { width: 24px; border-top: 1.5px solid var(--ink); }
+    .legend .k-dashed { width: 24px; border-top: 1.5px dashed var(--muted); }
+    .legend .k-dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; }
+    footer { margin-top: 16px; font-size: 12px; color: var(--muted); }
+    footer p { margin: 0 0 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>关闭自动续费后，付费权益还能用多久？</h1>
+    <p class="lead">当前账期内仍能使用付费权益。到期时如果没有续订，账户切回免费权益。</p>
+
+    <section aria-labelledby="tl-title">
+      <h2 id="tl-title">从关闭自动续费到本期结束</h2>
+      <figure>
+        <svg viewBox="0 -8 848 144" role="img" aria-labelledby="tl-svg-title tl-svg-desc">
+          <title id="tl-svg-title">关闭自动续费后的权益时间段</title>
+          <desc id="tl-svg-desc">第 0 天今天关闭自动续费，第 7 天本期到期。到期前使用付费权益，到期且未续订时使用免费权益。</desc>
+          <defs>
+            <marker id="s-future" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill: var(--muted)"/></marker>
+          </defs>
+          <line class="t-track" x1="40" y1="72" x2="712" y2="72"/>
+          <line class="t-future" x1="712" y1="72" x2="808" y2="72" marker-end="url(#s-future)"/>
+          <g class="t-event" text-anchor="middle">
+            <text x="376" y="40">本期付费权益继续有效</text>
+            <text x="740" y="40">未续订时使用免费权益</text>
+          </g>
+          <circle class="t-start" cx="40" cy="72" r="5"/>
+          <circle class="t-sig" cx="712" cy="72" r="5"/>
+          <g class="t-small">
+            <text x="40" y="100" text-anchor="start">第 0 天 · 今天</text>
+            <text x="712" y="100" text-anchor="middle">第 7 天 · 本期到期</text>
+          </g>
+        </svg>
+        <p class="legend"><i class="k-solid"></i>本期付费权益　<i class="k-dashed"></i>未续订时的免费权益　<i class="k-dot"></i>到期边界</p>
+      </figure>
+    </section>
+
+    <section aria-labelledby="notes-title">
+      <h2 id="notes-title">两个时间点分别意味着什么</h2>
+      <ul>
+        <li><strong>关闭自动续费：</strong>关闭后仍可使用本期的付费功能。</li>
+        <li><strong>当前账期结束：</strong>到期时没有续订，才切回免费权益。</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>示例按「今天距到期还有 7 天」绘制。实际到期时间以订阅账期为准。</p>
+      <p>选图验证用的虚构业务规则。</p>
+    </footer>
+  </main>
+</body>
+</html>
