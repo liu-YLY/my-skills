@@ -7,7 +7,7 @@
 ### 1. Testing Bundle (testing-bundle)
 
 **版本**：v3.8.0
-**上下文用量**：入口 ≈ 3,242 Token；默认路径（route）≈ 7,450 Token。其他独立 skill：test-case-executor 入口 ≈ 2,417、默认路径 ≈ 2,417（exploration ≈ 3,036）；test-review-board 入口 ≈ 2,328、默认路径 ≈ 8,637。
+**上下文用量**：入口 ≈ 3,242 Token；默认路径（route）≈ 7,450 Token。其他独立 skill：test-case-executor 入口 ≈ 2,417、默认路径 ≈ 2,417（exploration ≈ 3,036）；test-review-board 入口 ≈ 2,338、默认路径 ≈ 8,696。
 **功能**：测试能力 bundle 入口，统一路由到 8 个专业子 skill 和用例执行：test-strategy-engineer（项目级策略）/ test-case-engineer（功能用例生成、需求评审与用例评审）/ performance-test-engineer（性能测试）/ bug-analyzer（Bug 根因分析）/ state-machine-test-engineer（状态机测试）/ change-impact-analyzer（变更影响分析）/ frontend-test-preparation（前端测试准备）/ test-data-generator（离线数据生成与校验）/ test-case-executor（已有用例执行、续跑与按章程探索）。另有可独立调用的测试评审看板、业务图解和测试文档整理。
 
 > Bundle 是元 skill，本身不实现具体能力，而是根据用户意图自动路由到对应子 skill。
@@ -568,7 +568,7 @@ AI（change-impact-analyzer）：
 
 **版本**：v1.0.0
 **功能**：把需求、代码、数据规则或现有草图整理成独立的业务图解。根据读者要回答的问题自动选图，默认业务侧，可指定技术侧或同题双版。
-**上下文用量**：入口 ≈ 1,922 Token；默认路径 ≈ 1,922 Token；其他路径为 svg-sequence ≈ 7,317 Token。
+**上下文用量**：入口 ≈ 1,996 Token；默认路径 ≈ 1,996 Token；其他路径为 svg-sequence ≈ 7,241 Token。
 
 按「入口 → 动作 → 关键条件 → 可观察结果」梳理业务主线，再按问题选择流程图、泳道图、时序图、数据流图、状态图、规则表、决策树或时间轴。只画会改变判断的异常、异步更新和停止条件；来源不一致或实现与需求冲突时标注「待确认」并写明出处。
 
@@ -580,7 +580,7 @@ AI（change-impact-analyzer）：
 
 **版本**：v1.1.0
 **功能**：把测试结果、测试范围、代码分析、执行进展、问题汇总和交接材料整理成同事能快速看懂的文档，默认中文 Markdown。
-**上下文用量**：入口 ≈ 3,465 Token；默认路径 ≈ 5,834 Token；其他路径为 archive ≈ 4,349、svg-sequence ≈ 13,150 Token。
+**上下文用量**：入口 ≈ 3,522 Token；默认路径 ≈ 5,890 Token；其他路径为 archive ≈ 4,406、svg-sequence ≈ 13,132 Token。
 
 默认先出「同步版」：一屏内给出结论、通过项、问题和未完成项；需要复现、交接或审计时，再展开「归档版」，补业务影响、准备、步骤、预期、实际、验证范围、证据和技术记录。可按用户指定的语言、模板和格式重排、改写或局部润色；仅评审时只指出问题和改法，不写回文件。
 
