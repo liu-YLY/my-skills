@@ -17,6 +17,8 @@
 
 [业务侧成图](../assets/v4-list-update-business.png) · [技术侧成图](../assets/v4-list-update-technical.png) · [离线 HTML 刷新时间轴](../assets/v4-refresh-timeline.html)
 
+两张成图的可编辑原稿是 [业务侧 HTML](../assets/v4-list-update-business.html) 和 [技术侧 HTML](../assets/v4-list-update-technical.html)，改完再重新出图。
+
 需要单独说明刷新时机时，HTML 示例以列表加载为起点，按 0、10、30、60 秒的比例摆放时间点，并写清提前停止的条件。CSV 导入进度由另一套定时规则处理。
 
 需要在同一张图核对添加页、列表页和后端的请求顺序时，用 [内联 SVG 泳道时序图](../assets/v4-refresh-sequence.html)。分组标题说明单行更新和当前页自动刷新两条路径，粗线标出定时刷新路径。单行触发条件仍标待核对。把图嵌进正文后，在窄屏横向滚动到最后一条泳道，确认箭头和文字都能看到。
@@ -29,7 +31,7 @@
 
 选**时间轴**。问题关心的是权益何时失效。标出今天关闭自动续费、当前周期内仍有付费权益、7 天后到期且没有续订时切回免费权益。用分段色和文字写清到期前后实际可用的权益。原规则未给出精确时分和时区，样图只写相对天数。
 
-[订阅权益时间轴](../assets/subscription-expiry-timeline.png)
+[订阅权益时间轴](../assets/subscription-expiry-timeline.png) · [可编辑原稿](../assets/subscription-expiry-timeline.html)
 
 **换一个问题**「请画出从付费订阅到免费权益的状态变化，并标出由什么触发。」
 

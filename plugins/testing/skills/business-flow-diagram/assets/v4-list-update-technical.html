@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V4 建单后，列表怎么自己更新</title>
+  <style>
+    :root {
+      --paper: #f7f8f9;
+      --ink: #1d2329;
+      --muted: #59636e;
+      --rule: #d5dbe0;
+      --line: #7d8894;
+      --accent: #0072b2;
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 400 14px/1.6 "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    main { max-width: 56rem; margin: auto; padding: 32px 24px 40px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.3; }
+    .lead { margin: 8px 0 0; color: var(--muted); }
+    section { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule); }
+    h2 { margin: 0 0 8px; font-size: 14px; font-weight: 500; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { padding: 8px 0; border-top: 1px solid var(--rule); }
+    li:last-child { border-bottom: 1px solid var(--rule); }
+    svg { display: block; width: 100%; height: auto; }
+    .s-lane { stroke: var(--line); stroke-width: 1px; }
+    .s-rule { stroke: var(--rule); stroke-width: 1px; }
+    .s-title { font-size: 14px; font-weight: 500; fill: var(--ink); }
+    .s-small { font-size: 12px; fill: var(--muted); }
+    .s-label { font-size: 12px; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+    .s-line { stroke: var(--ink); stroke-width: 1.5px; }
+    .s-line.ret { stroke: var(--muted); stroke-dasharray: 5 4; }
+    .s-line.sig { stroke: var(--accent); stroke-width: 2.5px; }
+    .s-line.sig-ret { stroke: var(--accent); stroke-width: 2.5px; stroke-dasharray: 5 4; }
+    .t-track { stroke: var(--line); stroke-width: 1.5px; }
+    .t-tick { stroke: var(--line); stroke-width: 1px; }
+    .t-start { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5px; }
+    .t-sig { fill: var(--accent); }
+    .t-event { font-size: 14px; fill: var(--ink); }
+    .legend { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+    .legend i { display: inline-block; margin: 0 6px 0 0; vertical-align: middle; }
+    .legend .k-line { width: 24px; border-top: 1.5px solid var(--ink); }
+    .legend .k-ret { width: 24px; border-top: 1.5px dashed var(--muted); }
+    .legend .k-sig { width: 24px; border-top: 2.5px solid var(--accent); }
+    .legend .k-start { width: 10px; height: 10px; border: 1.5px solid var(--ink); border-radius: 50%; }
+    .legend .k-dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; }
+    .note { margin: 12px 0 0; }
+    footer { margin-top: 16px; font-size: 12px; color: var(--muted); }
+    footer p { margin: 0 0 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>V4 建单后，列表怎么自己更新</h1>
+    <p class="lead">符合条件的行会逐行回查。当前页有行缺 ud 时，也会安排整页重拉。</p>
+
+    <section aria-labelledby="paths-title">
+      <h2 id="paths-title">两种更新方式</h2>
+      <ul>
+        <li><strong>逐行回查：</strong>单票查询成功后，用 list-item 的结果替换当前行。</li>
+        <li><strong>整页重拉：</strong>有行缺 ud 时，第 10、30、60 秒重拉当前页。</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="seq-title">
+      <h2 id="seq-title">单票从建单到替换列表行</h2>
+      <figure>
+        <svg viewBox="0 -8 848 688" role="img" aria-labelledby="seq-svg-title seq-svg-desc">
+          <title id="seq-svg-title">建单、逐行回查与整页重拉的请求顺序</title>
+          <desc id="seq-svg-desc">建单成功后加载当前页。逐行回查用单票查询和 list-item 替换当前行。整页重拉按第 10、30、60 秒重新请求当前页，全部更新后取消。</desc>
+          <defs>
+            <marker id="t-call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill: var(--ink)"/></marker>
+            <marker id="t-ret" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill: var(--muted)"/></marker>
+            <marker id="t-sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill: var(--accent)"/></marker>
+          </defs>
+          <line class="s-lane" x1="136" x2="136" y1="72" y2="648"/>
+          <line class="s-lane" x1="424" x2="424" y1="72" y2="648"/>
+          <line class="s-lane" x1="712" x2="712" y1="72" y2="648"/>
+          <line class="s-rule" x1="32" x2="240" y1="72" y2="72"/>
+          <line class="s-rule" x1="320" x2="528" y1="72" y2="72"/>
+          <line class="s-rule" x1="608" x2="816" y1="72" y2="72"/>
+          <g class="s-title" text-anchor="middle">
+            <text x="136" y="40">添加单号页</text>
+            <text x="424" y="40">列表页</text>
+            <text x="712" y="40">后端</text>
+          </g>
+          <g class="s-small" text-anchor="middle">
+            <text x="136" y="60">/shipments/add</text>
+            <text x="424" y="60">/shipments/numbers</text>
+            <text x="712" y="60">V4 API</text>
+          </g>
+          <line class="s-line" x1="136" y1="112" x2="712" y2="112" marker-end="url(#t-call)"/>
+          <text class="s-label" x="440" y="104">import-v2-single 建单，写用户单号表和轨迹表</text>
+          <line class="s-line ret" x1="712" y1="152" x2="136" y2="152" marker-end="url(#t-ret)"/>
+          <text class="s-label" x="568" y="144" text-anchor="middle">建单成功</text>
+          <line class="s-line" x1="136" y1="192" x2="424" y2="192" marker-end="url(#t-call)"/>
+          <text class="s-label" x="280" y="184" text-anchor="middle">显示成功提示，约 1 秒后跳转</text>
+          <line class="s-line" x1="424" y1="232" x2="712" y2="232" marker-end="url(#t-call)"/>
+          <text class="s-label" x="568" y="224" text-anchor="middle">list-new 读取当前页</text>
+          <line class="s-line ret" x1="712" y1="272" x2="424" y2="272" marker-end="url(#t-ret)"/>
+          <text class="s-label" x="568" y="264" text-anchor="middle">按当前筛选返回列表</text>
+          <line class="s-rule" x1="320" x2="816" y1="304" y2="304"/>
+          <text class="s-title" x="568" y="328" text-anchor="middle">逐行回查 · 这票已发出查询</text>
+          <line class="s-line" x1="424" y1="368" x2="712" y2="368" marker-end="url(#t-call)"/>
+          <text class="s-label" x="568" y="360" text-anchor="middle">getmytracedetail.php 查询这票</text>
+          <line class="s-line ret" x1="712" y1="408" x2="424" y2="408" marker-end="url(#t-ret)"/>
+          <text class="s-label" x="568" y="400" text-anchor="middle">查询成功后继续</text>
+          <line class="s-line" x1="424" y1="448" x2="712" y2="448" marker-end="url(#t-call)"/>
+          <text class="s-label" x="568" y="440" text-anchor="middle">list-item 只拉这一行</text>
+          <line class="s-line ret" x1="712" y1="488" x2="424" y2="488" marker-end="url(#t-ret)"/>
+          <text class="s-label" x="568" y="480" text-anchor="middle">返回新数据，列表页替换这一行</text>
+          <line class="s-rule" x1="320" x2="816" y1="520" y2="520"/>
+          <text class="s-title" x="568" y="544" text-anchor="middle">整页重拉 · 本页仍有行缺 ud</text>
+          <line class="s-line sig" x1="424" y1="584" x2="712" y2="584" marker-end="url(#t-sig)"/>
+          <text class="s-label" x="568" y="576" text-anchor="middle">第 10、30、60 秒重拉 · list-new</text>
+          <line class="s-line sig-ret" x1="712" y1="624" x2="424" y2="624" marker-end="url(#t-sig)"/>
+          <text class="s-label" x="568" y="616" text-anchor="middle">本页全部更新时，取消后续刷新</text>
+        </svg>
+        <p class="legend"><i class="k-line"></i>发出请求　<i class="k-ret"></i>返回　<i class="k-sig"></i>整页重拉路径</p>
+        <ul>
+          <li><strong>列表读取与单票查询：</strong>部分账号先由 ES 选 ID，再回库读取。单票查询失败时，跳过这次单行替换。逐行触发条件见页脚。</li>
+          <li><strong>整页重拉从首次加载起算：</strong>第 60 秒这次是本轮最后一次。任一次 ud 全有值就取消余下重拉。</li>
+        </ul>
+      </figure>
+    </section>
+
+    <section aria-labelledby="tl-title">
+      <h2 id="tl-title">整页重拉的时间轴</h2>
+      <figure>
+        <svg viewBox="0 -8 848 144" role="img" aria-labelledby="tl-svg-title tl-svg-desc">
+          <title id="tl-svg-title">列表加载后的三次重拉时间点</title>
+          <desc id="tl-svg-desc">列表加载在 0 秒，重拉当前页在第 10、30、60 秒，刻度按秒等比绘制。</desc>
+          <line class="t-track" x1="40" y1="72" x2="808" y2="72"/>
+          <g class="t-tick">
+            <line x1="40" y1="64" x2="40" y2="80"/>
+            <line x1="168" y1="64" x2="168" y2="80"/>
+            <line x1="296" y1="64" x2="296" y2="80"/>
+            <line x1="424" y1="64" x2="424" y2="80"/>
+            <line x1="552" y1="64" x2="552" y2="80"/>
+            <line x1="680" y1="64" x2="680" y2="80"/>
+            <line x1="808" y1="64" x2="808" y2="80"/>
+          </g>
+          <g class="t-event">
+            <text x="40" y="40" text-anchor="start">加载</text>
+            <text x="168" y="40" text-anchor="middle">重拉</text>
+            <text x="424" y="40" text-anchor="middle">重拉</text>
+            <text x="808" y="40" text-anchor="end">重拉</text>
+          </g>
+          <circle class="t-start" cx="40" cy="72" r="5"/>
+          <circle class="t-sig" cx="168" cy="72" r="5"/>
+          <circle class="t-sig" cx="424" cy="72" r="5"/>
+          <circle class="t-sig" cx="808" cy="72" r="5"/>
+          <g class="s-small" text-anchor="middle">
+            <text x="40" y="100" text-anchor="start">0 秒</text>
+            <text x="168" y="100">10 秒</text>
+            <text x="296" y="100">20 秒</text>
+            <text x="424" y="100">30 秒</text>
+            <text x="552" y="100">40 秒</text>
+            <text x="680" y="100">50 秒</text>
+            <text x="808" y="100" text-anchor="end">60 秒</text>
+          </g>
+        </svg>
+        <p class="legend"><i class="k-start"></i>列表加载　<i class="k-dot"></i>定时重拉</p>
+        <p class="note"><strong>提前停止：</strong>任一次结果显示当前页 ud 全有值，就取消余下重拉。60 秒是本轮最后一次自动重拉。</p>
+      </figure>
+    </section>
+
+    <section aria-labelledby="notes-title">
+      <h2 id="notes-title">还需要知道的两件事</h2>
+      <ul>
+        <li><strong>CSV 导入怎样更新列表：</strong>上传成功时立即拉一次列表，导入 Worker 逐行建单。页面每 3 秒查导入记录，供完成提示使用。点击完成提示的 Refresh，会再拉一次列表。刷新后仍有行缺 ud 时，从头安排本轮重拉。</li>
+        <li><strong>后台怎样处理首查：</strong>单票添加和 CSV 逐行建单都会写入两张表。写入后提交 Redis 首查任务。后台任务按规则回写。</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>待核对：两张原图分别写「行带 ld」和「主状态为 0」，两者与逐行请求的关系以代码为准。</p>
+      <p>依据：对话中的两张截图。本图用于比较呈现方式。</p>
+    </footer>
+  </main>
+</body>
+</html>
