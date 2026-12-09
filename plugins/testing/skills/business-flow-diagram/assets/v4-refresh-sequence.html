@@ -5,41 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>V4 列表更新时序图</title>
 <style>
-* { box-sizing: border-box; }
-body { margin: 0; background: #f3f6f7; color: #17283b; font: 16px/1.65 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
-main { max-width: 62rem; margin: auto; padding: 1rem; }
-h1 { font-size: 1.75rem; }
-</style>
-<style>
-/* 内嵌到正文时可复用本段样式和下方 figure。 */
-.mechanism { --accent: #215498; --paper: #fff; --line: #d8e2e8; --ink: #17283b; --muted: #4a5d70; margin: 1rem 0; }
-.mechanism h2 { margin: 0 0 .7rem; font-size: 1.25rem; }
-.mechanism figcaption { margin-top: .4rem; color: var(--muted); font-size: .9rem; }
-.refresh-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin-bottom: .7rem; }
-.route { display: grid; gap: .18rem; padding: .7rem .85rem; border: 1px solid; border-radius: .55rem; font-size: .94rem; }
-.route-row { background: #edf4fe; border-color: #c2d6f0; }
-.route-page { background: #fff3e8; border-color: #efd4ba; }
-.route-row strong, .flow-block-title.row { color: #215498; fill: #215498; }
-.route-page strong, .flow-block-title.page { color: #985018; fill: #985018; }
-.flow-hint { display: none; font-size: .86rem; color: var(--muted); }
-.flow-canvas { overflow: auto; border: 1px solid var(--line); border-radius: .55rem; background: var(--paper); }
-.flow-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.flow-diagram { display: block; width: 100%; min-width: 760px; height: auto; }
-.flow-row-area { fill: #edf4fe; stroke: #c2d6f0; }
-.flow-page-area { fill: #fff3e8; stroke: #efd4ba; }
-.flow-lane { stroke: #9eb2c1; stroke-dasharray: 4 5; }
-.flow-lane-head rect, .flow-aside { fill: #f4f7fa; stroke: #d6e0e8; }
-.flow-lane-title, .flow-block-title { font-size: 16px; font-weight: 720; }
-.flow-lane-title, .flow-label { fill: var(--ink); }
-.flow-small { fill: var(--muted); font-size: 14px; }
-.flow-label { font-size: 15px; paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
-.flow-line { stroke: #365570; stroke-width: 1.7px; }
-.flow-line.return { stroke: #627585; }
-.flow-line.row, .flow-line.row-return { stroke: #215498; }
-.flow-line.page, .flow-line.page-return { stroke: #985018; }
-.flow-line.return, .flow-line.row-return, .flow-line.page-return { stroke-dasharray: 5 4; }
-@media (max-width: 799px) { .flow-hint { display: block; } }
-@media (max-width: 520px) { .refresh-routes { grid-template-columns: 1fr; gap: .45rem; } }
+  :root {
+    --paper: #f7f8f9;
+    --ink: #1d2329;
+    --muted: #59636e;
+    --rule: #d5dbe0;
+    --line: #7d8894;
+    --accent: #0072b2;
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 14px/1.6 "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  main { max-width: 62rem; margin: auto; padding: 32px 24px 40px; }
+  h1 { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.3; }
+  /* 内嵌到正文时可复用本段样式和下方 figure。 */
+  .mechanism { margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--rule); }
+  .mechanism h2 { margin: 0 0 8px; font-size: 14px; font-weight: 500; }
+  .routes { margin: 0 0 16px; padding: 0; list-style: none; }
+  .routes li { padding: 8px 0; border-top: 1px solid var(--rule); }
+  .routes li:last-child { border-bottom: 1px solid var(--rule); }
+  .flow-hint { display: none; margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+  .flow-canvas { overflow: auto; }
+  .flow-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .flow-diagram { display: block; width: 100%; min-width: 760px; height: auto; }
+  .flow-lane { stroke: var(--line); stroke-width: 1px; }
+  .flow-head-rule { stroke: var(--line); stroke-width: 1px; }
+  .flow-group-rule { stroke: var(--rule); stroke-width: 1px; }
+  .flow-lane-title, .flow-block-title { font-size: 14px; font-weight: 500; fill: var(--ink); }
+  .flow-small { font-size: 12px; fill: var(--muted); }
+  .flow-label { font-size: 12px; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+  .flow-line { stroke: var(--ink); stroke-width: 1.5px; }
+  .flow-line.return { stroke: var(--muted); }
+  .flow-line.page, .flow-line.page-return { stroke: var(--accent); stroke-width: 2.5px; }
+  .flow-line.return, .flow-line.row-return, .flow-line.page-return { stroke-dasharray: 5 4; }
+  .legend { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 24px; margin: 0 6px 0 0; vertical-align: middle; border-top: 1.5px solid var(--ink); }
+  .legend .k-return { border-top: 1.5px dashed var(--muted); }
+  .legend .k-page { border-top: 2.5px solid var(--accent); }
+  .mechanism figcaption { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .notes { margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--muted); }
+  .notes li { padding: 6px 0; border-top: 1px solid var(--rule); }
+  .notes li:last-child { border-bottom: 1px solid var(--rule); }
+  @media (max-width: 799px) { .flow-hint { display: block; } }
 </style>
 </head>
 <body>
@@ -47,31 +57,26 @@ h1 { font-size: 1.75rem; }
   <h1>V4 列表更新时序图</h1>
     <figure class="mechanism" id="mechanism" aria-labelledby="mechanism-title">
       <h2 id="mechanism-title">添加单号后，列表从哪里拿到更新？</h2>
-      <div class="refresh-routes" aria-label="两种列表更新方式">
-        <div class="route route-row"><strong>单行更新</strong><span>这票查到结果后，只换它所在的一行。</span></div>
-        <div class="route route-page"><strong>当前页自动刷新</strong><span>本页有待更新单号时，按时间点刷新当前页。</span></div>
-      </div>
+      <ul class="routes">
+        <li><strong>单行更新：</strong>这票查到结果后，只换它所在的一行。</li>
+        <li><strong>当前页自动刷新：</strong>本页有待更新单号时，按时间点刷新当前页。</li>
+      </ul>
       <p class="flow-hint">窄屏可在图内向右滑动查看后端一列。</p>
       <div class="flow-canvas" tabindex="0" role="region" aria-label="V4 建单和刷新时序">
-        <svg class="flow-diagram" viewBox="0 0 920 604" width="920" height="604" role="img" aria-labelledby="v4-flow-title v4-flow-desc">
+        <svg class="flow-diagram" viewBox="-16 -16 952 640" role="img" aria-labelledby="v4-flow-title v4-flow-desc">
           <title id="v4-flow-title">V4 建单、单行更新与当前页自动刷新时序</title>
           <desc id="v4-flow-desc">提交单号成功后进入列表并加载当前页。已触发的单票查询成功后仅替换本行，失败时保留本行。当前页另按列表加载计时，仍有单号待更新时才安排定时刷新。</desc>
           <defs>
-            <marker id="v4-arrow-call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#365570"/></marker>
-            <marker id="v4-arrow-return" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#627585"/></marker>
-            <marker id="v4-arrow-row" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#215498"/></marker>
-            <marker id="v4-arrow-page" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#985018"/></marker>
+            <marker id="v4-arrow-call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill: var(--ink)"/></marker>
+            <marker id="v4-arrow-return" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill: var(--muted)"/></marker>
+            <marker id="v4-arrow-page" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill: var(--accent)"/></marker>
           </defs>
-          <rect x="309" y="272" width="595" height="193" rx="9" class="flow-row-area"/>
-          <rect x="309" y="480" width="595" height="111" rx="9" class="flow-page-area"/>
           <line x1="134" x2="134" y1="69" y2="590" class="flow-lane"/>
           <line x1="457" x2="457" y1="69" y2="590" class="flow-lane"/>
           <line x1="778" x2="778" y1="69" y2="590" class="flow-lane"/>
-          <g class="flow-lane-head">
-            <rect x="47" y="15" width="174" height="54" rx="8"/>
-            <rect x="370" y="15" width="174" height="54" rx="8"/>
-            <rect x="691" y="15" width="174" height="54" rx="8"/>
-          </g>
+          <line x1="47" x2="221" y1="69" y2="69" class="flow-head-rule"/>
+          <line x1="370" x2="544" y1="69" y2="69" class="flow-head-rule"/>
+          <line x1="691" x2="865" y1="69" y2="69" class="flow-head-rule"/>
           <g class="flow-lane-title" text-anchor="middle">
             <text x="134" y="37">添加单号页</text>
             <text x="457" y="37">列表页</text>
@@ -82,31 +87,27 @@ h1 { font-size: 1.75rem; }
             <text x="457" y="56">/shipments/numbers</text>
             <text x="778" y="56">V4 接口</text>
           </g>
-          <text class="flow-block-title row" x="325" y="299">单行更新 · 这票已发出查询</text>
-          <text class="flow-block-title page" x="325" y="505">当前页自动刷新 · 本页仍有单号待更新</text>
-          <rect x="20" y="287" width="259" height="71" rx="7" class="flow-aside"/>
-          <text class="flow-small" x="35" y="315">哪些行会触发单票查询，</text>
-          <text class="flow-small" x="35" y="338">仍需核对 ld 与主状态为 0 的关系。</text>
-          <rect x="20" y="492" width="259" height="67" rx="7" class="flow-aside"/>
-          <text class="flow-small" x="35" y="519">本页自动刷新从首次加载起算，</text>
-          <text class="flow-small" x="35" y="541">第 60 秒这次是本轮最后一次。</text>
+          <line x1="309" x2="904" y1="280" y2="280" class="flow-group-rule"/>
+          <text class="flow-block-title" x="617" y="299" text-anchor="middle">单行更新 · 这票已发出查询</text>
+          <line x1="309" x2="904" y1="488" y2="488" class="flow-group-rule"/>
+          <text class="flow-block-title" x="617" y="505" text-anchor="middle">当前页自动刷新 · 本页仍有单号待更新</text>
           <line class="flow-line call" x1="134" y1="106" x2="778" y2="106" marker-end="url(#v4-arrow-call)" />
-          <text class="flow-label" x="456" y="97" text-anchor="middle">提交单号 · import-v2-single</text>
+          <text class="flow-label" x="617" y="97" text-anchor="middle">提交单号 · import-v2-single</text>
           <line class="flow-line return" x1="778" y1="139" x2="134" y2="139" marker-end="url(#v4-arrow-return)" />
-          <text class="flow-label" x="456" y="130" text-anchor="middle">返回添加成功</text>
+          <text class="flow-label" x="617" y="130" text-anchor="middle">返回添加成功</text>
           <line class="flow-line call" x1="134" y1="179" x2="457" y2="179" marker-end="url(#v4-arrow-call)" />
           <text class="flow-label" x="295" y="170" text-anchor="middle">显示成功提示，约 1 秒后进入列表</text>
           <line class="flow-line call" x1="457" y1="219" x2="778" y2="219" marker-end="url(#v4-arrow-call)" />
           <text class="flow-label" x="617" y="210" text-anchor="middle">首次加载当前页 · list-new</text>
           <line class="flow-line return" x1="778" y1="253" x2="457" y2="253" marker-end="url(#v4-arrow-return)" />
           <text class="flow-label" x="617" y="244" text-anchor="middle">按筛选返回当前页数据</text>
-          <line class="flow-line row" x1="457" y1="336" x2="778" y2="336" marker-end="url(#v4-arrow-row)" />
+          <line class="flow-line row" x1="457" y1="336" x2="778" y2="336" marker-end="url(#v4-arrow-call)" />
           <text class="flow-label" x="617" y="327" text-anchor="middle">查这票物流 · getmytracedetail.php</text>
-          <line class="flow-line row-return" x1="778" y1="372" x2="457" y2="372" marker-end="url(#v4-arrow-row)" />
+          <line class="flow-line row-return" x1="778" y1="372" x2="457" y2="372" marker-end="url(#v4-arrow-return)" />
           <text class="flow-label" x="617" y="363" text-anchor="middle">成功才继续，失败时保留本行</text>
-          <line class="flow-line row" x1="457" y1="410" x2="778" y2="410" marker-end="url(#v4-arrow-row)" />
+          <line class="flow-line row" x1="457" y1="410" x2="778" y2="410" marker-end="url(#v4-arrow-call)" />
           <text class="flow-label" x="617" y="401" text-anchor="middle">取这一行 · list-item</text>
-          <line class="flow-line row-return" x1="778" y1="447" x2="457" y2="447" marker-end="url(#v4-arrow-row)" />
+          <line class="flow-line row-return" x1="778" y1="447" x2="457" y2="447" marker-end="url(#v4-arrow-return)" />
           <text class="flow-label" x="617" y="438" text-anchor="middle">用新数据替换这票所在行</text>
           <line class="flow-line page" x1="457" y1="542" x2="778" y2="542" marker-end="url(#v4-arrow-page)" />
           <text class="flow-label" x="617" y="533" text-anchor="middle">第 10、30、60 秒刷新 · list-new</text>
@@ -114,7 +115,12 @@ h1 { font-size: 1.75rem; }
           <text class="flow-label" x="617" y="570" text-anchor="middle">本页全部更新时，取消后续刷新</text>
         </svg>
       </div>
+      <p class="legend"><i></i>发出请求　<i class="k-return"></i>返回　<i class="k-page"></i>定时刷新路径</p>
       <figcaption>列表首次加载后，单票查到结果会补这一行，当前页还有单号待更新时才另按时间点刷新。</figcaption>
+      <ul class="notes">
+        <li><strong>待核对：</strong>哪些行会触发单票查询，仍需核对 ld 与主状态为 0 的关系。</li>
+        <li><strong>起算点：</strong>本页自动刷新从首次加载起算，第 60 秒这次是本轮最后一次。</li>
+      </ul>
     </figure>
 </main>
 </body>
