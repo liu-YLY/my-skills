@@ -130,7 +130,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | test-case-executor | 85 | 2,417 | 2,417 | 8 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-doc-organizer | 181 | 3,465 | 5,834 | 7 |
-| test-review-board | 74 | 2,328 | 8,637 | 9 |
+| test-review-board | 74 | 2,328 | 8,686 | 9 |
 | test-strategy-engineer | 33 | 893 | 6,344 | 5 |
 | testing-bundle | 116 | 3,242 | 7,450 | 3 |
 | wechat-formatter | 169 | 4,026 | 15,463 | 29 |
