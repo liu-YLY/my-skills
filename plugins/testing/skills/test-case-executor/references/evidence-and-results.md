@@ -151,7 +151,7 @@ ego-browser nodejs -e 'const task = await taskSpace(123); await task.finish({ ke
 
 ## 记录时机
 
-记录随动作发生，不等用例或批次结束。即时层一行一事实、只追加不覆盖；汇总层在用例闭合时按 [执行记录模板](../assets/execution-record.md) 整理并回填平台。
+记录随动作发生，不等用例或批次结束。即时层一行一事实、只追加不覆盖；汇总层在用例闭合时按 [执行记录模板](../assets/execution-record.md) 或项目已有字段整理并回填平台。
 
 | 触发点 | 当场登记 |
 | --- | --- |
