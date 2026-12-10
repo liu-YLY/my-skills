@@ -10,7 +10,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 
 - **业务图解**新增 business-flow-diagram。按问题选择业务图，默认业务侧，可选技术侧或双版，支持 Mermaid、图片与离线 HTML，并内置 SVG 泳道时序图样式。
 - **测试文档整理**新增 test-doc-organizer。按实际场景编写测试说明、整理测试结果与交接记录，需要时调用业务图解配图。
-- **用例执行留证**升级 test-case-executor。支持按需保留截图与录屏，Ego Lite 可原生录制 MP4 并按需导出 GIF，无需另装 FFmpeg。
+- **用例执行留证**升级 test-case-executor 至 v0.5.0。记录随动作即时登记，取证当场写明所证断言、无关证据不作通过依据；保留按需截图与录屏，Ego Lite 可原生录制 MP4 并按需导出 GIF，无需另装 FFmpeg。
 - **上下文预算**统一技能上下文预算与消耗统计。缩减默认读取量并校准各路径预算，README 统计与预算目标同步更新。
 
 ### 核心特性
@@ -38,7 +38,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | change-impact-analyzer | v1.6.0 | 固定 PR 版本或分析本地 diff，分列改动范围与影响范围，从业务调用链给出测试内容和方式 | - |
 | test-data-generator | v1.1.1 | 可重复离线造数、边界配方、关联与场景验收、JSON/JSONL/CSV 独立校验 | - |
 | [frontend-test-preparation](plugins/testing/skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 前端导航索引、增量维护与单需求测试准备（链 9 协同，亦可单独调用） | - |
-| [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.4.1 | 执行已有用例、续跑回归、按章程探索与暂停交接（可直接调用，也可由 bundle 路由） | - |
+| [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.5.0 | 执行已有用例、续跑回归、按章程探索与暂停交接（可直接调用，也可由 bundle 路由） | - |
 | [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | v1.0.0 | 将已有测试材料整理为离线 HTML 评审看板，支持六种业务视图和用例双向定位（独立调用） | - |
 | [business-flow-diagram](plugins/testing/skills/business-flow-diagram/SKILL.md) | v1.0.0 | 按问题选择业务图，支持内联 SVG 泳道时序图，可选业务侧、技术侧或双版（独立调用） | - |
 | [test-doc-organizer](plugins/testing/skills/test-doc-organizer/SKILL.md) | v1.1.0 | 按实际场景写测试说明，整理结果和交接记录，按需配图（独立调用） | - |
@@ -127,7 +127,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 120 | 3,018 | 17,463 | 16 |
 | test-case-engineer | 63 | 2,286 | 11,882 | 23 |
-| test-case-executor | 85 | 2,417 | 2,417 | 8 |
+| test-case-executor | 85 | 2,480 | 2,480 | 8 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-doc-organizer | 172 | 3,421 | 5,795 | 9 |
 | test-review-board | 75 | 2,338 | 8,696 | 9 |
@@ -139,7 +139,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 - change-impact-analyzer 的其他路径估算（Token）为 brief ≈ 1,365、collection-troubleshooting ≈ 6,319、detailed-report ≈ 16,615。
 - state-machine-test-engineer 的其他路径估算（Token）为 anti-pattern-review ≈ 20,852。
 - test-case-engineer 的其他路径估算（Token）为 project-input ≈ 12,500、requirement-review ≈ 4,814、review ≈ 11,503。
-- test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,036。
+- test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,110。
 - test-doc-organizer 的其他路径估算（Token）为 archive ≈ 4,260、svg-sequence ≈ 13,036。
 
 2 个插件共包含 14 个 Skills，测试插件包含 13 个 Skills 和 2 个可选 MCP 服务。
