@@ -127,7 +127,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 120 | 3,018 | 17,463 | 16 |
 | test-case-engineer | 63 | 2,286 | 11,882 | 23 |
-| test-case-executor | 85 | 2,465 | 2,465 | 8 |
+| test-case-executor | 85 | 2,479 | 2,479 | 8 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-doc-organizer | 172 | 3,421 | 5,795 | 9 |
 | test-review-board | 75 | 2,338 | 8,696 | 9 |
@@ -139,7 +139,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 - change-impact-analyzer 的其他路径估算（Token）为 brief ≈ 1,365、collection-troubleshooting ≈ 6,319、detailed-report ≈ 16,615。
 - state-machine-test-engineer 的其他路径估算（Token）为 anti-pattern-review ≈ 20,852。
 - test-case-engineer 的其他路径估算（Token）为 project-input ≈ 12,500、requirement-review ≈ 4,814、review ≈ 11,503。
-- test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,095。
+- test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,109。
 - test-doc-organizer 的其他路径估算（Token）为 archive ≈ 4,260、svg-sequence ≈ 13,036。
 
 2 个插件共包含 14 个 Skills，测试插件包含 13 个 Skills 和 2 个可选 MCP 服务。

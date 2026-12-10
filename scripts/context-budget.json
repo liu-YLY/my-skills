@@ -38,8 +38,8 @@
         "exploration": {
           "description": "按章程执行探索，项目与取证参考按需加载",
           "files": ["SKILL.md", "references/exploratory-execution.md"],
-          "budget": 4800,
-          "target": 4800
+          "budget": 4900,
+          "target": 4900
         }
       }
     },
