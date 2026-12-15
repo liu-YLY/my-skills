@@ -1,6 +1,6 @@
 ---
 name: test-case-engineer
-version: 9.16.0
+version: 9.16.1
 description: >-
   Use when generating, reviewing, or designing test cases and single-feature
   test strategies.
@@ -18,46 +18,23 @@ keywords:
   - 需求结构化
 ---
 
-# 测试用例工程师 Skill
+# 测试用例工程师
 
-理解需求 → 提取测试点 → 输出精炼可判定的测试用例。本文件为入口索引，属 `testing-bundle` 正向用例生成子 skill。
+沿用指定或项目既有格式，默认按用例分块。每条有独立价值，可单独执行。按业务流程集中同类规则，标题点明意图，步骤与预期顺序对应，力求 5–10 秒读懂。
 
-## 协同与边界
+## 选择路径
 
-- Bug 根因分析、缺陷定位、复现、5 Whys → 转 `bug-analyzer`（完成后需防御性用例再转回）。
-- 要求状态机建模/流转穷举 → 先转 `state-machine-test-engineer` 产出场景清单，本 skill 落步骤级用例；普通状态字段直接在本 skill 扫描。
-- 需离线批量造数文件（CSV/JSON/SQL）→ 交 `test-data-generator`，用例正文仍须单条数据自包含。
+按需读一次，连续交付。仅缺关键输入、范围变化、写入未授权或用户要求先审时暂停。
 
-## 模式选择与切换
+- **编写**：按 [核心流程](test-case-engineer-core.md) 执行四阶段。单字段纯校验且无联动、状态或资金风险，或用户要求时可用快速模式。
+- **纯重构无行为变化**：直接列回归验证清单（序号、验证项、关联变更、优先级）。探索式测试另列章程（时间盒、范围、关注点、证据、退出条件）。
+- **已有用例评审**：读 [评审流程](knowledge/review-mode.md)、[编排](knowledge/case-arrangement.md)、[测试标准](knowledge/test-standards.md)。只按授权修订。
+- **需求评审**：按 [需求评审](knowledge/requirement-review.md) 审 PRD 并跑 [校验器](scripts/validate_requirement_review.py) `--prd`，不直接生成用例。
 
-工作流：`阶段 1 理解需求 → 阶段 2 提取测试点 → 阶段 3 编写用例 → 阶段 4 自检补全`（见 [test-case-engineer-core.md](test-case-engineer-core.md)）。模式切换：默认/快速/回归验证清单/探索式/评审/需求评审 6 种模式。
+缺陷定位转 `bug-analyzer`，状态机建模或穷举先用 `state-machine-test-engineer`，批量造数用 `test-data-generator`，单条用例仍须自包含。
 
-- **默认**：多规则约束、状态机、涉资金/权限/并发/第三方，或跨模块联动 >2 处时走完整四阶段。
-- **快速**：单字段纯校验（无联动/状态机/资金）或用户要求快速；压缩阶段 1/4，必出测试点清单并跑脚本校验。
-- **回归验证清单**：纯重构无行为变更，跳过阶段 1/2 直接列验证项。
-- **探索式**：四阶段外并列输出探索章程。
-- **评审**：输入已有用例或触发「评审/review/检查质量」，不走四阶段；>100 条叠加 [knowledge/large-scale-review.md](knowledge/large-scale-review.md)，汇报叠加 [knowledge/review-plan.md](knowledge/review-plan.md)。
-- **需求评审**：输入 PRD/需求文档找需求问题，不走四阶段，不直接写用例。
+## 按需读取
 
-**输出铁律**：以 `### TC_模块_功能_序号: 标题` 块承载，**禁整表罗列全部用例**（表格仅限块内同构 P2/P3 组）。先过场景淘汰门，再按句法槽位、≤60 汉字与单分号红线编写，输出前做删词脱水测试。
-
-## 模式路由与按需知识索引
-
-`$SKILL_ROOT` = 本目录；跑 shell 前必读 [integrations/quickstart.md](integrations/quickstart.md)。
-
-| 模式 | 必读主路径 |
-|------|------------|
-| **默认 / 快速** | 阶段 1：[test-case-engineer-core.md](test-case-engineer-core.md) → 阶段 2：[knowledge/scope-discipline.md](knowledge/scope-discipline.md) + [knowledge/case-arrangement.md](knowledge/case-arrangement.md)（跑 [scripts/validate_points.py](scripts/validate_points.py)）→ 阶段 3：[knowledge/writing-rules.md](knowledge/writing-rules.md) + [knowledge/test-standards.md](knowledge/test-standards.md) → 阶段 4：跑 [scripts/validate_cases.py](scripts/validate_cases.py) |
-| **回归验证清单 / 探索式** | [test-case-engineer-core.md](test-case-engineer-core.md) 对应章节 |
-| **评审** | [knowledge/review-mode.md](knowledge/review-mode.md) + [knowledge/test-standards.md](knowledge/test-standards.md) |
-| **需求评审** | [knowledge/requirement-review.md](knowledge/requirement-review.md)（跑 [scripts/validate_requirement_review.py](scripts/validate_requirement_review.py) `--prd`） |
-
-**按需延迟加载（未命中禁预读）**：
-- **读取材料**：需要查项目资料或转换附件时读 [knowledge/project-knowledge.md](knowledge/project-knowledge.md)；已有可读需求且足以完成任务时直接使用。
-- **阶段 1/2**：有产品读 [knowledge/products/](knowledge/products/)（[knowledge/products/README.md](knowledge/products/README.md)）；命中封顶/通配符/模板/上传/安全查 [knowledge/bug-patterns.md](knowledge/bug-patterns.md)；有 NPE/500/超时史查 [knowledge/runtime-error-patterns.md](knowledge/runtime-error-patterns.md)。
-- **阶段 3**：正反锚点 [knowledge/writing-examples.md](knowledge/writing-examples.md)；句式细则 [knowledge/readability.md](knowledge/readability.md)；超时/重试/幂等/`traceability` 契约 [knowledge/failure-semantics.md](knowledge/failure-semantics.md)。
-- **阶段 4 与扩展**：排障 [knowledge/anti-patterns.md](knowledge/anti-patterns.md)；效率 [knowledge/efficiency-metrics.md](knowledge/efficiency-metrics.md)；盲评 [knowledge/review-rubric.md](knowledge/review-rubric.md)；R3 模板/增量 [knowledge/review-reference.md](knowledge/review-reference.md)；R2 抽事实 [knowledge/prompt-strategy.md](knowledge/prompt-strategy.md)。
-
-## 执行原则
-
-默认连续交付；仅缺关键输入、范围改变、涉未授权写操作或用户要求审阅时暂停确认。`review-checker` MCP 可选，不影响 `validate_cases.py` 交付闸门。
+- 涉及产品时查 [产品知识](knowledge/products/)。查资料读 [项目知识](knowledge/project-knowledge.md)，仅转换文档或准备环境时读 [工具指南](integrations/quickstart.md)。
+- 示例和扩展按二级标题只读所需小节。
+- `$SKILL_ROOT` 为本文件所在绝对目录。执行命令前核对输入路径在项目范围内，保留原文件名，用参数数组或引号传参，禁止拼接、二次求值或执行用户命令串。Git 范围只允许已校验且无 shell 元字符的分支、标签或提交哈希。
