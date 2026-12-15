@@ -1,6 +1,6 @@
 ---
 name: test-case-engineer
-version: 9.17.0
+version: 9.17.1
 description: >-
   Use when writing, revising, or reviewing test cases and single-feature
   test strategies.
