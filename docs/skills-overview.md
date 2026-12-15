@@ -17,7 +17,7 @@
 | 用户意图关键词 | 路由到 | 说明 |
 |---------------|--------|------|
 | 测试策略、测试计划、测试分层、风险矩阵、准入准出、测试范围与优先级 | test-strategy-engineer | 项目级策略 |
-| 生成/评审测试用例、需求分析、单功能测试策略、评审方案/覆盖度汇报 | test-case-engineer | 功能用例生成；评审含规模化与干系人评审方案 |
+| 生成/评审测试用例、需求分析、单功能测试策略、评审方案/覆盖度汇报 | test-case-engineer | 功能用例生成；按需加载评审模板与工具说明 |
 | 需求评审、PRD 评审、评审需求文档、需求文档检查、需求问题清单 | test-case-engineer | 需求评审模式（10 维度 + P0–P3） |
 | 执行已有用例、续跑回归、按章程实际探索 | test-case-executor | 逐例执行/取证；探索记录发现，不回填正式用例 |
 | 前端代码准备测试、页面索引、入口定位、账号与数据状态 | frontend-test-preparation | 导航索引 + 单需求上下文映射 |
@@ -177,8 +177,8 @@ AI（test-strategy-engineer）：
 
 ### 1b. 测试用例工程师 (test-case-engineer)
 
-**版本**：v9.16.0
-**上下文用量**：入口 ≈ 2,286 Token；默认路径 ≈ 11,882 Token；其他路径为 project-input ≈ 12,500、requirement-review ≈ 4,814、review ≈ 11,503 Token。
+**版本**：v9.16.1
+**上下文用量**：入口 ≈ 898 Token；默认路径 ≈ 10,494 Token；其他路径为 project-input ≈ 11,112、requirement-review ≈ 3,426、review ≈ 4,010 Token。
 **功能**：扮演资深测试工程师角色，AI 赋能用例生成，深入理解需求与产品现状，精准提取测试点，输出完整全面可落地的测试用例。
 
 > v8.0.0 起由原 test-engineer v7.0.0 拆分而来，专注正向用例生成。Bug 根因分析能力已迁移至 bug-analyzer skill。

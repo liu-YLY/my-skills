@@ -14,7 +14,7 @@
 |---|---|---|---|
 | [testing-bundle](skills/testing-bundle/) | v3.8.0 | 元 skill / 路由入口 | 9 个能力路由（8 个专业子 skill + 用例执行）+ 11 条混合意图链 |
 | [test-strategy-engineer](skills/test-strategy-engineer/) | v1.3.3 | 子 skill | 项目级风险矩阵、按风险分层、契约验证和准入准出 |
-| [test-case-engineer](skills/test-case-engineer/) | v9.16.0 | 子 skill | 需求评审 / 功能用例生成 / 测试点提取 / 脚本校验闸门 |
+| [test-case-engineer](skills/test-case-engineer/) | v9.16.1 | 子 skill | 需求评审 / 功能用例生成 / 测试点提取 / 脚本校验闸门 |
 | [performance-test-engineer](skills/performance-test-engineer/) | v1.2.7 | 子 skill | 负载设计、发起与完成统计、证据驱动的瓶颈定位（资源与架构层） |
 | [bug-analyzer](skills/bug-analyzer/) | v1.2.4 | 子 skill | Bug 根因分析（代码逻辑层）：五步定位法 / 鱼骨图 / 5 Whys |
 | [state-machine-test-engineer](skills/state-machine-test-engineer/) | v1.7.7 | 子 skill | 状态机驱动的状态型需求测试：10 类场景穷举 |

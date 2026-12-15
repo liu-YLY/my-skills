@@ -78,13 +78,12 @@
           "target": 22000
         },
         "review": {
-          "description": "已有用例评审路径（含 J 类 rubric 上界）",
+          "description": "普通用例评审，专项检查及报告模板按需读取",
           "files": [
             "SKILL.md",
             "knowledge/review-mode.md",
             "knowledge/test-standards.md",
-            "knowledge/readability.md",
-            "knowledge/review-rubric.md"
+            "knowledge/case-arrangement.md"
           ],
           "budget": 25200,
           "target": 23500
