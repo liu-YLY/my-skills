@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" role="img" aria-label="关掉自动续费后会怎样？七天账期示例">
+<title>关掉自动续费后会怎样？七天账期示例</title>
+<rect width="900" height="360" fill="#fffdf8"/>
+<g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#282724">
+<text x="45" y="56" font-size="31" font-weight="600">关掉自动续费，付费功能也会一起关掉吗？</text>
+<text x="850" y="54" text-anchor="end" font-size="18">示例</text>
+<g stroke="#282724" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<!-- 关闭开关 -->
+<path d="M110 140C61 144 63 211 110 212L196 210C247 209 245 137 194 139Z" fill="#f6db91"/>
+<path d="M110 151C77 154 81 203 111 201C145 199 144 147 110 151Z" fill="#fffdf8"/>
+<path d="M186 177l-33 1 11-10m-11 10 11 9M72 130l-13-12m31 3-4-17m-28 44-18-5"/>
+<!-- 七天 -->
+<path d="M385 129L510 121 518 224 390 231Z" fill="#f6db91"/>
+<path d="M380 120L504 113 511 216 385 224Z" fill="#fffdf8"/>
+<path d="M381 148L505 140M405 108l1 23m69-26 2 21M427 164l39-3q-15 19-20 43" />
+<!-- 翻到到期日 -->
+<path d="M680 124L806 128 803 228 677 224Z" fill="#f6db91"/>
+<path d="M682 148l123 3m-97-39-1 24m72-22-1 24"/>
+<path d="M680 149Q668 178 612 173L642 216Q694 217 704 150Z" fill="#fffdf8"/>
+<path d="M627 149l16 6m-1-26 11 11"/>
+</g>
+<text x="751" y="198" text-anchor="middle" font-weight="600">到期</text>
+<g text-anchor="middle">
+<text x="153" y="283">今天关掉自动续费</text><text x="153" y="319">本期还剩 7 天</text>
+<text x="448" y="283">这 7 天里</text><text x="448" y="319">付费功能照常用</text>
+<text x="741" y="283">到期时如果没续订</text><text x="741" y="319">就切回免费权益</text>
+</g>
+</g>
+</svg>
