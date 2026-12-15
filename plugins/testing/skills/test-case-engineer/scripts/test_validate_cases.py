@@ -5,12 +5,16 @@
 每条用例都对应一个真实踩过的坑，改动校验逻辑后必须全部通过。
 """
 
+import io
+import json
 import sys
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).parent))
-from validate_cases import check_case, check_suite, parse_cases, parse_yaml_cases  # noqa: E402
+from validate_cases import main, check_case, check_suite, parse_cases, parse_yaml_cases  # noqa: E402
 
 
 def run(md: str):
@@ -312,6 +316,107 @@ class TestDetection(unittest.TestCase):
         self.assertEqual(len(cases), 1)
         issues = check_case(cases[0]) + check_suite(cases, inline_md, None)
         self.assertEqual([i for i in issues if i.level == "error"], [])
+
+
+VALID_YAML = """- id: TC_PAY_ADD_001
+  title: 支付 - 确认后扣款一次
+  priority: P0
+  type: functional
+  steps: [点击支付]
+  expected_results: [余额减少10元]
+"""
+
+
+COMPACT = """### TC_PAY_ADD_001: 支付 - 金额超限时拒绝提交
+- 优先级: P2
+- 类型: functional
+
+| 用例 ID | 输入值 | 操作 | 预期结果 |
+|---|---|---|---|
+""" + "".join(f"| TC_PAY_ADD_{i:03d} | {i} | 点击支付 | 显示超限提示 |\n" for i in range(1, 6))
+
+
+class TestValidationCLI(unittest.TestCase):
+    def validate(self, files, *args):
+        with TemporaryDirectory() as root:
+            for name, content in files.items():
+                Path(root, name).write_text(content, encoding="utf-8")
+            target = Path(root, next(iter(files))) if len(files) == 1 else Path(root)
+            with redirect_stdout(io.StringIO()) as output:
+                status = main([str(target), "--json", *args])
+            return status, json.loads(output.getvalue())
+
+    def test_unparseable_input_cannot_pass_generation(self):
+        for name, content in [("a.yaml", "- id: TC_PAY_ADD_001\n  steps: ["),
+                              ("a.md", "### TC_PAY_ADD_001")]:
+            with self.subTest(name=name):
+                status, report = self.validate({name: content}, "--mode", "generate")
+                self.assertEqual(status, 1)
+                self.assertEqual(report["by_rule"], {"FILE_FORMAT": 1})
+
+    def test_partial_parse_keeps_valid_cases_and_reports_skipped_entries(self):
+        for name, content in [("a.yaml", VALID_YAML + "- id: PAY-002\n"),
+                              ("a.md", GOOD + "\n### TC_PAY_ADD_002\n")]:
+            with self.subTest(name=name):
+                status, report = self.validate({name: content})
+                self.assertEqual(status, 1)
+                self.assertEqual(report["summary"]["cases"], 1)
+                self.assertEqual(report["by_rule"]["FILE_FORMAT"], 1)
+
+    def test_duplicate_id_points_to_first_file(self):
+        status, report = self.validate({"a.yaml": VALID_YAML, "b.yaml": VALID_YAML})
+        self.assertEqual(status, 1)
+        self.assertEqual(report["by_rule"], {"ID_UNIQUE": 1})
+        issue = report["issues"][0]
+        self.assertEqual(Path(issue["file"]).name, "b.yaml")
+        self.assertIn("a.yaml", issue["message"])
+
+    def test_compact_rows_count_as_cases_and_share_the_id_namespace(self):
+        status, report = self.validate({"a.md": COMPACT}, "--strict")
+        self.assertEqual(status, 0, report["by_rule"])
+        self.assertEqual(report["summary"]["cases"], 5)
+        status, report = self.validate({"a.md": COMPACT, "b.yaml": VALID_YAML.replace("001", "005")})
+        self.assertEqual(report["by_rule"], {"ID_UNIQUE": 1})
+
+    def test_compact_invalid_group_and_rows(self):
+        bad = COMPACT.replace("P2", "P0").replace("_005", "_004").replace("显示超限提示", "", 1)
+        status, report = self.validate({"a.md": bad})
+        self.assertEqual(status, 1)
+        self.assertTrue({"COMPACT_GROUP", "FIELD_REQUIRED", "ID_UNIQUE"} <= report["by_rule"].keys())
+        self.assertEqual(report["summary"]["errors"], 3)
+
+    def test_coverage_detects_partial_yaml_and_ignores_readme_references(self):
+        import check_coverage
+        with TemporaryDirectory() as root:
+            Path(root, "README.md").write_text("参见 TC_PAY_ADD_001", encoding="utf-8")
+            path = Path(root, "cases.yaml")
+            for content, expected in [(VALID_YAML, 0), (VALID_YAML + "- id: PAY-002\n", 1)]:
+                path.write_text(content, encoding="utf-8")
+                with redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(check_coverage.main([root]), expected)
+                self.assertIn("识别用例总数  1", output.getvalue())
+            path.unlink()
+            with redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(check_coverage.main([root]), 1)
+            self.assertNotIn("100.0%", output.getvalue())
+
+    def test_directory_skips_config_but_rejects_empty_case_collection(self):
+        files = {"a.yaml": VALID_YAML, "settings.yml": "language: zh\n", "empty.yaml": "cases: []"}
+        status, report = self.validate(files)
+        self.assertEqual(status, 1)
+        self.assertEqual(report["summary"]["files"], 2)
+        self.assertEqual(report["by_rule"], {"FILE_FORMAT": 1})
+        self.assertEqual(Path(report["issues"][0]["file"]).name, "empty.yaml")
+
+    def test_compact_size_limits_and_malformed_row(self):
+        header, row = COMPACT.rstrip().rsplit("\n", 1)
+        for count in (4, 10, 11):
+            content = header + "".join("\n" + row.replace("005", f"{i:03d}") for i in range(5, count + 1))
+            status, report = self.validate({"a.md": content})
+            self.assertEqual(status, int(count != 10))
+            self.assertEqual(report["summary"]["cases"], count)
+        status, report = self.validate({"a.md": header + "\n| TC_PAY_ADD_005 | 5 | 点击支付 |"})
+        self.assertEqual(report["by_rule"], {"FILE_FORMAT": 1})
 
 
 if __name__ == "__main__":

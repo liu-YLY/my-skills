@@ -54,6 +54,7 @@ RULES: dict[str, tuple[str, str, str]] = {
     "NONFUNC_TAIL": ("非功能用例置末尾", "D", "warning"),
     "CASE_BUDGET": ("用例数预算", "D", "warning"),
     "DUP_TITLE": ("标题同模块重复", "D", "warning"),
+    "COMPACT_GROUP": ("紧凑表格适用范围", "D", "error"),
     "FILE_FORMAT": ("文件用例格式无法解析", "D", "error"),
     "PREACH_NOISE": ("防作弊说教与免责噪音", "D", "error"),
     "FICTIONAL_FIXTURE": ("虚构夹具或外部暗号表", "D", "error"),
@@ -179,7 +180,7 @@ class Case:
     meta: dict[str, tuple[str, int]] = field(default_factory=dict)
     sections: dict[str, list[tuple[int, str]]] = field(default_factory=dict)
     section_order: list[str] = field(default_factory=list)
-    table_rows: list[tuple[int, str]] = field(default_factory=list)
+    group_line: int | None = None
     is_yaml: bool = False
 
     def sec(self, name: str) -> list[tuple[int, str]]:
@@ -254,20 +255,31 @@ def _measure_hanzi(text: str) -> int:
     return len(HANZI_RE.findall(_strip_noise(text)))
 
 
-def parse_yaml_cases(text: str) -> list[Case]:
+def parse_yaml_cases(text: str, issues: list[Issue] | None = None) -> list[Case]:
     """解析 .yaml/.yml 用例文件（兼容顶层 list 或 cases/test_cases 字段）。"""
     try:
         import yaml  # type: ignore[import-untyped]
+    except ImportError:
+        if issues is not None:
+            issues.append(Issue("FILE_FORMAT", 1, "-", "缺少 PyYAML，无法读取 YAML 用例"))
+        return []
+    try:
         data = yaml.safe_load(text)
-    except Exception:
+    except yaml.YAMLError as exc:
+        mark = getattr(exc, "problem_mark", None)
+        if issues is not None:
+            issues.append(Issue("FILE_FORMAT", mark.line + 1 if mark else 1, "-", "YAML 语法错误"))
         return []
     if isinstance(data, dict):
-        items = data.get("cases") or data.get("test_cases") or data.get("items")
-    elif isinstance(data, list):
-        items = data
+        key = next((key for key in ("cases", "test_cases", "items") if key in data), None)
+        if key is None and not TC_ID_RE.search(text):
+            return []  # 目录内的配置文件
+        items = data.get(key)
     else:
-        return []
-    if not isinstance(items, list):
+        items = data
+    if not isinstance(items, list) or not items:
+        if issues is not None:
+            issues.append(Issue("FILE_FORMAT", 1, "-", "YAML 用例列表为空或结构不正确"))
         return []
 
     raw_lines = text.splitlines()
@@ -279,11 +291,11 @@ def parse_yaml_cases(text: str) -> list[Case]:
             id_line_map[m.group(1)] = idx
 
     cases: list[Case] = []
-    for obj in items:
-        if not isinstance(obj, dict):
-            continue
-        cid = str(obj.get("id") or "").strip()
+    for index, obj in enumerate(items, 1):
+        cid = str(obj.get("id") or "").strip() if isinstance(obj, dict) else ""
         if not cid.startswith("TC_"):
+            if issues is not None:
+                issues.append(Issue("FILE_FORMAT", 1, cid or "-", f"YAML 第 {index} 条缺少有效的 TC_ 用例 ID"))
             continue
         cline = id_line_map.get(cid, 1)
         c = Case(cid=cid, title=str(obj.get("title") or "").strip(), line=cline, is_yaml=True)
@@ -344,14 +356,18 @@ def parse_yaml_cases(text: str) -> list[Case]:
     return cases
 
 
-def parse_cases(text: str) -> list[Case]:
+def parse_cases(text: str, issues: list[Issue] | None = None) -> list[Case]:
     lines = text.splitlines()
     cases: list[Case] = []
     cur: Case | None = None
     section: str | None = None
     in_fence = False
+    in_table = False
+    rows: dict[int, list[tuple[int, list[str]]]] = defaultdict(list)
 
     for idx, raw in enumerate(lines, start=1):
+        if not raw.strip().startswith("|"):
+            in_table = False
         if FENCE_RE.match(raw):
             in_fence = not in_fence
             continue
@@ -368,6 +384,10 @@ def parse_cases(text: str) -> list[Case]:
             cases.append(cur)
             section = None
             continue
+        if re.match(r"^#{3,4}\s+TC_", raw):
+            if issues is not None:
+                issues.append(Issue("FILE_FORMAT", idx, "-", "用例标题格式应为 ### TC_xxx: 标题"))
+            cur = None
         if cur is None:
             continue
 
@@ -401,9 +421,14 @@ def parse_cases(text: str) -> list[Case]:
             section = None
             continue
 
-        table = TABLE_ROW_RE.match(stripped)
-        if table:
-            cur.table_rows.append((idx, stripped))
+        if in_table or TABLE_ROW_RE.match(stripped) or re.match(r"^\|\s*用例\s*ID\s*\|", stripped, re.I):
+            cells = [x.strip() for x in re.split(r"(?<!\\)\|", stripped[1:].removesuffix("|"))]
+            if not in_table and not cells[0].startswith("TC_"):
+                in_table = True
+                continue
+            in_table = True
+            if not all(re.fullmatch(r":?-{3,}:?", x) for x in cells):
+                rows[cur.line].append((idx, cells))
             continue
 
         meta = META_RE.match(raw)
@@ -429,7 +454,28 @@ def parse_cases(text: str) -> list[Case]:
             m = ITEM_RE.match(raw)
             if m:
                 cur.sections.setdefault(section, []).append((idx, m.group(1)))
-    return cases
+    expanded = []
+    for group in cases:
+        if group.line not in rows:
+            expanded.append(group)
+            continue
+        entries = rows[group.line]
+        priority = group.meta.get("优先级", ("", 0))[0]
+        if issues is not None and (priority not in {"P2", "P3"} or not 5 <= len(entries) <= 10):
+            issues.append(Issue("COMPACT_GROUP", group.line, group.cid, "紧凑表格仅限 5–10 条 P2/P3 用例"))
+        for line, cells in entries:
+            if len(cells) != 4:
+                if issues is not None:
+                    issues.append(Issue("FILE_FORMAT", line, group.cid, "紧凑表格需要用例 ID、输入值、操作、预期结果四列"))
+                continue
+            cid, value, action, result = cells
+            if not value and issues is not None:
+                issues.append(Issue("FIELD_REQUIRED", line, cid, "紧凑表格缺少输入值"))
+            sections = group.sections.copy()
+            sections["测试步骤"] = [(line, action)] if action else []
+            sections["业务结果"] = [(line, result)] if result else []
+            expanded.append(Case(cid, group.title, line, group.meta, sections, group_line=group.line))
+    return expanded
 
 
 def check_case(c: Case) -> list[Issue]:
@@ -449,8 +495,6 @@ def check_case(c: Case) -> list[Issue]:
             add("FIELD_REQUIRED", c.line, f"缺少必填字段「{k}」")
     for k in REQUIRED_SECTIONS:
         if not c.sec(k):
-            if c.table_rows and k in ("测试步骤", "业务结果"):
-                continue
             add("FIELD_REQUIRED", c.line, f"缺少必填段落「{k}」")
 
     # 枚举
@@ -617,17 +661,6 @@ def check_case(c: Case) -> list[Issue]:
     if body_len > 300:
         add("BODY_LEN", c.line, f"正文 {body_len} 字，超过 300 字建议", "")
 
-    # 紧凑表格模式
-    for line, text in c.table_rows:
-        cells = [x.strip() for x in text.strip("|").split("|")]
-        if len(cells) < 3:
-            add("FIELD_REQUIRED", line, "紧凑表格行少于 3 列（ID/操作/预期）", text)
-        joined = _strip_noise(" ".join(cells))
-        for w in VAGUE_STRONG + VAGUE_WEAK:
-            if w in joined:
-                add("VAGUE_WORD", line, f"表格行含模糊表达「{w}」", text)
-                break
-
     return out
 
 
@@ -656,7 +689,12 @@ def check_suite(cases: list[Case], text: str, budget: int | None) -> list[Issue]
 
     # 标题同模块重复
     titles: dict[str, str] = {}
+    seen_groups: set[int] = set()
     for c in cases:
+        if c.group_line is not None:
+            if c.group_line in seen_groups:
+                continue
+            seen_groups.add(c.group_line)
         key = re.sub(r"\s+", "", c.title)
         if key in titles:
             out.append(Issue("DUP_TITLE", c.line, c.cid, f"标题与 {titles[key]} 重复", c.title))
@@ -695,6 +733,26 @@ def collect_targets(target: Path) -> list[Path]:
     raise SystemExit(f"路径不存在：{target}")
 
 
+def parse_file(path: Path, mode: str, explicit: bool) -> tuple[str, list[Case], list[Issue]]:
+    """主校验与解析覆盖诊断使用相同的文件筛选和解析结果。"""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    issues: list[Issue] = []
+    if path.suffix.lower() in (".yaml", ".yml"):
+        cases = parse_yaml_cases(text, issues)
+        if not explicit and not cases and not issues:
+            return text, [], []
+    else:
+        cases = parse_cases(text, issues)
+        if not cases and not (explicit and mode == "generate"):
+            if mode == "review" or (mode == "auto" and not issues and len(REVIEW_HINT_RE.findall(text)) >= 5):
+                return text, [], []
+            if not explicit and not issues and (SKIP_NAME_RE.search(path.name) or not TC_ID_RE.search(text)):
+                return text, [], []
+    if not cases and not issues:
+        issues.append(Issue("FILE_FORMAT", 1, path.name, "未解析到用例，请检查文件格式"))
+    return text, cases, issues
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="测试用例静态校验器（D 类规则）")
     ap.add_argument("target", help="用例文件或目录")
@@ -709,55 +767,32 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-print", type=int, default=40, help="最多打印多少条明细")
     args = ap.parse_args(argv)
 
-    files = collect_targets(Path(args.target))
+    target = Path(args.target)
+    files = collect_targets(target)
     all_issues: list[Issue] = []
     report = []
+    first_file: dict[str, tuple[Path, int]] = {}
 
+    explicit = target.is_file()
     for f in files:
-        try:
-            text = f.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            text = f.read_text(encoding="utf-8", errors="ignore")
-        is_yaml_file = f.suffix.lower() in (".yaml", ".yml")
-        cases = parse_yaml_cases(text) if is_yaml_file else parse_cases(text)
-        issues: list[Issue] = []
-        if not cases:
-            if is_yaml_file:
-                tc_count = len(TC_ID_RE.findall(text))
-                if tc_count >= 3 and not SKIP_NAME_RE.search(f.name):
-                    it = Issue(
-                        "FILE_FORMAT", 1, f.name,
-                        f"YAML 文件含 {tc_count} 处 TC_ 标识但无法解析为用例列表，请检查缩进与顶层结构",
-                    )
-                    it.file = str(f)
-                    issues.append(it)
-                else:
-                    continue
-            else:
-                is_review = len(REVIEW_HINT_RE.findall(text)) >= 5
-                if args.mode == "review" or (args.mode == "auto" and is_review):
-                    continue  # 评审报告的正文是评审结论，不适用用例块格式
-                tc_count = len(TC_ID_RE.findall(text))
-                if tc_count >= 3 and not SKIP_NAME_RE.search(f.name):
-                    it = Issue(
-                        "FILE_FORMAT", 1, f.name,
-                        f"含 {tc_count} 处用例标识但无「### TC_xxx: 标题」块，整份文件未被任何规则校验；"
-                        f"改用 `### TC_模块_功能_序号: 标题` 承载每条用例",
-                    )
-                    it.file = str(f)
-                    issues.append(it)
-                else:
-                    continue
-        else:
-            for c in cases:
-                issues.extend(check_case(c))
-            issues.extend(check_suite(cases, text, args.budget))
-            for it in issues:
-                it.file = str(f)
-                if it.cid == "-":
-                    it.cid = f.name
+        text, cases, issues = parse_file(f, args.mode, explicit)
+        if not cases and not issues:
+            continue
+        for c in cases:
+            origin, line = first_file.setdefault(c.cid, (f, c.line))
+            if origin != f:
+                issues.append(Issue("ID_UNIQUE", c.line, c.cid, f"ID 重复，首次出现于 {origin}:{line}"))
+            issues.extend(check_case(c))
+        issues.extend(check_suite(cases, text, args.budget))
+        for it in issues:
+            it.file = str(f)
+            if it.cid == "-":
+                it.cid = f.name
         all_issues.extend(issues)
         report.append({"file": str(f), "cases": len(cases), "issues": len(issues)})
+
+    if not report and args.mode == "generate":
+        all_issues.append(Issue("FILE_FORMAT", 1, target.name, "未找到可校验的用例", file=str(target)))
 
     errors = [i for i in all_issues if i.level == "error"]
     warns = [i for i in all_issues if i.level == "warning"]
