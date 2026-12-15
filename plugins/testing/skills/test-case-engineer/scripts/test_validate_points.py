@@ -61,3 +61,9 @@ def test_requirement_coverage_error() -> None:
     )
     requirements = {"requirement_items": ["登录", "未覆盖的退款规则"], "out_of_scope": []}
     assert "TP_REQUIREMENT_COVERAGE" in codes(text, requirements)
+
+
+def test_empty_table_blocks_case_generation():
+    issues, summary = check(HEADER, None, None)
+    assert summary["rows"] == 0
+    assert [(i.code, i.level) for i in issues] == [("TP_EMPTY", "error")]

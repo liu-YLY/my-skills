@@ -136,6 +136,9 @@ def check(text: str, requirements: dict | None, budget: int | None) -> tuple[lis
         issues.append(Issue("TP_HEADER", "error", 0, f"表头缺少列：{'、'.join(missing)}"))
         return issues, {}
 
+    if not rows:
+        issues.append(Issue("TP_EMPTY", "error", first_row, "测试点清单没有数据行"))
+
     ids: set[str] = set()
     seen: set[str] = set()
     priorities: Counter[str] = Counter()
