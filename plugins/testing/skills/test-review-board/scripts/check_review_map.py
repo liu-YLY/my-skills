@@ -119,6 +119,7 @@ def normalize_viewer(data):
         raise ValueError("每条泳道应有 name 字符串")
     occupied = set()
     steps = []
+    seconds = []
     for ident, node in nodes.items():
         if not isinstance(node.get("title"), str) or not node["title"].strip() or not isinstance(node.get("note"), str):
             raise ValueError(f"{ident} 缺少节点 title 或 note")
@@ -128,12 +129,20 @@ def normalize_viewer(data):
         if (lane, row) in occupied:
             raise ValueError(f"{ident} 与其他节点占用相同的 lane、row")
         occupied.add((lane, row))
-        if data["view"] == "timeline" and (not isinstance(node.get("time"), str) or not node["time"].strip()):
-            raise ValueError(f"{ident} 缺少时间标记 time")
+        if data["view"] == "timeline":
+            time = node.get("time")
+            if type(time) is int and 0 <= time <= 2**53 - 1:
+                seconds.append((row, time))
+            elif not isinstance(time, str) or not time.strip():
+                raise ValueError(f"{ident} 缺少时间标记 time，应为文字或非负安全整数秒")
         if node.get("source") is not None:
             check_refs(ident, "source", [node["source"]], {**stages, **points})
         if "step" in node:
             steps.append(node["step"])
+    if seconds:
+        times = [time for _, time in sorted(seconds)]
+        if len(times) != len(nodes) or any(a >= b for a, b in zip(times, times[1:])):
+            raise ValueError("按比例显示时，所有 time 必须按 row 严格递增且均为整数秒")
     if steps and (len(steps) != len(nodes) or
                   any(type(n) is not int or n <= 0 for n in steps) or
                   len(set(steps)) != len(steps)):
@@ -210,6 +219,8 @@ def validate_anchors(data):
         for ident, row in anchors.items():
             check_refs(ident, "stage", [row.get("stage")], stages)
             strings(row, "conditions", required=True)
+            if "previous" in row and (not isinstance(row["previous"], str) or not row["previous"].strip()):
+                raise ValueError(f"{ident} 的 previous 应为非空文字")
             if not isinstance(row.get("expected"), str) or not row["expected"].strip():
                 raise ValueError(f"{ident} 缺少 expected")
         field = "rule_ids"

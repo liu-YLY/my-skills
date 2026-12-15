@@ -124,6 +124,26 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "expiry 缺少时间标记"):
             render(data)
 
+    def test_seconds_follow_rows_even_when_input_is_unsorted(self):
+        data = load_data(ROOT / "assets/timeline-example.json")
+        for node, time in zip(data["nodes"], (0, 10, 30)):
+            node["time"] = time
+        data["nodes"].reverse()
+        self.assertEqual(render(data)[1], [])
+        for invalid in (10, "30 秒"):
+            data["nodes"][0]["time"] = invalid
+            with self.assertRaisesRegex(ValueError, "严格递增"):
+                render(data)
+
+    def test_rule_comparison_requires_a_current_result(self):
+        data = load_data(ROOT / "assets/rules-example/review.json")
+        rule = data["rules"][0]
+        rule["previous"] = "原来可导出"
+        render(data)
+        del rule["expected"]
+        with self.assertRaisesRegex(ValueError, "缺少 expected"):
+            render(data)
+
     def test_all_points_can_be_empty(self):
         self.data["points"] = []
         _, gaps = render(self.data)
