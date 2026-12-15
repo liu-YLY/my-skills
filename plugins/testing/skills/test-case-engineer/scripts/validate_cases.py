@@ -39,7 +39,7 @@ RULES: dict[str, tuple[str, str, str]] = {
     "TITLE_SEPARATOR": ("标题分隔符", "D", "warning"),
     "TITLE_LEN": ("标题长度", "D", "warning"),
     "VAGUE_WORD": ("模糊表达", "D", "error"),
-    "SENTENCE_LEN": ("句长超限", "D", "error"),
+    "SENTENCE_LEN": ("句子可读性", "D", "warning"),
     "PLACEHOLDER": ("占位话术", "D", "error"),
     "BRANCH_IN_STEP": ("步骤内分支", "D", "error"),
     "STEP_VERB": ("步骤缺动作", "D", "warning"),
@@ -47,11 +47,10 @@ RULES: dict[str, tuple[str, str, str]] = {
     "BIZ_CONTEXT_LEN": ("业务背景长度", "D", "warning"),
     "POSTCOND_VAGUE": ("后置条件模糊", "D", "error"),
     "CHECKPOINT_FORMAT": ("检查点格式", "D", "warning"),
-    "STEP_GROUP": ("步骤分块", "D", "warning"),
+    "STEP_GROUP": ("步骤或结果偏多", "D", "warning"),
     "BODY_LEN": ("正文长度", "D", "warning"),
     "TAG_FORMAT": ("Tag 格式", "D", "warning"),
     "TAG_COUNT": ("Tag 数量", "D", "warning"),
-    "ARRANGE_DECLARE": ("编排策略声明", "D", "warning"),
     "NONFUNC_TAIL": ("非功能用例置末尾", "D", "warning"),
     "CASE_BUDGET": ("用例数预算", "D", "warning"),
     "DUP_TITLE": ("标题同模块重复", "D", "warning"),
@@ -70,8 +69,8 @@ J_RULES = [
     ("测试点覆盖度", "测试点是否全部落为用例，未覆盖的有裁剪说明"),
     ("术语全文一致", "同一概念是否全文只有一个说法"),
     ("步骤可执行性", "照做即可执行，无需追问"),
-    ("预期与步骤对应", "是否存在 steps 未发生操作的断言"),
-    ("拆分合并合理性", "是否混入独立目标，或该合未合"),
+    ("预期与步骤对应", "按顺序核对触发动作、结果与比较依据"),
+    ("拆分合并合理性", "连读标题检查流程、规则聚合与独立风险"),
     ("优先级业务依据", "P0-P3 是否由业务影响推导"),
     ("范围相关性", "是否存在需求无依据的故障/边界/非重点用例"),
     ("需求追溯完整性", "填写了追溯时能否反查到真实条目"),
@@ -146,7 +145,7 @@ def _mask_terms(text: str) -> str:
     return text
 
 STEP_VERBS = (
-    "输入 点击 选择 勾选 打开 关闭 刷新 填写 清空 提交 保存 删除 修改 新增 创建 "
+    "输入 点击 选择 勾选 打开 关闭 刷新 填写 清空 提交 保存 删除 修改 改为 新增 新建 创建 "
     "上传 下载 拖拽 滚动 切换 取消 返回 查询 访问 调用 发送 接收 等待 复制 粘贴 "
     "重命名 移除 启用 禁用 展开 收起 登录 退出 进入 设置 调整 确认 拒绝 查看 观察 "
     "长按 双击 右键 悬停 移动 导入 导出 绑定 解绑 授权 撤销 恢复 重置 重试 并发 "
@@ -251,7 +250,7 @@ def _measure(text: str) -> int:
 
 
 def _measure_hanzi(text: str) -> int:
-    """统计剔除代码、URL、引号文案后的纯汉字字数（对齐「单条 ≤60 个汉字」物理红线）。"""
+    """统计剔除代码、URL、引号文案后的纯汉字字数。"""
     return len(HANZI_RE.findall(_strip_noise(text)))
 
 
@@ -588,22 +587,16 @@ def check_case(c: Case) -> list[Issue]:
             if m_ac and "快照" not in c.title:
                 add("PREACH_NOISE", line, f"业务结果含反面防作弊说教「{m_ac.group(0)}」", text)
 
-    # 句长与分号物理红线（除「数据组：」枚举外，单条严格 ≤60 个汉字、最多 1 个分号）
+    # 同一行只给一次可读性建议。
     for name in ("前置条件", "测试步骤", "业务结果"):
         for line, text in c.sec(name):
             if text.lstrip().startswith(("数据组：", "数据组:")):
                 continue
             plain = _strip_noise(text)
-            hanzi_n = _measure_hanzi(text)
-            if hanzi_n > 60:
-                add("SENTENCE_LEN", line, f"单条 {hanzi_n} 个汉字，超过 60 字物理上限", text)
-            semi_n = plain.count("；") + plain.count(";")
-            if semi_n >= 2:
-                add("SENTENCE_LEN", line, f"单条含 {semi_n} 个分号，超过最多 1 个分号上限", text)
-            for clause in re.split(r"[，,、；;。]", plain):
-                if _measure_hanzi(clause) > 40:
-                    add("SENTENCE_LEN", line, f"分句构件 {_measure_hanzi(clause)} 个汉字，超过 40 字必须改写", text)
-                    break
+            if _measure_hanzi(text) > 60 or plain.count("；") + plain.count(";") >= 2:
+                add("SENTENCE_LEN", line, "句子较长或分号较多，建议检查能否精简", text)
+            elif any(_measure_hanzi(part) > 40 for part in re.split(r"[，,、；;。]", plain)):
+                add("SENTENCE_LEN", line, "分句超过 40 个汉字，建议检查能否断句", text)
 
     # 检查点格式
     for line, text in c.sec("关键检查点"):
@@ -615,11 +608,9 @@ def check_case(c: Case) -> list[Issue]:
         if re.search(r"环境(恢复)?正常|无需处理|无异常", text):
             add("POSTCOND_VAGUE", line, "后置条件写评价而非可执行动作", text)
 
-    # 步骤分块
-    if len(steps) > 7:
-        grouped = any(re.match(r"^\s*(准备|提交|校验|执行|清理|初始化|前置)", t) for _, t in steps)
-        if not grouped:
-            add("STEP_GROUP", steps[0][0], f"{len(steps)} 个步骤超过 7 条且未按业务阶段分块")
+    for name, entries in (("测试步骤", steps), ("业务结果", results)):
+        if len(entries) > 5:
+            add("STEP_GROUP", entries[5][0], f"{name}共 {len(entries)} 条，建议精简至 5 条以内或保留必要的连续流程")
 
     # 正文长度
     body_len = sum(_measure(text) for _, t in steps + results for text in [t])
@@ -671,10 +662,6 @@ def check_suite(cases: list[Case], text: str, budget: int | None) -> list[Issue]
             out.append(Issue("DUP_TITLE", c.line, c.cid, f"标题与 {titles[key]} 重复", c.title))
         else:
             titles[key] = c.cid
-
-    # 编排策略声明（仅针对 Markdown 用例集；分模块 YAML 文件免检文首声明）
-    if cases and not all(c.is_yaml for c in cases) and not re.search(r"(用户旅程|模块分组|编排策略|策略一|策略二)", text):
-        out.append(Issue("ARRANGE_DECLARE", 1, "-", "用例集未声明编排策略（用户旅程 / 模块分组）"))
 
     # 非功能用例置末尾
     flags = []

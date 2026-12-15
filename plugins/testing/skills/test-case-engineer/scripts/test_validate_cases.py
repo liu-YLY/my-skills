@@ -49,7 +49,7 @@ GOOD = """### TC_PROFILE_NICKNAME_001: 修改昵称 - 输入合法值后列表�
 class TestParser(unittest.TestCase):
     def test_good_case_is_clean(self):
         _, issues = run(GOOD)
-        self.assertEqual([i for i in issues if i.level == "error"], [])
+        self.assertEqual(issues, [])
 
     def test_table_mode_not_reported_as_missing_section(self):
         md = """### TC_NICK_002: 修改昵称 - 字符类型等价类
@@ -194,18 +194,34 @@ class TestDetection(unittest.TestCase):
         self.assertIn("RAW_DB_COL", cs)
         self.assertIn("FICTIONAL_FIXTURE", cs)
 
-    def test_60_hanzi_and_two_semicolons_enforced_with_datagroup_exemption(self):
+    def test_step_and_result_counts_are_independent_advice(self):
+        for section in ("测试步骤", "业务结果"):
+            with self.subTest(section=section):
+                case = parse_cases(GOOD)[0]
+                entry = case.sec(section)[0]
+                case.sections[section] = [entry] * 5
+                self.assertEqual(check_case(case), [])
+                case.sections[section].append(entry)
+                issue, = check_case(case)
+                self.assertEqual(issue.level, "warning")
+                self.assertIn(section, issue.msg)
+
+    def test_action_after_entry_point(self):
+        _, issues = run(GOOD.replace('点击「保存」', '通过快捷菜单新建草稿'))
+        self.assertNotIn("STEP_VERB", codes(issues))
+
+    def test_long_text_and_punctuation_only_warn_except_data_groups(self):
         md_two_semi = GOOD.replace(
             "- 账号 A 已登录，处于「修改昵称」页",
             "- 账号 A 已登录；处于修改昵称页；当前昵称为初始值",
         )
         _, issues = run(md_two_semi)
-        self.assertIn("SENTENCE_LEN", codes(issues))
+        self.assertEqual([(i.code, i.level) for i in issues], [("SENTENCE_LEN", "warning")])
 
         long_line = "- " + "账号处于待激活状态且尚未绑定第三方登录方式并持有有效验证码" * 3
         md_long = GOOD.replace("- 账号 A 已登录，处于「修改昵称」页", long_line)
         _, issues_long = run(md_long)
-        self.assertIn("SENTENCE_LEN", codes(issues_long))
+        self.assertEqual([(i.code, i.level) for i in issues_long], [("SENTENCE_LEN", "warning")])
 
         md_dg = GOOD.replace(
             "2. 在「昵称」输入框输入 `测试用户`",
