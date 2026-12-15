@@ -31,7 +31,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 |---|---|---|---|
 | **testing-bundle** | v3.8.0 | bundle 入口，8 个专业子 skill + 用例执行路由 + 11 条混合意图链 | - |
 | test-strategy-engineer | v1.3.3 | 项目级风险矩阵、按风险分层、契约验证和准入准出 | - |
-| test-case-engineer | v9.16.1 | 需求评审 + 功能用例生成 + 脚本校验闸门 + 10 维度用例评审 + 规模化/干系人评审方案 | review-checker v0.4.1（可选） |
+| test-case-engineer | v9.17.0 | 需求评审 + 功能用例生成与定向修订 + 脚本校验 + 10 维度用例评审 + 规模化/干系人评审方案 | review-checker v0.4.1（可选） |
 | performance-test-engineer | v1.2.7 | 负载设计、发起与完成口径、证据驱动的瓶颈定位 | - |
 | bug-analyzer | v1.2.4 | Bug 根因分析（五步定位法/鱼骨图/5 Whys） | - |
 | state-machine-test-engineer | v1.7.7 | 状态机建模 + 10 类场景穷举 | state-machine-testing v0.8.5（可选） |
@@ -126,7 +126,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | frontend-test-preparation | 91 | 2,896 | 3,867 | 1 |
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 120 | 3,018 | 17,463 | 16 |
-| test-case-engineer | 40 | 898 | 10,494 | 23 |
+| test-case-engineer | 41 | 938 | 7,939 | 23 |
 | test-case-executor | 85 | 2,480 | 2,480 | 8 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-doc-organizer | 172 | 3,421 | 5,795 | 9 |
@@ -138,7 +138,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 - business-flow-diagram 的其他路径估算（Token）为 svg-sequence ≈ 7,241。
 - change-impact-analyzer 的其他路径估算（Token）为 brief ≈ 1,365、collection-troubleshooting ≈ 6,319、detailed-report ≈ 16,615。
 - state-machine-test-engineer 的其他路径估算（Token）为 anti-pattern-review ≈ 20,852。
-- test-case-engineer 的其他路径估算（Token）为 project-input ≈ 11,112、requirement-review ≈ 3,426、review ≈ 4,010。
+- test-case-engineer 的其他路径估算（Token）为 project-input ≈ 8,557、requirement-review ≈ 3,466、review ≈ 3,830。
 - test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,110。
 - test-doc-organizer 的其他路径估算（Token）为 archive ≈ 4,260、svg-sequence ≈ 13,036。
 
@@ -267,7 +267,8 @@ Windows 用户可直接运行仓库内的 PowerShell 脚本：
 | 场景 | 触发方式 | 输出示例 |
 |---|---|---|
 | 项目测试策略 | "电商项目即将启动测试，请帮我制定测试策略" | 风险矩阵 + 分层策略 + 范围与准入准出 |
-| 生成测试用例 | "我有一个用户登录功能需要测试" | 四阶段流程 + 完整用例 |
+| 生成测试用例 | "我有一个用户登录功能需要测试" | 用例、校验摘要及未决问题，测试点按需附上 |
+| 定向修订 | “只调整这组用例的顺序，保留 ID” | 调整后的用例、变更范围和校验结果 |
 | 评审已有用例 | "评审 docs/test-cases.md 的用例质量" | 10 维度评审报告 + 度量报告 |
 | 制作测试评审看板 | "把已有规则、测试点和用例整理成可反查来源的 HTML 评审页" | 离线互动看板、用例双向定位、设计缺口与来源状态 |
 | 整理测试说明 | 「用 `$test-doc-organizer` 整理列表刷新的测试材料，交付一份能直接打开的说明」 | 按场景写准备、操作和预期，正文内嵌需要的图示 |
