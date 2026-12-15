@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" role="img" aria-label="关闭自动续费后的权益核对示例">
+<title>关闭自动续费后的权益核对示例</title>
+<rect width="900" height="360" fill="#f5faf9"/>
+<g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#123f48">
+<text x="52" y="66" font-size="33" font-weight="600">关闭自动续费后的权益</text>
+<text x="846" y="64" text-anchor="end">账期示例</text>
+<path stroke="#123f48" stroke-width="3" d="M52 89H848 M52 315H848"/>
+<path stroke="#42707a" d="M52 141H848 M52 224H848" stroke-dasharray="4 5"/>
+<g font-size="18" fill="#42636b">
+<text x="52" y="123">核对时间</text><text x="335" y="123">条件</text><text x="675" y="123">可用权益</text>
+</g>
+<text x="52" y="192">今天至到期前</text><text x="335" y="192">今天关闭，账期还剩 7 天</text>
+<text x="52" y="279">账期到期时</text><text x="335" y="279">没有续订</text>
+<g font-size="26" font-weight="600">
+<text x="675" y="193">保留付费权益</text><text x="675" y="280">切回免费权益</text>
+</g>
+</g>
+</svg>

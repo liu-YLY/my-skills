@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" role="img" aria-label="本例关掉续费后，还能用七天付费功能">
+<title>本例关掉续费后，还能用七天付费功能</title>
+<rect width="900" height="360" fill="#f7f1df"/>
+<g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#252d24">
+<text x="46" y="52" font-size="19">账期示例　今天关掉自动续费，距离到期还有</text>
+<text x="37" y="231" font-family="Baskerville, Georgia, serif" font-size="215" fill="#a7391c">7</text>
+<text x="159" y="213" font-family="Songti SC, SimSun, serif" font-size="76">天</text>
+<text x="300" y="138" font-size="30" font-family="Songti SC, SimSun, serif" font-weight="bold">这七天，付费功能照常用</text>
+<path fill="#a7391c" d="M300 170h504v51H300z"/>
+<path stroke="#f7f1df" stroke-width="3" d="M372 170v51 M444 170v51 M516 170v51 M588 170v51 M660 170v51 M732 170v51"/>
+<path stroke="#252d24" stroke-width="2" d="M804 99v142"/>
+<text x="804" y="86" text-anchor="middle">到期</text>
+<path stroke="#252d24" d="M46 275H854"/>
+<text x="46" y="320" font-size="25">到期时如果没有续订，才会切回免费权益。</text>
+</g>
+</svg>
