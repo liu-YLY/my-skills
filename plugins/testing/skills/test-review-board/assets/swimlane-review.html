@@ -556,7 +556,19 @@ const $ = id => document.getElementById(id);
 const mode = data.view || ('rules' in data ? 'rules' : data.lanes.length > 1 ? 'swimlane' : 'flow');
 const rulesMode = mode === 'rules', stateMode = mode === 'state', swimlane = mode === 'swimlane';
 const timeline = mode === 'timeline', decision = mode === 'decision';
-const businessTitle = {swimlane:'业务泳道图',flow:'业务流程图',state:'业务状态图',rules:'业务规则表',decision:'业务决策树',timeline:'业务时间线'}[mode];
+const timed = timeline && typeof data.nodes[0].time === 'number';
+const offsets = new Map();
+if(timed){
+  const times = data.nodes.map(n=>n.time).sort((a,b)=>a-b);
+  const unit = Math.min(...times.slice(1).map((time,i)=>time-times[i]));
+  // For very uneven intervals keep readable rows and label the change of scale.
+  const proportional = times.length>1 && (times.at(-1)-times[0])/unit <= 10*times.length;
+  for(const n of data.nodes){
+    if(proportional)offsets.set(n.id,(n.time-times[0])/unit);
+    n.time += ' 秒';
+  }
+}
+const businessTitle = {swimlane:'业务泳道图',flow:'业务流程图',state:'业务状态图',rules:'业务规则表',decision:'业务决策树',timeline:offsets.size?'时间线 · 按秒等比例':'时间线 · 仅示顺序'}[mode];
 const board = document.querySelector('.board');
 const smallScreen = matchMedia('(max-width:780px)');
 const paneButtons = [...document.querySelectorAll('#mobile-views button')];
@@ -724,6 +736,15 @@ function showReviewEvidence(){
 }
 
 showReviewEvidence();
+const compareRules = rulesMode && data.rules.some(rule=>rule.previous !== undefined);
+if(compareRules){
+  $('rules-title').textContent='新旧规则对照';
+  const current=document.querySelector('.rule-table thead th:nth-child(3)');
+  const previous=el('th','','旧版结果');
+  previous.scope='col';
+  current.before(previous);
+  current.textContent='本次预期';
+}
 const ruleRows=new Map();
 const ruleShared=groupSourceIds([...ruleMap.values()]);
 const ruleShown=new Set(ruleShared);
@@ -735,7 +756,13 @@ for(const rule of ruleMap.values()){
   conditions.dataset.label='适用条件';
   for(const text of rule.conditions)list.append(el('li','',text));
   conditions.append(list);
-  const result=el('td','',rule.expected);result.dataset.label='业务结果';
+  row.append(head,conditions);
+  if(compareRules){
+    const previous=el('td','',rule.previous ?? '未提供');
+    previous.dataset.label='旧版结果';
+    row.append(previous);
+  }
+  const result=el('td','',rule.expected);result.dataset.label=compareRules?'本次预期':'业务结果';
   const actions=el('td','rule-actions'),count=rule.point_ids?.length || 0;
   if(count){
     const a=el('a','view-cases','查看测试点 · '+count+' 个');
@@ -758,7 +785,7 @@ for(const rule of ruleMap.values()){
   const sources=evidence(rule,ruleShown);
   if(sources.childElementCount)sourcesCell.append(sources);
   else if((rule.source_ids||[]).some(id=>ruleShared.has(id)))sourcesCell.append(el('span','quiet','共用来源'));
-  row.append(head,conditions,result,actions,sourcesCell);$('rule-rows').append(row);ruleRows.set(rule.id,row);
+  row.append(result,actions,sourcesCell);$('rule-rows').append(row);ruleRows.set(rule.id,row);
 }
 appendSharedSources($('rule-shared'),ruleShared,'规则共用来源');
 const usedNodes=new Map(data.nodes.map(n=>[n.id,data.points.filter(p=>p.nodes.includes(n.id))]));
@@ -783,7 +810,8 @@ function wrapLabel(str,limit,maxLines=Infinity) {
   return kept;
 }
 const laneWidth=timeline?400:280, axisX=128;
-const width=Math.max(1,data.lanes.length)*laneWidth, height=Math.max(0,...data.nodes.map(n=>n.row))*120+216;
+const rowOffset=n=>(offsets.get(n.id) ?? n.row)*120;
+const width=Math.max(1,data.lanes.length)*laneWidth, height=Math.max(0,...data.nodes.map(rowOffset))+216;
 const denseGraph=data.edges.length>12||data.nodes.length>10;
 const graph=svg('svg',{class:'diagram'+(stateMode?' state-mode':'')+(denseGraph?' dense-labels':''),viewBox:'0 0 '+width+' '+height,role:'group','aria-label':businessTitle+'，可用键盘或鼠标选择'});
 $('view').append(graph);$('view').style.setProperty('--natural',width+'px');
@@ -797,7 +825,7 @@ if(swimlane)data.lanes.forEach((lane,i)=>{
  graph.append(svg('line',{x1:x,y1:0,x2:x,y2:height,stroke:'#d0d4da','stroke-width':1}),svg('title',{},lane.name+' · '+lane.note),svg('text',{x:x+140,y:30,class:'lane-label','text-anchor':'middle'},name),svg('text',{x:x+140,y:52,class:'lane-note','text-anchor':'middle'},note));
 });
 if(swimlane)graph.append(svg('line',{x1:0,y1:72,x2:width,y2:72,stroke:'#c3c8cf','stroke-width':1}));
-for(const n of data.nodes)boxes.set(n.id,{x:(timeline?152:40)+n.lane*laneWidth,y:(swimlane?112:64)+n.row*120,w:200,h:72});
+for(const n of data.nodes)boxes.set(n.id,{x:(timeline?152:40)+n.lane*laneWidth,y:(swimlane?112:64)+rowOffset(n),w:200,h:72});
 if(timeline&&data.nodes.length){
  const moments=[...boxes.values()].map(b=>b.y+b.h/2);
  graph.append(svg('line',{x1:axisX,x2:axisX,y1:Math.min(...moments),y2:Math.max(...moments),class:'timeline-axis'}));
