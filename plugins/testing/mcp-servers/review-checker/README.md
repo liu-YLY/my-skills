@@ -1,6 +1,6 @@
 # Review Checker MCP Server
 
-> 配套 test-case-engineer 评审模式的 Python MCP Server v0.4.1：提供 10 维度确定性校验与度量报告（9 用例级 + 1 语义一致性），字段规范含可读性子项，作为 skill 的可选增强引擎。
+> 配套 test-case-engineer 评审模式的 Python MCP Server v0.4.2：提供 10 维度确定性校验与度量报告（9 用例级 + 1 语义一致性），字段规范含可读性子项，作为 skill 的可选增强引擎。
 
 > **实现状态**：已实现 3 个工具及 stdio 协议；当前报告区分确定问题、候选线索及未评估范围。
 
@@ -64,6 +64,7 @@ def generate_report(case_set: TestCaseSet, issues: list[Issue] | None = None, se
 from review_checker_mcp.schemas import TestCase, TestCaseSet, Priority, ScenarioType, SemanticFacts
 from review_checker_mcp.server import review_test_cases, check_semantic_conflicts, generate_report
 
+# 只传完整、同版本的测试点清单。缺省编号是候选提示，填错编号仍报 P0。
 case_set = TestCaseSet(cases=[...], test_point_ids=[...])
 
 # 1. 9 维度用例级校验

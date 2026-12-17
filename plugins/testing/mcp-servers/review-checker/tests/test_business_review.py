@@ -57,6 +57,13 @@ def test_candidate_does_not_change_metrics():
     assert report.issues == []
 
 
+def test_optional_missing_reference_does_not_fail_review():
+    report = generate_report(TestCaseSet(cases=[case()], test_point_ids=["TP_PAY"]))
+    assert report.total_issues == 0
+    assert report.grade == "A"
+    assert [i.dimension for i in report.candidate_issues] == ["溯源"]
+
+
 def test_missing_baseline_is_not_assessed_and_empty_set_has_no_grade():
     report = generate_report(TestCaseSet(cases=[case()]))
     assert "覆盖度" in report.not_assessed

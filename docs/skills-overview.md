@@ -150,8 +150,8 @@ AI（test-strategy-engineer）：
 
 ### 1b. 测试用例工程师 (test-case-engineer)
 
-**版本**：v9.19.0
-**上下文用量**：入口 ≈ 1,083 Token，默认路径 ≈ 9,076 Token，其他路径为 project-input ≈ 9,697、requirement-review ≈ 3,714、review ≈ 3,990 Token。
+**版本**：v9.20.0
+**上下文用量**：入口 ≈ 1,083 Token，默认路径 ≈ 9,076 Token，其他路径为 project-input ≈ 9,697、requirement-review ≈ 3,714、review ≈ 4,304 Token。
 **功能**：扮演资深测试工程师角色，AI 赋能用例生成，深入理解需求与产品现状，精准提取测试点，输出完整全面可落地的测试用例。
 
 > v8.0.0 起由原 test-engineer v7.0.0 拆分而来，专注正向用例生成。Bug 根因分析能力已迁移至 bug-analyzer skill。
@@ -165,7 +165,7 @@ AI（test-strategy-engineer）：
 
 **适用场景**：
 - ✅ 编写测试用例：从需求文档自动生成完整测试用例
-- ✅ 评审测试用例：检查用例质量和覆盖度
+- ✅ 评审测试用例：核对条件与断言，定位缺失的业务结果及删改后的覆盖变化
 - ✅ 需求分析：梳理本期变化、规则依据和未决问题
 - ✅ 单功能测试策略设计
 

@@ -246,13 +246,14 @@ class TestTraceability:
         issues = check_traceability(_make_case(test_point_id="TP_001"), ["TP_001"])
         assert len(issues) == 0
 
-    def test_empty_test_point_id_triggers_p0(self):
+    def test_empty_test_point_id_is_a_candidate(self):
         issues = check_traceability(_make_case(test_point_id=""), ["TP_001"])
-        assert any(i.severity.value == "P0" and "为空" in i.evidence for i in issues)
+        assert len(issues) == 1
+        assert issues[0].confirmation == "candidate"
 
     def test_test_point_not_in_list_triggers_p0(self):
         issues = check_traceability(_make_case(test_point_id="TP_999"), ["TP_001"])
-        assert any(i.severity.value == "P0" and "不在清单" in i.evidence for i in issues)
+        assert any(i.severity.value == "P0" and i.confirmation == "confirmed" for i in issues)
 
 
 class TestMaintainability:

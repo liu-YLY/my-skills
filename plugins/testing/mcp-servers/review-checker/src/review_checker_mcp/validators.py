@@ -340,22 +340,23 @@ def check_redundancy(case_set: TestCaseSet) -> list[Issue]:
 
 
 def check_traceability(case: TestCase, test_point_ids: list[str]) -> list[Issue]:
-    """溯源维度（单用例）：test_point_id 为空或不在清单 → P0。"""
+    """编号缺省仅提示，已填编号与基线不符时报告 P0。"""
     issues: list[Issue] = []
     if not test_point_ids:
         return issues
-    if not case.test_point_id:
+    if not case.test_point_id.strip():
         issues.append(
             Issue(
                 case_id=case.id,
                 dimension="溯源",
-                severity=Severity.P0,
-                rule="test_point_id 为空 → P0",
+                severity=Severity.P2,
+                confirmation="candidate",
+                rule="测试点编号缺省",
                 evidence="test_point_id 字段为空",
-                suggestion="补充对应测试点 ID",
+                suggestion="从正文核对对应规则，项目要求编号时补充",
             )
         )
-    elif test_point_ids and case.test_point_id not in test_point_ids:
+    elif case.test_point_id not in test_point_ids:
         issues.append(
             Issue(
                 case_id=case.id,

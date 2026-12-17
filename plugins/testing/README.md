@@ -14,7 +14,7 @@
 |---|---|---|---|
 | [testing-bundle](skills/testing-bundle/) | v3.8.0 | 元 skill / 路由入口 | 9 个能力路由（8 个专业子 skill + 用例执行）+ 11 条混合意图链 |
 | [test-strategy-engineer](skills/test-strategy-engineer/) | v1.4.0 | 子 skill | 项目策略、迭代计划、专项风险与发布就绪评估 |
-| [test-case-engineer](skills/test-case-engineer/) | v9.19.0 | 子 skill | 需求拆分与评审 / 功能用例生成与定向修订 / 测试点提取与去重 / 脚本校验闸门 |
+| [test-case-engineer](skills/test-case-engineer/) | v9.20.0 | 子 skill | 需求拆分与评审 / 功能用例生成与定向修订 / 测试点提取与去重 / 脚本校验闸门 |
 | [performance-test-engineer](skills/performance-test-engineer/) | v1.2.7 | 子 skill | 负载设计、发起与完成统计、证据驱动的瓶颈定位（资源与架构层） |
 | [bug-analyzer](skills/bug-analyzer/) | v1.2.4 | 子 skill | Bug 根因分析（代码逻辑层）：五步定位法 / 鱼骨图 / 5 Whys |
 | [state-machine-test-engineer](skills/state-machine-test-engineer/) | v1.7.7 | 子 skill | 状态机驱动的状态型需求测试：10 类场景穷举 |
@@ -40,7 +40,7 @@ test-data-generator 可独立调用，也可经 bundle 路由或链 8 协同；�
 
 **可选配套**：[state-machine-testing MCP Server](mcp-servers/state-machine-testing/) v0.8.5 — 为 state-machine-test-engineer 提供 5 个工具（build / validate / generate / export / coverage，协议层 stdio + HTTP 已端到端联调验证），未安装时降级为纯 LLM 推理。
 
-评审 MCP：[review-checker](mcp-servers/review-checker/) v0.4.1 支持业务结果数组、可选关键检查点和候选问题分离统计；只提供 stdio 传输。
+评审 MCP：[review-checker](mcp-servers/review-checker/) v0.4.2 支持业务结果数组、可选关键检查点和候选问题分离统计；只提供 stdio 传输。
 
 ## 路由架构
 
