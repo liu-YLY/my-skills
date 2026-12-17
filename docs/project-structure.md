@@ -36,7 +36,7 @@ my-skill/
 │   │   │   │   ├── knowledge/     # risk-matrix / test-pyramid / entry-exit / templates
 │   │   │   │   ├── integrations/
 │   │   │   │   └── test-prompts.json
-│   │   │   ├── test-case-engineer/  # 测试用例工程师 v9.19.0
+│   │   │   ├── test-case-engineer/  # 测试用例工程师 v9.20.0
 │   │   │   │   ├── SKILL.md
 │   │   │   │   ├── test-case-engineer-core.md
 │   │   │   │   ├── README.md
@@ -85,7 +85,7 @@ my-skill/
 │   │   │       ├── tests/
 │   │   │       └── test-prompts.json
 │   │   └── mcp-servers/               # 配套 MCP Server（可选增强）
-│   │       ├── review-checker/         # review-checker MCP Server v0.4.1（评审 10 维度校验）
+│   │       ├── review-checker/         # review-checker MCP Server v0.4.2（评审 10 维度校验）
 │   │       │   ├── src/review_checker_mcp/
 │   │       │   │   ├── server.py       # MCP 工具注册（review_test_cases / generate_report）
 │   │       │   │   ├── schemas.py      # pydantic 模型

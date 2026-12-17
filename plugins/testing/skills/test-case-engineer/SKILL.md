@@ -1,6 +1,6 @@
 ---
 name: test-case-engineer
-version: 9.19.0
+version: 9.20.0
 description: >-
   Use when analyzing or decomposing business requirements, reviewing PRDs,
   writing, revising, or reviewing test cases and single-feature test strategies.
