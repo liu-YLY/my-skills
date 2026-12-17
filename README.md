@@ -38,7 +38,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | change-impact-analyzer | v1.6.0 | 固定 PR 版本或分析本地 diff，分列改动范围与影响范围，从业务调用链给出测试内容和方式 | - |
 | test-data-generator | v1.1.1 | 可重复离线造数、边界配方、关联与场景验收、JSON/JSONL/CSV 独立校验 | - |
 | [frontend-test-preparation](plugins/testing/skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 前端导航索引、增量维护与单需求测试准备（链 9 协同，亦可单独调用） | - |
-| [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.6.0 | 执行已有用例、续跑回归、按章程探索与暂停交接（可直接调用，也可由 bundle 路由） | - |
+| [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.7.0 | 执行已有用例、续跑回归、按章程探索与暂停交接（可直接调用，也可由 bundle 路由） | - |
 | [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | v1.1.0 | 将已有测试材料整理为离线 HTML 评审看板，支持六种业务视图和用例双向定位（独立调用） | - |
 | [business-flow-diagram](plugins/testing/skills/business-flow-diagram/SKILL.md) | v1.1.0 | 按场景选择画法，支持同题多稿和 SVG 泳道时序图，可选业务侧、技术侧或双版（独立调用） | - |
 | [test-doc-organizer](plugins/testing/skills/test-doc-organizer/SKILL.md) | v1.2.0 | 按实际场景写测试说明，整理结果和交接记录，按需配图（独立调用） | - |
@@ -127,7 +127,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 120 | 3,018 | 17,463 | 16 |
 | test-case-engineer | 43 | 1,083 | 9,076 | 23 |
-| test-case-executor | 85 | 2,513 | 2,513 | 8 |
+| test-case-executor | 81 | 2,471 | 2,471 | 8 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-doc-organizer | 174 | 3,472 | 5,963 | 9 |
 | test-review-board | 77 | 2,399 | 8,757 | 9 |
@@ -139,7 +139,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 - change-impact-analyzer 的其他路径估算（Token）为 brief ≈ 1,365、collection-troubleshooting ≈ 6,319、detailed-report ≈ 16,615。
 - state-machine-test-engineer 的其他路径估算（Token）为 anti-pattern-review ≈ 20,852。
 - test-case-engineer 的其他路径估算（Token）为 project-input ≈ 9,697、requirement-review ≈ 3,714、review ≈ 4,304。
-- test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,143。
+- test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,101。
 - test-doc-organizer 的其他路径估算（Token）为 archive ≈ 4,311、svg-sequence ≈ 13,188。
 
 2 个插件共包含 14 个 Skills，测试插件包含 13 个 Skills 和 2 个可选 MCP 服务。
