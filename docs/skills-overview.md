@@ -7,7 +7,7 @@
 ### 1. Testing Bundle (testing-bundle)
 
 **版本**：v3.9.0
-**上下文用量**：入口 ≈ 2,921 Token；默认路径（route）≈ 6,926 Token。其他独立 skill：test-case-executor 入口 ≈ 2,513、默认路径 ≈ 2,513（exploration ≈ 3,143）；test-review-board 入口 ≈ 2,399、默认路径 ≈ 8,757。
+**上下文用量**：入口 ≈ 2,921 Token；默认路径（route）≈ 6,926 Token。其他独立 skill：test-case-executor 入口 ≈ 2,471、默认路径 ≈ 2,471（exploration ≈ 3,101）；test-review-board 入口 ≈ 2,399、默认路径 ≈ 8,757。
 **功能**：测试能力 bundle 入口，统一路由到 8 个专业子 skill 和用例执行：test-strategy-engineer（项目级策略）/ test-case-engineer（功能用例生成、需求评审与用例评审）/ performance-test-engineer（性能测试）/ bug-analyzer（Bug 根因分析）/ state-machine-test-engineer（状态机测试）/ change-impact-analyzer（变更影响分析）/ frontend-test-preparation（前端测试准备）/ test-data-generator（离线数据生成与校验）/ test-case-executor（已有用例执行、续跑与按章程探索）。另有可独立调用的测试评审看板、业务图解和测试文档整理。
 
 > Bundle 是元 skill，本身不实现具体能力，而是根据用户意图自动路由到对应子 skill。
