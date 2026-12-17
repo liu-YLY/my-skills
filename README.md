@@ -33,7 +33,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | test-strategy-engineer | v1.4.0 | 项目策略、迭代计划、专项风险与发布就绪评估 | - |
 | test-case-engineer | v9.20.0 | 需求拆分与评审 + 测试点提取与去重 + 功能用例生成与定向修订 + 脚本校验 + 10 维度用例评审 + 规模化/干系人评审方案 | review-checker v0.4.2（可选） |
 | performance-test-engineer | v1.2.7 | 负载设计、发起与完成口径、证据驱动的瓶颈定位 | - |
-| bug-analyzer | v1.2.4 | Bug 根因分析（五步定位法/鱼骨图/5 Whys） | - |
+| bug-analyzer | v1.3.0 | Bug 根因分析（五步定位法/鱼骨图/5 Whys） | - |
 | state-machine-test-engineer | v1.7.7 | 状态机建模 + 10 类场景穷举 | state-machine-testing v0.8.5（可选） |
 | change-impact-analyzer | v1.6.0 | 固定 PR 版本或分析本地 diff，分列改动范围与影响范围，从业务调用链给出测试内容和方式 | - |
 | test-data-generator | v1.1.1 | 可重复离线造数、边界配方、关联与场景验收、JSON/JSONL/CSV 独立校验 | - |
@@ -120,7 +120,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 
 | Skill | 入口行数 | 入口 Token(估) | 默认路径 Token(估) | 配套 Markdown 文件数 |
 |---|---:|---:|---:|---:|
-| bug-analyzer | 199 | 3,540 | 7,994 | 6 |
+| bug-analyzer | 151 | 2,999 | 7,261 | 6 |
 | business-flow-diagram | 67 | 1,981 | 1,981 | 2 |
 | change-impact-analyzer | 45 | 1,365 | 9,746 | 6 |
 | frontend-test-preparation | 91 | 2,896 | 3,867 | 1 |

@@ -50,7 +50,7 @@ my-skill/
 │   │   │   │   ├── knowledge/     # load-models / metrics / bottleneck-patterns / use-method
 │   │   │   │   ├── integrations/
 │   │   │   │   └── test-prompts.json
-│   │   │   ├── bug-analyzer/      # Bug 分析师 v1.2.4（代码逻辑层）
+│   │   │   ├── bug-analyzer/      # Bug 分析师 v1.3.0（代码逻辑层）
 │   │   │   │   ├── SKILL.md       # 入口 + 核心流程（五步定位法）
 │   │   │   │   ├── README.md
 │   │   │   │   ├── knowledge/     # 含 bug-patterns-index.md 指向 ../test-case-engineer/knowledge/bug-patterns.md
