@@ -17,7 +17,7 @@
 | [test-case-engineer](skills/test-case-engineer/) | v9.20.0 | 子 skill | 需求拆分与评审 / 功能用例生成与定向修订 / 测试点提取与去重 / 脚本校验闸门 |
 | [performance-test-engineer](skills/performance-test-engineer/) | v1.2.7 | 子 skill | 负载设计、发起与完成统计、证据驱动的瓶颈定位（资源与架构层） |
 | [bug-analyzer](skills/bug-analyzer/) | v1.3.0 | 子 skill | Bug 根因分析（代码逻辑层）：五步定位法 / 鱼骨图 / 5 Whys |
-| [state-machine-test-engineer](skills/state-machine-test-engineer/) | v1.8.0 | 子 skill | 状态机驱动的状态型需求测试：10 类场景穷举 |
+| [state-machine-test-engineer](skills/state-machine-test-engineer/) | v1.8.1 | 子 skill | 状态机驱动的状态型需求测试：10 类场景穷举 |
 | [change-impact-analyzer](skills/change-impact-analyzer/) | v1.6.0 | 协同 skill | 固定 PR 版本，分列改动范围与影响范围，沿业务链路说明测试方式（链 6 协同，可独立使用） |
 | [test-data-generator](skills/test-data-generator/) | v1.1.1 | 子 skill | 项目规则配置 → 可重复数据、边界与异常配方 → 场景验收与独立文件校验 |
 | [frontend-test-preparation](skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 子 skill | 前端导航索引、需求入口和测试前置（链 9） |
@@ -38,7 +38,7 @@ test-data-generator 可独立调用，也可经 bundle 路由或链 8 协同；�
 
 用 `$test-case-executor` 执行已有用例，或给定章程与测试前置后明确要求实际探索。探索模式记录实际触达的状态、发现和证据。只编写探索章程时走用例设计流程。 [按需录屏](skills/test-case-executor/references/evidence-and-results.md#按需录屏)
 
-**可选配套**：[state-machine-testing MCP Server](mcp-servers/state-machine-testing/) v0.8.6 — 为 state-machine-test-engineer 提供 5 个工具（build / validate / generate / export / coverage，协议层 stdio + HTTP 已端到端联调验证），未安装时降级为纯 LLM 推理。
+**可选配套**：[state-machine-testing MCP Server](mcp-servers/state-machine-testing/) v0.8.7 — 为 state-machine-test-engineer 提供 5 个工具（build / validate / generate / export / coverage，协议层 stdio + HTTP 已端到端联调验证），未安装时降级为纯 LLM 推理。
 
 评审 MCP：[review-checker](mcp-servers/review-checker/) v0.4.2 支持业务结果数组、可选关键检查点和候选问题分离统计；只提供 stdio 传输。
 

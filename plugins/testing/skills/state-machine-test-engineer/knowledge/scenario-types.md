@@ -23,7 +23,7 @@
 | idempotency | 可重复触发或有幂等要求的操作 | 按规则来源，结果未知标待确认 |
 | concurrency | 同对象同前置状态的可竞争事件 | 合理推理 |
 | message_reorder | 涉及异步消息的 transition | 合理推理 |
-| timeout_retry | 涉及等待/重试的 transition | 合理推理 |
+| timeout_retry | 涉及等待/重试的 transition | 自动候选待确认，目标按需求核对 |
 | data_consistency | side_effects 非空的 transition | 合理推理 |
 | access_control | 涉及权限且需求有依据的 transition | 待确认 |
 | failure_recovery | 有明确失败能力的 transition | 待确认 |

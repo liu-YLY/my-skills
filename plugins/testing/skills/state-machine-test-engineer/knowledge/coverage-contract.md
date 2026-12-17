@@ -9,6 +9,8 @@
 
 `applicable_missing_scenario_types` 只认可结构匹配、目标已明确且依据非待确认的场景；错误 legal/illegal 目标与 pending 候选不代表已处理。旧类型计数保留所有输入场景的描述性含义。
 
+`timeout_retry` 额外要求适用性为 `applicable`，场景目标有「需求明确」的依据和非空出处。声明允许重试只说明适用性。自动候选、旧版推断以及缺少出处的结果不计入有效类型、需求或设计覆盖。按原请求核对受理和副作用后，再根据规则决定能否重试。
+
 ## 失败阶段与不确定结果
 
 转换可选 `failure_outcomes`、场景可选 `failure_semantics`，默认不要求旧输入提供。每项包含 `phase/allowed_states/forbidden_side_effects/observations/recovery_conditions/source/evidence_type`；阶段是 `pre_execution_rejected/pre_commit_failed/committed_response_lost/partial_success/unknown`。只有已核实提交才选响应丢失阶段；普通超时保留 unknown。phase 为 unknown 时即使只有一个允许态且来源标签明确，目标仍为待确认，不以该集合推断提交边界已知。允许态为多元素集合时目标 `待确认` 并说明条件，不能伪造复合状态名。副作用、幂等键、时限和补偿动作均需需求依据。先核实业务记录与外部结果，再依据重试政策决定动作；结果未知不能生成无条件重试。缺少失败资料仅给 unknown 候选，不能自动认定原态未变。

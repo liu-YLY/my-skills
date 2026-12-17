@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from .generators import ALL_SCENARIO_TYPES, assess_applicability
-from .schemas import CoverageReport, ScenarioList, StateMachine, CoverageContext, failure_target_is_consistent
+from .schemas import CoverageReport, ScenarioList, StateMachine, CoverageContext, EvidenceType, failure_target_is_consistent
 from .layers import layered_coverage
 
 
@@ -80,6 +80,11 @@ def check_coverage(state_machine: StateMachine, scenarios: ScenarioList, context
         qualified = (scenario.id not in unmatched and scenario.evidence_type.value != "待确认"
                      and scenario.expected_target_state in {state.name for state in state_machine.states}
                      and failure_target_is_consistent(state_machine, scenario))
+        if qualified and scenario.risk_type == "timeout_retry":
+            # 旧版会把正常目标写成超时后的推断值，不能据此填补覆盖缺口。
+            qualified = (applicability["timeout_retry"].status == "applicable"
+                         and scenario.evidence_type == EvidenceType.EXPLICIT
+                         and bool(scenario.source.strip()))
         if qualified and scenario.risk_type == "legal_transition":
             matches = [index for index, transition in enumerate(state_machine.transitions)
                        if (not scenario.transition_id or scenario.transition_id == transition.id)
