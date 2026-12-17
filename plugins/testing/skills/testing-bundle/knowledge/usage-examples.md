@@ -34,25 +34,7 @@ testing-bundle:
 
 ### 示例 3：意图不明确（追问）
 
-🔴 **CHECKPOINT · 意图不明确时强制追问**：不得"默认路由"，必须列出 9 个能力让用户选择。
-
-```
-用户：我有个测试相关的问题
-
-testing-bundle:
-  → 意图判断：不明确
-  → 追问用户：
-    "请告诉我您需要哪类帮助：
-     A. 项目级测试策略（test-strategy-engineer）
-     B. 用例生成与评审（test-case-engineer）
-     C. 前端测试准备（frontend-test-preparation）
-     D. Bug 根因（bug-analyzer）
-     E. 性能测试方案/瓶颈定位（performance-test-engineer）
-     F. 状态机驱动的状态型需求测试（state-machine-test-engineer）
-     G. 变更影响分析（change-impact-analyzer）
-     H. 离线测试数据生成/校验（test-data-generator）
-     I. 已有用例执行/续跑/按章程探索（test-case-executor）"
-```
+用户说「我有个测试相关的问题」，先了解他手上的材料和希望解决的问题。已有具体上下文时只问会改变下一步的分歧，不要求选择技能名称。
 
 ### 示例 4：测试策略（自动路由到 strategy）
 
@@ -62,7 +44,7 @@ testing-bundle:
 testing-bundle:
   → 意图判断：项目级测试策略（关键词：测试策略、风险矩阵、测试分层）
   → 路由到 test-strategy-engineer
-  → 执行五阶段流程：项目特征→风险矩阵→分层→CHECKPOINT→范围准入准出
+  → 按项目策略核对业务风险、分层与准入准出依据
   → 输出测试策略报告
 ```
 
@@ -164,7 +146,7 @@ testing-bundle:
   → 输出索引、需求准备记录与完整用例
 ```
 
-只含「测这个页面」等普通用例信号时不进入链 9，直接路由 test-case-engineer。
+只说「测这个页面」且没有上下文，先区分设计和实际测试，不自动进入链 9。
 
 ### 示例 12：执行已有用例（直接路由到 test-case-executor）
 

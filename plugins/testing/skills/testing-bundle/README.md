@@ -28,9 +28,9 @@ Testing Bundle 是一个元 skill（meta skill），本身不实现具体测试�
 
 | 子 skill | 职责 | 核心工作流 |
 |---------|------|----------|
-| [test-strategy-engineer](../test-strategy-engineer/) | 项目级测试策略 | 五阶段：项目特征 → 风险矩阵 → 分层 → 范围准入准出 →（可选）资源附录 |
+| [test-strategy-engineer](../test-strategy-engineer/) | 测试策略 | 项目策略、迭代计划、风险专项或发布就绪评估 |
 | [test-case-engineer](../test-case-engineer/) | 功能用例生成 | 四阶段：理解需求 → 提取测试点 → 编写用例 → 自检补全 |
-| [performance-test-engineer](../performance-test-engineer/) | 性能测试方案+瓶颈定位 | 四阶段：需求理解 → 场景设计 → 瓶颈定位 → 转交判断 |
+| [performance-test-engineer](../performance-test-engineer/) | 性能测试方案+瓶颈定位 | 已有指标先诊断，规划新压测先明确目标与条件 |
 | [bug-analyzer](../bug-analyzer/) | 功能缺陷根因 | 五步定位法：复现 → 隔离 → 定位 → 验证 → 报告 |
 | [state-machine-test-engineer](../state-machine-test-engineer/) | 状态机建模+场景穷举 | 五阶段：状态型需求识别 → 状态机建模 → 完整性检查 → 10类场景穷举 →（可选）MCP 增强 |
 | [change-impact-analyzer](../change-impact-analyzer/) | 代码变更影响分析 | 业务路径 → 改动影响 → 测试内容与方式 → 报告 |
