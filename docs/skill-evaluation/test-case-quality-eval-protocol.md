@@ -1,9 +1,9 @@
 # 测试用例 Skill 四目标评测执行协议
 
-> 适用版本：`test-case-engineer` v9.10.0 起（当前 v9.11.0），评测集 42 task / 12 trigger
+> 适用版本：`test-case-engineer` v9.10.0 起。当前题量以脚本输出为准
 > 建立日期：2026-11-01（阶段 A）
 > 配套：[测评方法论](methodology.md)、[2026-10-31 基线](reports/2026-10-31-baseline.md)
-> 状态：**协议已就绪，尚未执行真实模型评测**
+> 下文历史评测记录仅适用于对应版本和题库。
 
 ## 1. 目的与边界
 
@@ -12,7 +12,7 @@
 | 层级 | 内容 | 仓库内能否完成 |
 |---|---|---|
 | Tier 1 | 输入校验、结构/链接/版本一致性、确定性规则检查 | **能**，见 §2 |
-| Tier 2 | 模型按评测集实际生成用例并落盘产物 | **不能**，需外部 runner |
+| Tier 2 | 模型按评测集实际生成用例并落盘产物 | **能**，自包含文本题可用 Codex，其余可接外部 runner |
 | Tier 3 | 独立 judge 按 expectations 逐条判定 | **不能**，需独立模型或人工盲评 |
 
 `scripts/skill-evals.py` 默认模式明确打印 `Input validation only; model behavior has not been evaluated by this command.`，`--results` 只校验并汇总外部产出的 JSONL。因此 **Tier 1 通过不等于质量达标**。
@@ -28,14 +28,34 @@ python scripts/check-project-inventory.py
 python scripts/check-md-links.py
 ```
 
-期望：`42 task / 12 trigger`，且 6 项全部无错误输出。`skill-evals.py` 的 `validate_trigger_coverage` 要求 trigger 用例四类齐全（positive / negative / near_miss / skill_conflict）且至少各有一条 `should_trigger` 为 true 与 false。
+期望 6 项全部无错误输出。`skill-evals.py` 的 `validate_trigger_coverage` 要求 trigger 用例四类齐全（positive / negative / near_miss / skill_conflict）且至少各有一条 `should_trigger` 为 true 与 false。
 
 评测集由两部分组成，修改时不可只改其一：
 
-- `plugins/testing/skills/test-case-engineer/test-prompts.json`：40 条 task + 12 条 trigger
+- `plugins/testing/skills/test-case-engineer/test-prompts.json` 中的任务和触发题
 - `docs/skill-evaluation/business-regressions.json`：其中 2 条归属 `test-case-engineer`
 
-## 3. Tier 2：外部 runner 执行契约
+## 3. Tier 2 执行与配对报告
+
+### 使用 Codex 跑自包含文本题
+
+先登录 Codex CLI，设置 `MODEL` 为可用模型名。命令按题、轮次和版本逐次调用模型，会消耗额度。只使用可信的技能目录和已脱敏的题面。选一个尚不存在的输出目录，保留在本地。
+
+```bash
+python3 scripts/skill-evals.py --skill test-case-engineer --ids 34 35 \
+  --model "$MODEL" --expected-runs 3 --run-codex .skill-runs/task-a
+# 独立评审回填 review.json 后重新汇总，无需再调用模型
+python3 scripts/skill-evals.py --report .skill-runs/task-a
+```
+
+- 默认从仓库复制当前版 `new`，与 `no_skill` 比较。加 `--old-skill 旧版目录` 可做三组实验，追加 `--variants old new` 只比两个版本。`--new-skill` 可指定候选目录。各版本共用同一份题面和判据，可传 `--cases-file` 选择冻结题库。
+- 每次在临时目录运行只读的 `codex exec`，禁用应用、插件和用户目录下的技能，保留系统内置技能。目录快照排除题库和 evals。只将题面作为输入，不支持依赖外部附件、浏览器或写入的任务。快照、题目和配置见 `manifest.json` 及同级版本目录。临时工作目录不限制本机其他文件的读取。
+- 触发题另开目录，传 `--kind trigger --ids 1 9 --with-peers`。这会保留其他本机技能，省略无技能组。检查 `skill_path_mentions` 的文件与退出状态，结合可核实证据填写 `predicted_trigger`。路径出现不保证执行正确，证据不足保留 null。命令中出现非预期目标路径时标记异常。
+- `attempts.jsonl` 记录每次耗时、退出异常、工具次数、用量和产物校验值。只把打乱的 `review.json` 和对应的匿名 txt 给独立评审，先检查正文是否自报了版本。任务按原顺序填布尔数组 `check_results`，另按事先约定的业务底线填布尔值 `business_passed`。在 `evidence` 字符串中逐项写证据位置。触发题也要填写证据。
+- 查看 `comparison.md` 和 `report.json`。只有全部配对和校验通过后才给出业务增减。缺评、异常、超时和篡改都会让结果保持 `partial`。每组至少 20 次才列耗时 P95。工具次数按 CLI 返回的已完成工具事件统计。
+- 运行时可传 `--prices 未缓存输入单价 缓存输入单价 输出单价`，按每百万 token 估算，单位由填入的单价决定。缺价格时不估费用。缺用量时不填零，输入已含缓存量。每成功交付成本包含业务失败的成本，成功数为零时不计算。
+
+### 对接外部执行器
 
 ```bash
 # 导出冻结用例（记录输出文件的 SHA256）

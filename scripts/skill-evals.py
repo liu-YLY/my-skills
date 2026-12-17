@@ -1,8 +1,17 @@
-"""Validate evaluation cases and summarize externally produced model results."""
+"""Validate cases, run Codex experiments and summarize paired results."""
 
 import argparse
 import hashlib
 import math
+import os
+import random
+import re
+import shutil
+import statistics
+import subprocess
+import tempfile
+import time
+import uuid
 import json
 from collections import Counter
 from pathlib import Path
@@ -240,6 +249,206 @@ def load_cases(root: Path, skill: str | None = None) -> list[dict]:
     return cases
 
 
+def codex_attempt(out, source, skill, model, prompt, timeout, with_peers=False):
+    output = out.resolve() / f"{uuid.uuid4().hex}.txt"
+    home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
+    roots = [Path.home() / ".agents/skills", home / "skills"]
+    paths = [p for root in roots for p in sorted(root.glob("*/SKILL.md"))
+             if not with_peers or p.parent.name == skill]
+    disabled = ",".join(f"{{path={json.dumps(str(p))},enabled=false}}" for p in paths)
+    cmd = ["codex", "exec", "--ephemeral", "--json", "--skip-git-repo-check", "--ignore-user-config",
+           "--disable", "apps", "--disable", "plugins", "--disable", "skill_search",
+           "--sandbox", "read-only", "-m", model,
+           "-c", f"skills.config=[{disabled}]", "-o", str(output), "-"]
+    with tempfile.TemporaryDirectory() as folder:
+        local = Path(folder).resolve() / ".agents/skills" / skill
+        if source:
+            shutil.copytree(source, local)
+        start = time.monotonic()
+        try:
+            proc = subprocess.run(cmd, cwd=folder, input=prompt, capture_output=True, text=True, timeout=timeout)
+            events = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
+            error = f"exit {proc.returncode}" if proc.returncode else None
+        except subprocess.TimeoutExpired:
+            events, error = [], "timeout"
+        elapsed = time.monotonic() - start
+    completed = next((e for e in events if e["type"] == "turn.completed"), None)
+    if not completed or not output.exists() or not output.stat().st_size:
+        error = error or "incomplete turn"
+    data = output.read_bytes() if output.exists() else b""
+    items = [e["item"] for e in events if e["type"] == "item.completed"]
+    tools = [i for i in items if i["type"] in {"command_execution", "mcp_tool_call", "web_search",
+                                               "dynamic_tool_call", "collab_tool_call"}]
+    mentions = []
+    for item in tools:
+        for prefix, name in re.findall(rf"([\w.~$/-]*/){re.escape(skill)}/([\w./-]+)", item.get("command", "")):
+            path = Path(prefix) / skill
+            if not source or path not in (local, Path(".agents/skills") / skill):
+                error = error or "unexpected target skill path"
+            mentions.append(dict(file=name, exit_code=item.get("exit_code")))
+    return dict(output_path=output.name, output_sha256=hashlib.sha256(data).hexdigest(),
+                output_characters=len(data.decode()), duration_seconds=elapsed, error=error,
+                usage=completed.get("usage") if completed else None,
+                tool_calls=len(tools) if error != "timeout" else None, skill_path_mentions=mentions)
+
+
+def run_codex(args, cases, parser):
+    if not args.model or not args.skill or not args.ids or args.timeout <= 0:
+        parser.error("--run-codex requires --model, --skill, --ids and a positive timeout")
+    if args.prices and not all(math.isfinite(v) and v >= 0 for v in args.prices):
+        parser.error("prices must be finite and non-negative")
+    if not re.fullmatch(r"[a-z0-9-]+", args.skill):
+        parser.error("invalid skill name")
+    cases = [c for c in cases if c["kind"] == args.kind and c["id"] in args.ids]
+    if {c["id"] for c in cases} != set(args.ids):
+        parser.error("unknown case ID for the selected skill and kind")
+    current = args.new_skill or next(args.root.glob(f"plugins/*/skills/{args.skill}"), None)
+    sources = {"new": current}
+    if args.old_skill:
+        sources["old"] = args.old_skill
+    if args.kind == "task":
+        sources["no_skill"] = None
+    if args.variants:
+        if len(set(args.variants)) != len(args.variants) or not set(args.variants) <= sources.keys():
+            parser.error("choose distinct new, old (requires --old-skill), or no_skill (task only)")
+        sources = {v: sources[v] for v in args.variants}
+    out = args.run_codex
+    hashes = {}
+    for variant, source in sources.items():
+        if variant == "no_skill":
+            continue
+        if not source or not (source / "SKILL.md").is_file() or out.resolve().is_relative_to(source.resolve()):
+            parser.error(f"invalid {variant} skill directory or nested output")
+        header = (source / "SKILL.md").read_text(encoding="utf-8").split("---", 2)
+        if len(header) != 3 or not re.search(rf"(?m)^name: +{args.skill} *$", header[1]):
+            parser.error(f"{variant} SKILL.md must declare name: {args.skill}")
+    out.mkdir(mode=0o700, parents=True)
+    for variant, source in sources.items():
+        if source:
+            snapshot = out / variant
+            shutil.copytree(source, snapshot, ignore=shutil.ignore_patterns(
+                "test-prompts.json", "evals", ".git", "__pycache__", ".pytest_cache", ".hypothesis"))
+            index = [(str(p.relative_to(snapshot)), hashlib.sha256(p.read_bytes()).hexdigest())
+                     for p in sorted(snapshot.rglob("*")) if p.is_file()]
+            hashes[variant] = hashlib.sha256(json.dumps(index).encode()).hexdigest()
+            sources[variant] = snapshot
+    repeats = (args.expected_trigger_runs if args.kind == "trigger" else None) or args.expected_runs
+    variants = list(sources)
+    manifest = dict(model=args.model, cli=subprocess.run(["codex", "--version"], text=True,
+                    capture_output=True, check=True).stdout.strip(), cases=cases, runs=repeats,
+                    versions=hashes, variants=variants, timeout=args.timeout, prices=args.prices, with_peers=args.with_peers)
+    (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    reviews = []
+    with (out / "attempts.jsonl").open("w", encoding="utf-8") as log:
+        for run in range(1, repeats + 1):
+            for index, case in enumerate(cases):
+                offset = (run - 1 + index) % len(variants)
+                for variant in variants[offset:] + variants[:offset]:
+                    row = codex_attempt(out, sources[variant], args.skill, args.model,
+                                        case["prompt"], args.timeout, args.with_peers)
+                    row.update(skill=args.skill, id=case["id"], kind=args.kind, variant=variant, run=run)
+                    print(json.dumps(row), file=log, flush=True)
+                    if not row["error"]:
+                        fields = (dict(checks=case["checks"], check_results=None, business_passed=None)
+                                  if args.kind == "task" else dict(predicted_trigger=None,
+                                      skill_path_mentions=row["skill_path_mentions"]))
+                        reviews.append(dict(output_path=row["output_path"], prompt=case["prompt"],
+                                            evidence="", **fields))
+    random.SystemRandom().shuffle(reviews)
+    (out / "review.json").write_text(json.dumps(reviews, ensure_ascii=False, indent=2), encoding="utf-8")
+    return codex_report(out)
+
+
+def codex_report(out):
+    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    attempts = [json.loads(line) for line in (out / "attempts.jsonl").read_text(encoding="utf-8").splitlines()]
+    reviews = {r["output_path"]: r for r in json.loads((out / "review.json").read_text(encoding="utf-8"))}
+    graded = out / "runs.jsonl"
+    with graded.open("w", encoding="utf-8") as log:
+        for row in attempts:
+            review = reviews.get(row["output_path"], {})
+            if row["error"] or not review.get("evidence", "").strip():
+                continue
+            keys = ("check_results", "business_passed") if row["kind"] == "task" else ("predicted_trigger",)
+            if any(review.get(k) is None for k in keys):
+                continue
+            if not isinstance(review[keys[-1]], bool):
+                raise ValueError(f"expected boolean for {keys[-1]}")
+            print(json.dumps(dict(row, evidence=review["evidence"], **{k: review[k] for k in keys})), file=log)
+    cases, variants = manifest["cases"], manifest["variants"]
+    results = read_results(graded, cases)
+    report = summarize_results(results, cases, manifest["runs"], variants)
+    prices = manifest.get("prices")
+    report.update(model=manifest["model"], cli=manifest["cli"], versions=manifest["versions"],
+                  prices=prices, comparisons={})
+    outcomes = {}
+    for variant, summary in report["variants"].items():
+        rows = [r for r in attempts if r["variant"] == variant]
+        times = sorted(r["duration_seconds"] for r in rows)
+        usage = [r["usage"] or {} for r in rows]
+        totals = {k: sum(u[k] for u in usage) if usage and all(k in u for u in usage) else None
+                  for k in ("input_tokens", "cached_input_tokens", "output_tokens")}
+        summary.update(attempts=len(rows), errors=Counter(r["error"] for r in rows if r["error"]),
+                       usage=totals, median_seconds=statistics.median(times) if times else None,
+                       p95_seconds=times[math.ceil(.95 * len(times)) - 1] if len(times) >= 20 else None,
+                       tool_calls=sum(r["tool_calls"] for r in rows) if all(r["tool_calls"] is not None for r in rows) else None)
+        if prices and None not in totals.values():
+            cached = totals["cached_input_tokens"]
+            normal = totals["input_tokens"] - cached
+            summary["estimated_cost"] = (normal * prices[0] + cached * prices[1]
+                                         + totals["output_tokens"] * prices[2]) / 1_000_000
+        if report["status"] != "evaluated" or cases[0]["kind"] != "task":
+            continue
+        scores = {(r["id"], r["run"]): r["business_passed"] for r in results if r["variant"] == variant}
+        outcomes[variant] = scores
+        passed = sum(scores.values())
+        tokens = (totals["input_tokens"], totals["output_tokens"])
+        summary.update(business_passed=passed, business_pass_rate=passed / len(rows),
+                       all_runs_passed=sum(all(scores[c["id"], i] for i in range(1, manifest["runs"] + 1))
+                                           for c in cases),
+                       tokens_per_success=sum(tokens) / passed if passed and None not in tokens else None)
+        if "estimated_cost" in summary:
+            summary["cost_per_success"] = summary["estimated_cost"] / passed if passed else None
+    if "new" in outcomes:
+        for other, scores in outcomes.items():
+            if other == "new":
+                continue
+            changes = {"gains": [], "regressions": []}
+            for (case_id, run), passed in scores.items():
+                if outcomes["new"][case_id, run] != passed:
+                    changes["regressions" if passed else "gains"].append(f"{case_id}:{run}")
+            report["comparisons"][f"new_vs_{other}"] = changes
+    write_comparison(out, report)
+    (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    return report
+
+
+def write_comparison(out, report):
+    lines = [f"# Codex · {report['model']} · {report['status']}", "",
+             "缺少用量或尚未完成评审的指标显示为 —。耗时和用量包含失败尝试。", "",
+             "| 版本 | 尝试 | 执行失败 | 耗时中位数（秒） | 输入 | 其中缓存 | 输出 | 工具调用 | 业务通过 | 每成功一次 token |",
+             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for version, stats in report["variants"].items():
+        usage = stats["usage"]
+        values = [version, stats["attempts"], sum(stats["errors"].values()), stats["median_seconds"],
+                  usage["input_tokens"], usage["cached_input_tokens"], usage["output_tokens"],
+                  stats["tool_calls"], stats.get("business_passed"), stats.get("tokens_per_success")]
+        lines.append("| " + " | ".join("—" if v is None else str(round(v, 2)) if isinstance(v, float)
+                                       else str(v) for v in values) + " |")
+    if any(s["trigger_runs"] for s in report["variants"].values()):
+        lines.extend(["", "## 触发结果", "", "| 版本 | 正确触发 | 误触发 | 正确跳过 | 漏触发 |",
+                      "| --- | ---: | ---: | ---: | ---: |"])
+        for version, stats in report["variants"].items():
+            counts = stats["trigger_confusion"]
+            lines.append(f"| {version} | {counts['true_positive']} | {counts['false_positive']} "
+                         f"| {counts['true_negative']} | {counts['false_negative']} |")
+    for pair, changes in report["comparisons"].items():
+        lines.extend(["", f"## {pair}", "", "按题号和轮次列出业务结果变化。", "",
+                      "- 新增通过 " + (", ".join(changes["gains"]) or "无"),
+                      "- 新增失败 " + (", ".join(changes["regressions"]) or "无")])
+    (out / "comparison.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
@@ -248,10 +457,25 @@ def main():
     parser.add_argument("--expected-runs", type=int, default=1, help="Required repeats per case; formal evaluation uses 3")
     parser.add_argument("--expected-trigger-runs", type=int, help="Trigger repeats; defaults to --expected-runs")
     parser.add_argument("--variants", nargs="+", choices=sorted(RESULT_VARIANTS))
-    parser.add_argument("--json", action="store_true", help="Emit normalized cases for a model runner")
-    parser.add_argument("--results", type=Path,
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--json", action="store_true", help="Emit normalized cases for a model runner")
+    action.add_argument("--run-codex", type=Path, metavar="DIR", help="Run selected prompts via Codex in a fresh directory")
+    action.add_argument("--report", type=Path, metavar="DIR", help="Rebuild a Codex report after independent review")
+    parser.add_argument("--ids", nargs="+", help="Case IDs to run")
+    parser.add_argument("--kind", choices=["task", "trigger"], default="task")
+    parser.add_argument("--model")
+    parser.add_argument("--prices", type=float, nargs=3, metavar=("INPUT", "CACHED", "OUTPUT"),
+                        help="Optional rates per million uncached input, cached input and output tokens")
+    parser.add_argument("--with-peers", action="store_true", help="Keep other locally installed skills visible")
+    parser.add_argument("--new-skill", type=Path)
+    parser.add_argument("--old-skill", type=Path)
+    parser.add_argument("--timeout", type=int, default=300, help="Seconds per Codex invocation")
+    action.add_argument("--results", type=Path,
                         help="Validate JSONL model results and print a deterministic summary")
     args = parser.parse_args()
+    if args.report:
+        print(json.dumps(codex_report(args.report), ensure_ascii=False, indent=2))
+        return
     if args.expected_runs < 1:
         parser.error("--expected-runs must be positive")
     if args.expected_trigger_runs is not None and args.expected_trigger_runs < 1:
@@ -263,7 +487,12 @@ def main():
         parser.error("No evaluation cases found")
     if not args.cases_file:
         validate_trigger_coverage(cases)
-    if args.results:
+    if args.run_codex:
+        report = run_codex(args, cases, parser)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        if any(summary["errors"] for summary in report["variants"].values()):
+            raise SystemExit(1)
+    elif args.results:
         results = read_results(args.results, cases)
         print(json.dumps(summarize_results(results, cases, args.expected_runs, args.variants, args.expected_trigger_runs), ensure_ascii=False, indent=2))
     elif args.json:

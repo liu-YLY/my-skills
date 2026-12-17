@@ -489,3 +489,101 @@ def test_model_trigger_repeats_can_differ_from_task_repeats(tmp_path):
     assert summary["variants"]["old"]["expected_runs"] == 4
     assert summary["variants"]["old"]["trigger_runs"] == 1
     assert evals.summarize_results(read, cases, expected_runs=3)["status"] == "partial"
+
+
+def test_codex_comparison_keeps_grading_separate_and_pairs_versions(tmp_path, monkeypatch):
+    import sys
+    from subprocess import CompletedProcess
+
+    for version in ("old", "new"):
+        source = tmp_path / version
+        source.mkdir()
+        (source / "SKILL.md").write_text("---\nname: sample\n---\n" + version)
+        (source / "test-prompts.json").write_text("answer key")
+    suite = tmp_path / "input.json"
+    suite.write_text(json.dumps([dict(skill="sample", id="1", prompt="question", checks=["secret"])]))
+    seen = []
+
+    def execute(cmd, **kwargs):
+        if "--version" in cmd:
+            return CompletedProcess(cmd, 0, "codex-cli test")
+        skill = Path(kwargs["cwd"]) / ".agents/skills/sample"
+        assert not (skill / "test-prompts.json").exists()
+        assert kwargs["input"] == "question"
+        seen.append((skill / "SKILL.md").read_text().splitlines()[-1] if skill.exists() else "none")
+        Path(cmd[cmd.index("-o") + 1]).write_text("answer")
+        events = [{"type": "item.completed", "item": {"type": "command_execution"}},
+                  {"type": "turn.completed", "usage": dict(input_tokens=12, cached_input_tokens=8, output_tokens=3)}]
+        return CompletedProcess(cmd, 0, "\n".join(map(json.dumps, events)))
+
+    out = tmp_path / "experiment"
+    monkeypatch.setattr(evals.subprocess, "run", execute)
+    monkeypatch.setattr(sys, "argv", ["eval", "--cases-file", str(suite), "--skill", "sample",
+                        "--run-codex", str(out), "--ids", "1", "--model", "test",
+                        "--prices", "2", "1", "4", "--new-skill", str(tmp_path / "new"), "--old-skill", str(tmp_path / "old")])
+    evals.main()
+    assert sorted(seen) == ["new", "none", "old"]
+    first = json.loads((out / "report.json").read_text())
+    assert first["status"] == "partial"
+    assert first["variants"]["new"]["checks_total"] == 0
+    reviews = json.loads((out / "review.json").read_text())
+    assert len(reviews) == 3 and all("variant" not in item for item in reviews)
+    rows = [json.loads(line) for line in (out / "attempts.jsonl").read_text().splitlines()]
+    for review in reviews:
+        row = next(r for r in rows if r["output_path"] == review["output_path"])
+        review.update(check_results=[True], business_passed=row["variant"] == "new", evidence="line 1")
+    (out / "review.json").write_text(json.dumps(reviews))
+    report = evals.codex_report(out)
+    assert report["status"] == "evaluated"
+    assert report["comparisons"]["new_vs_old"]["gains"] == ["1:1"]
+    assert report["variants"]["new"]["tokens_per_success"] == 15
+    assert report["variants"]["new"]["cost_per_success"] == pytest.approx(28 / 1_000_000)
+    assert "新增通过 1:1" in (out / "comparison.md").read_text()
+    assert report["variants"]["old"]["tokens_per_success"] is None
+    assert report["variants"]["old"]["checks_passed"] == 1
+    assert report["variants"]["new"]["tool_calls"] == 1
+    (out / rows[0]["output_path"]).write_text("edited")
+    assert evals.codex_report(out)["status"] == "partial"
+
+
+def test_codex_failed_attempt_cannot_look_like_a_cheap_success(tmp_path, monkeypatch):
+    from subprocess import CompletedProcess
+
+    monkeypatch.setattr(evals.subprocess, "run", lambda *a, **kw: CompletedProcess(
+        [], 1, '{"type":"turn.failed"}'))
+    row = evals.codex_attempt(tmp_path, None, "sample", "model", "hello", 30)
+    assert row["error"] and row["usage"] is None
+
+
+def test_codex_baseline_rejects_installed_skill_reference(tmp_path, monkeypatch):
+    from subprocess import CompletedProcess
+
+    def execute(cmd, **kwargs):
+        Path(cmd[cmd.index("-o") + 1]).write_text("answer")
+        events = [{"type": "item.completed", "item": {"type": "command_execution",
+                   "command": "cat ~/.agents/skills/sample/SKILL.md", "exit_code": 0}},
+                  {"type": "turn.completed"}]
+        return CompletedProcess(cmd, 0, "\n".join(map(json.dumps, events)))
+
+    monkeypatch.setattr(evals.subprocess, "run", execute)
+    row = evals.codex_attempt(tmp_path, None, "sample", "model", "hello", 30)
+    assert row["error"] == "unexpected target skill path"
+    assert row["skill_path_mentions"] == [dict(file="SKILL.md", exit_code=0)]
+
+
+def test_codex_trigger_unknown_is_not_negative(tmp_path):
+    case = dict(skill="sample", id="1", kind="trigger", should_trigger=False)
+    data = dict(model="example", cli="test", cases=[case], runs=1, versions={}, variants=["new"])
+    (tmp_path / "manifest.json").write_text(json.dumps(data))
+    (tmp_path / "answer.txt").write_text("answer")
+    attempt = dict(case, output_path="answer.txt", output_characters=6, duration_seconds=1.0,
+                   usage=None, tool_calls=0, error=None, variant="new", run=1)
+    (tmp_path / "attempts.jsonl").write_text(json.dumps(attempt))
+    review = dict(output_path="answer.txt", evidence="trace", predicted_trigger=None)
+    (tmp_path / "review.json").write_text(json.dumps([review]))
+    assert evals.codex_report(tmp_path)["status"] == "partial"
+    review.update(predicted_trigger=False)
+    (tmp_path / "review.json").write_text(json.dumps([review]))
+    summary = evals.codex_report(tmp_path)["variants"]["new"]
+    assert summary["trigger_confusion"]["true_negative"] == 1
+    assert summary["usage"]["input_tokens"] is None

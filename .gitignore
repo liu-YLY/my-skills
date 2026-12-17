@@ -228,3 +228,6 @@ docs/skill-evaluation/tier23/runs.jsonl
 docs/skill-evaluation/tier23/full/judge-results.jsonl
 docs/skill-evaluation/tier23/full/runs.jsonl
 docs/skill-evaluation/tier23/full/trigger-results.jsonl
+
+# Local model outputs and private review mapping
+/.skill-runs/
