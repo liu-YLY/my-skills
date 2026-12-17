@@ -30,8 +30,8 @@ my-skill/
 │   │   │   │   ├── README.md      # Bundle 说明文档
 │   │   │   │   ├── CHANGELOG.md   # bundle 版本变更记录
 │   │   │   │   └── test-prompts.json
-│   │   │   ├── test-strategy-engineer/  # 测试策略工程师 v1.3.3（项目级策略）
-│   │   │   │   ├── SKILL.md       # 入口（五阶段流程 + 风险矩阵 + 分层）
+│   │   │   ├── test-strategy-engineer/  # 测试策略工程师 v1.4.0
+│   │   │   │   ├── SKILL.md       # 入口（策略、计划、风险与发布评估）
 │   │   │   │   ├── README.md
 │   │   │   │   ├── knowledge/     # risk-matrix / test-pyramid / entry-exit / templates
 │   │   │   │   ├── integrations/
