@@ -2,8 +2,11 @@
 """测试点清单静态校验器（D 类规则）。
 
 校验对象：按 core.md 阶段 2 模板输出的 Markdown 测试点清单。
-只校验可布尔判定的规则：结构、字段、枚举、重复、追溯、优先级分布、裁剪说明、预算。
+只校验可布尔判定的规则：结构、字段、枚举、重复、追溯、用例数、裁剪说明、预算。
 不做语义判断——测试点是否真正覆盖需求由评审 agent 负责。
+
+传 --requirements 时按「需求引用」整项匹配，多个条目用「 / 」分隔。
+covered_items 仅统计有正数用例估算的关联，deferred_items 为只有裁剪记录的条目。
 
 用法：
     python scripts/validate_points.py <points.md> [--requirements case.json --case-id TP-01]
@@ -36,7 +39,7 @@ RULES: dict[str, tuple[str, str]] = {
     "TP_SINGLE_TARGET": ("单点单目标", "warning"),
     "TP_DUPLICATE": ("重复测试点", "error"),
     "TP_TRACE_MISSING": ("需求追溯缺失", "error"),
-    "TP_PRIORITY_ALL_P0": ("优先级分布", "error"),
+    "TP_CASE_COUNT": ("用例数格式", "error"),
     "TP_CUT_RATIONALE": ("裁剪说明缺失", "error"),
     "TP_BUDGET": ("用例数预算", "warning"),
     "TP_REQUIREMENT_COVERAGE": ("需求条目覆盖", "error"),
@@ -144,7 +147,9 @@ def check(text: str, requirements: dict | None, budget: int | None) -> tuple[lis
     priorities: Counter[str] = Counter()
     total_cases = 0
     covered_items: set[str] = set()
-    point_texts: list[str] = []
+    deferred_items: set[str] = set()
+    planned_refs: set[str] = set()
+    deferred_refs: set[str] = set()
 
     for offset, cells in enumerate(rows):
         line = first_row + offset
@@ -152,6 +157,7 @@ def check(text: str, requirements: dict | None, budget: int | None) -> tuple[lis
             issues.append(Issue("TP_ROW_COLUMNS", "error", line, f"列数 {len(cells)} != 表头 {len(header)}", " | ".join(cells)))
             continue
         data = {key: cells[idx] for key, idx in col.items()}
+        row_start = len(issues)
         pid = data["编号"]
         if not re.fullmatch(r"TP-(?:\d{2,3}|[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{2,3})", pid):
             issues.append(Issue("TP_ID_FORMAT", "error", line, f"编号「{pid}」不符合 TP-序号 或 TP-模块-序号 格式"))
@@ -176,36 +182,39 @@ def check(text: str, requirements: dict | None, budget: int | None) -> tuple[lis
         if key in seen:
             issues.append(Issue("TP_DUPLICATE", "error", line, "测试点文本重复"))
         seen.add(key)
-        point_texts.append(data["测试点"])
 
         trace = data["需求引用"].strip()
         if not trace or trace == "-":
             issues.append(Issue("TP_TRACE_MISSING", "error", line, "需求引用为空或 -"))
 
-        try:
-            cases = int(re.sub(r"\D", "", data["用例数"]) or 0)
-        except ValueError:
-            cases = 0
+        estimate = re.fullmatch(r"([0-9]+)\s*条?", data["用例数"])
+        if not estimate:
+            issues.append(Issue("TP_CASE_COUNT", "error", line, "用例数须为非负整数", data["用例数"]))
+            continue
+        cases = int(estimate.group(1))
         total_cases += cases
-        if cases == 0 and (not data["裁剪说明"].strip() or data["裁剪说明"].strip() == "-"):
+        if cases == 0 and data["裁剪说明"] in {"", "-"}:
             issues.append(Issue("TP_CUT_RATIONALE", "error", line, "用例数为 0 但未写裁剪说明"))
-
-    if rows and all(p == "P0" for p in priorities) and len(rows) > 1:
-        issues.append(Issue("TP_PRIORITY_ALL_P0", "error", 0, "所有测试点均为 P0，缺少优先级区分"))
-    elif rows and priorities.get("P0", 0) / len(rows) > 0.8:
-        issues.append(Issue("TP_PRIORITY_ALL_P0", "warning", 0, "P0 占比 >80%，需核对业务依据"))
+        if requirements and not any(i.level == "error" for i in issues[row_start:]):
+            refs = {normalize(ref) for ref in re.split(r"\s+/\s+", trace)} - {"", "-"}
+            if cases:
+                planned_refs.update(refs)
+            else:
+                deferred_refs.update(refs)
 
     if budget is not None and total_cases > budget:
-        issues.append(Issue("TP_BUDGET", "warning", 0, f"用例数合计 {total_cases} 超过预算 {budget}"))
+        issues.append(Issue("TP_BUDGET", "warning", 0, f"各点估算合计 {total_cases} 超过预算 {budget}，如有共享用例请按 ID 去重核对"))
 
     if requirements:
         for item in requirements.get("requirement_items", []):
             item_norm = normalize(item)
-            if item_norm not in normalize(text):
-                issues.append(Issue("TP_REQUIREMENT_COVERAGE", "error", 0,
-                                    f"需求条目「{item}」未出现在任何测试点或需求引用中；如裁剪请在裁剪说明写明"))
-            else:
+            if item_norm in planned_refs:
                 covered_items.add(item)
+            elif item_norm in deferred_refs:
+                deferred_items.add(item)
+            else:
+                issues.append(Issue("TP_REQUIREMENT_COVERAGE", "error", 0,
+                                    "需求条目缺少明确引用，请关联测试点或以 0 条说明未安排原因", item))
         for scope in requirements.get("out_of_scope", []):
             scope_norm = normalize(scope)
             for offset, cells in enumerate(rows):
@@ -218,7 +227,8 @@ def check(text: str, requirements: dict | None, budget: int | None) -> tuple[lis
                                         f"疑似范围外项「{scope}」但未写裁剪说明", data["测试点"]))
 
     return issues, {"rows": len(rows), "cases": total_cases,
-                    "p0": priorities.get("P0", 0), "covered_items": len(covered_items)}
+                    "p0": priorities.get("P0", 0), "covered_items": len(covered_items),
+                    "deferred_items": len(deferred_items)}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -241,11 +251,12 @@ def main(argv: list[str] | None = None) -> int:
     warns = [i for i in issues if i.level == "warning"]
     failed = bool(errors) or (args.strict and bool(warns))
 
+    coverage = {k: stats.get(k, 0) for k in ("covered_items", "deferred_items")} if requirements else {}
     if args.json:
         print(json.dumps({
             "summary": {"issues": len(issues), "errors": len(errors), "warnings": len(warns),
                         "rows": stats.get("rows", 0), "cases": stats.get("cases", 0),
-                        "p0": stats.get("p0", 0), "failed": failed},
+                        "p0": stats.get("p0", 0), "failed": failed, **coverage},
             "by_rule": dict(Counter(i.code for i in issues).most_common()),
             "issues": [{"code": i.code, "level": i.level, "line": i.row, "msg": i.msg,
                         "evidence": i.evidence} for i in issues],
@@ -256,7 +267,9 @@ def main(argv: list[str] | None = None) -> int:
                   + (f"  ⏎ {i.evidence}" if i.evidence else ""))
         print("─" * 62)
         print(f"问题 {len(issues)}  ERROR {len(errors)}  WARN {len(warns)}  "
-              f"测试点 {stats.get('rows', 0)}  用例数 {stats.get('cases', 0)}")
+              f"测试点 {stats.get('rows', 0)}  各点估算合计 {stats.get('cases', 0)}")
+        if coverage:
+            print(f"需求引用  已安排 {coverage['covered_items']}  仅裁剪 {coverage['deferred_items']}（不代表实际覆盖）")
         if not issues:
             print("✓ 测试点清单 D 类规则通过（不代表覆盖质量达标）")
     return 1 if failed else 0
