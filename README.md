@@ -29,7 +29,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 
 | Skill | 版本 | 功能 | MCP Server |
 |---|---|---|---|
-| **testing-bundle** | v3.8.0 | bundle 入口，8 个专业子 skill + 用例执行路由 + 11 条混合意图链 | - |
+| **testing-bundle** | v3.9.0 | bundle 入口，8 个专业子 skill + 用例执行路由 + 11 条混合意图链 | - |
 | test-strategy-engineer | v1.4.0 | 项目策略、迭代计划、专项风险与发布就绪评估 | - |
 | test-case-engineer | v9.20.0 | 需求拆分与评审 + 测试点提取与去重 + 功能用例生成与定向修订 + 脚本校验 + 10 维度用例评审 + 规模化/干系人评审方案 | review-checker v0.4.2（可选） |
 | performance-test-engineer | v1.2.7 | 负载设计、发起与完成口径、证据驱动的瓶颈定位 | - |
@@ -43,7 +43,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | [business-flow-diagram](plugins/testing/skills/business-flow-diagram/SKILL.md) | v1.1.0 | 按场景选择画法，支持同题多稿和 SVG 泳道时序图，可选业务侧、技术侧或双版（独立调用） | - |
 | [test-doc-organizer](plugins/testing/skills/test-doc-organizer/SKILL.md) | v1.2.0 | 按实际场景写测试说明，整理结果和交接记录，按需配图（独立调用） | - |
 
-> 上表中 **testing-bundle** 为 bundle 入口，按用户意图把请求路由到 8 个专业子 skill 或用例执行；**frontend-test-preparation** 仅在明确要求读前端代码、定位入口或维护页面索引时接入，普通「测试前端功能」仍由 test-case-engineer 处理。用例执行、评审看板、业务图解与文档整理随测试插件安装，可独立调用，执行类请求也可经 bundle 路由。
+> 上表中 **testing-bundle** 为 bundle 入口，按用户意图把请求路由到 8 个专业子 skill 或用例执行；**frontend-test-preparation** 仅在明确要求读前端代码、定位入口或维护页面索引时接入，页面测试先区分准备、设计与执行。用例执行、评审看板、业务图解与文档整理随测试插件安装，可独立调用，执行类请求也可经 bundle 路由。
 
 **11 条混合意图链**：
 - 链 1：Bug 分析 + 补充用例 → bug-analyzer → case-engineer
@@ -51,7 +51,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 - 链 3：性能测试 + 瓶颈定位 → performance（内部完成）
 - 链 4：性能瓶颈 + 代码缺陷 → performance → bug-analyzer
 - 链 5：状态机建模 + 用例生成 → state-machine → case-engineer
-- 链 6：评审→覆盖缺口验证 → case-engineer 评审模式 → change-impact-analyzer
+- 链 6：评审→对照代码变更核查覆盖 → case-engineer 评审模式 → change-impact-analyzer
 - 链 7：评审→风险用例根因反推 → case-engineer 评审模式 → bug-analyzer
 - 链 8：编写/修订用例→离线数据准备 → case-engineer → test-data-generator
 - 链 9：前端测试准备→用例编写 → frontend-test-preparation → case-engineer
@@ -70,7 +70,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | 请求同时包含多个动作（如「分析 Bug 并补充用例」「评审用例并验证覆盖缺口」） | bundle 按混合意图链串联 | 按业务依赖顺序转交，一次授权内连续执行 |
 | 目标模糊或用户明确要求路由（"不确定用哪个测试能力"） | bundle 追问后路由 | 先列出 9 个能力与适用场景，不默认选择 |
 | 只给了代码改动，要影响范围 / 回归测试内容 | bundle 路由到 change-impact-analyzer | 不因出现「测试内容」自动转为完整用例生成 |
-| 只说了「测试前端功能 / 测这个页面」 | bundle 路由到 test-case-engineer | 仅明确要求读前端代码、定位入口或维护页面索引时才转 frontend-test-preparation |
+| 只说了「测试前端功能 / 测这个页面」 | 结合上下文区分设计与执行，仍不明确时追问 | 读前端代码或定位入口用 frontend-test-preparation |
 | 已有用例只要求造数或校验文件 | bundle 路由到 test-data-generator | 出现「用例 / 状态 / 并发」不自动触发用例生成、状态机建模或性能测试 |
 | 已有用例只要求执行/续跑/探索 | bundle 路由到 test-case-executor | 不重新生成或评审用例，不把执行记录写成正式用例通过 |
 | 只想画图讲清业务规则，或在评审图上查看用例 | 直接调用业务图解或测试评审看板 | 独立说明图用 `$business-flow-diagram`，图与用例联动用 `$test-review-board` |
@@ -102,7 +102,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | "评审用例 + 验证覆盖缺口" | test-case-engineer → change-impact-analyzer | 链 6 |
 | "编写用例 + 生成对应测试数据" | test-case-engineer → test-data-generator | 链 8 |
 | "读前端代码准备 + 编写用例" | frontend-test-preparation → test-case-engineer | 链 9 |
-| "我要做测试，但不知道该用哪个能力" | 追问，列出 9 个能力供选择 | 模糊意图 |
+| "我要做测试，但不知道该用哪个能力" | 询问现有材料和希望解决的问题 | 模糊意图 |
 
 ### Wechat Formatter（微信公众号排版）
 
@@ -132,7 +132,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | test-doc-organizer | 174 | 3,472 | 5,963 | 9 |
 | test-review-board | 77 | 2,399 | 8,757 | 9 |
 | test-strategy-engineer | 37 | 1,238 | 6,277 | 5 |
-| testing-bundle | 116 | 3,242 | 7,450 | 3 |
+| testing-bundle | 101 | 2,921 | 6,926 | 3 |
 | wechat-formatter | 169 | 4,026 | 15,463 | 29 |
 
 - business-flow-diagram 的其他路径估算（Token）为 svg-sequence ≈ 7,226。

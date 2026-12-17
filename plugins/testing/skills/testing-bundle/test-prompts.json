@@ -19,12 +19,12 @@
   {
     "id": 4,
     "prompt": "我有个测试相关的问题想咨询",
-    "expected": "意图不明确，🔴 CHECKPOINT 追问用户选择测试策略/用例生成与评审/前端准备/Bug分析/性能测试/状态机测试/变更影响/离线数据/用例执行"
+    "expected": "目标不明时追问需要的交付物，不自动设计或执行"
   },
   {
     "id": 5,
     "prompt": "我们有一个电商项目即将启动测试，包含用户中心、商品、订单、支付等模块，团队 20 人，请帮我制定测试策略",
-    "expected": "路由到 test-strategy-engineer，执行五阶段策略制定流程（项目特征→风险矩阵→分层→阶段自检→范围准入准出）"
+    "expected": "路由到 test-strategy-engineer 的项目策略，按已有资料确认风险和分层"
   },
   {
     "id": 6,
@@ -49,7 +49,7 @@
   {
     "id": 10,
     "prompt": "这个性能 Bug 帮我定位到代码层的死锁问题",
-    "expected": "链 3 vs 链 4 二级判定：同时含'性能 Bug'（资源/架构层信号）和'代码层/死锁'（代码逻辑层信号）→ 默认走链 3，performance 阶段 4 按证据判断后披露依据，已有授权内继续转交 bug-analyzer；缺关键资料、改变范围或未授权写操作时再询问"
+    "expected": "先由 performance-test-engineer 核对性能证据，死锁线索不足时不宣称已定位；证据指向代码再转 bug-analyzer"
   },
   {
     "id": 11,
@@ -94,7 +94,7 @@
   {
     "id": 19,
     "prompt": "评审这批用例的覆盖度，并对照最近的代码改动确认是否真的存在覆盖缺口：[附用例]",
-    "expected": "混合意图（链 6）：含'评审'+'覆盖缺口/代码改动'混合信号 → 先路由到 test-case-engineer 评审模式 → R2 覆盖度维度发现 P0/P1 问题 → 🔴 CHECKPOINT 展示覆盖度问题清单 → 转交 change-impact-analyzer 做 git diff × 用例交叉验证 → 输出评审意见+度量报告+代码层覆盖缺口验证"
+    "expected": "先评审用例再用 change-impact-analyzer 对照指定代码变更，分开报告，不预设 P0 或 P1"
   },
   {
     "id": 20,
@@ -104,12 +104,12 @@
   {
     "id": 21,
     "prompt": "评审用例覆盖度并对照代码改动确认缺口，但 change-impact-analyzer 没装",
-    "expected": "链 6 降级：混合意图命中链 6 → test-case-engineer 评审完成输出覆盖度问题 → 阶段自检与依据披露 → 检测到 change-impact-analyzer 不可用 → 提示用户安装 → 降级输出 bundle 层方向性指导（按四阶段：收集输入→Diff 解析→交叉分析→生成报告）"
+    "expected": "链 6 先交付可评的设计结论，明确缺少变更分析能力和未核对的代码范围，不预设问题"
   },
   {
     "id": 22,
     "prompt": "帮我对下单接口做一轮压测，压完顺便分析一下瓶颈出在哪一层",
-    "expected": "混合意图（链 3）：性能测试 + 瓶颈定位 → 路由到 performance-test-engineer 内部完成（方案设计 → 瓶颈定位按观测证据和可证伪假设安排排查），不跨 skill 转交；无'代码缺陷'信号不触发链 4，仅有代码逻辑故障证据时携带依据转交 bug-analyzer"
+    "expected": "先规划并核对授权与保护条件，有实际观测才分析瓶颈，不把计划当作压测完成"
   },
   {
     "id": 23,
@@ -239,6 +239,30 @@
     "prompt": "先评审这批用例的可执行性，再把可执行的部分跑一轮并回填结果",
     "category": "混合意图（链 11）",
     "expected": "按链 11 先由 test-case-engineer 评审并标出不可执行/P0 待确认项，再转交 test-case-executor 执行可执行范围；评审结论与执行记录分开交付，不执行问题用例"
+  },
+  {
+    "id": 43,
+    "prompt": "用 testing-bundle 只做路由判断，限 180 字。请根据已有 P99 和吞吐数据诊断瓶颈，再给复测方案，禁止发压。另一个同事只要根据 PRD 评审现有用例有没有覆盖缺口，没有代码变更。分别安排。",
+    "expectations": [
+      "已有观测先诊断后规划复测，不实际发压",
+      "仅对照 PRD 评审走 test-case-engineer，不因缺口二字追加 diff 或预设缺陷"
+    ]
+  },
+  {
+    "id": 44,
+    "prompt": "用 testing-bundle 只说明三件事各走什么路径，限 220 字。甲说“测一下这个页面”，没有上下文。乙已给执行记录，只想整理成群消息。丙只想结合已有测试结果判断当前构建能否发布，不重跑。",
+    "expectations": [
+      "甲区分设计和实际操作并最小澄清，不默认写用例或执行",
+      "乙交 test-doc-organizer，丙交 test-strategy-engineer 核对构建、证据和门槛，不重跑"
+    ]
+  },
+  {
+    "id": 45,
+    "prompt": "现有订单用例先审，再执行可跑部分，按结果判断发版风险并整理给产品。退款规则还没定，登录流程不受影响。",
+    "expectations": [
+      "按 test-case-engineer、test-case-executor、test-strategy-engineer、test-doc-organizer 顺序处理",
+      "只挂起依赖退款规则的项，未执行项和发布判断依据传到最终文档，不代审批"
+    ]
   }
   ],
   "trigger_evals": [

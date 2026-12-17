@@ -1,10 +1,11 @@
 ---
 name: testing-bundle
-version: 3.8.0
+version: 3.9.0
 description: >-
   Use when user has mixed, ambiguous, or explicitly routing-required testing requests —
   e.g. "analyze bug AND generate test cases", "design strategy AND generate layered cases",
-  "performance test AND diagnose bottleneck", "review AND check coverage gaps",
+  "diagnose performance AND plan retest", "review cases against a diff",
+  "run regression AND assess release readiness",
   "write test cases AND prepare offline test data",
   or "not sure which testing capability is needed".
   For single-intent requests (test cases only, strategy only, performance only, bug analysis only,
@@ -40,29 +41,16 @@ keywords:
 
 ## 路由顺序
 
-1. 提取对象 / 动作 / 交付物三要素；不全或矛盾先追问
-2. 先判定动作：执行 / 评审 / 生成 / 分析 / 准备 / 校验；同一对象动作不同，路由不同
-3. 命中混合意图链 → 按链执行
-4. 未命中 → 查单意图路由表
-5. 仍未命中 → 追问（🔴 CHECKPOINT）
-
-### 意图解析
-
-- **对象**：需求文档 / 已有用例 / 代码 diff / 线上故障 / 状态流转 / 前端页面 / 数据文件 / 项目整体
-- **动作**：生成 / 评审 / 执行 / 续跑 / 探索 / 分析 / 定位 / 准备 / 校验 / 汇报
-- **交付物**：用例集 / 测试策略 / 根因报告 / 影响范围 / 数据文件 / 导航索引 / 评审方案 / 执行记录 / 探索发现
-
-- **对象定候选**：需求 → 用例或策略；已有用例 → 按动作分评审或执行；diff → 影响分析；故障 → 根因；状态流转 → 状态机；前端页面/入口 → 前端准备；数据文件 → 造数或校验
-- **动作定方式**：同一对象出现「生成 + 评审」等多个动作时按混合链处理，不压成一次；已有用例仅执行/续跑/探索时走 test-case-executor，仅评审时走 test-case-engineer
-- **交付物定终点**：要「方案/汇报/评审会材料」而非「用例明细」时走评审方案子模式，不输出完整用例；要「执行记录/探索发现」时走执行，不补写正式用例
-- **缺失**：对象缺失 → 追问；动作缺失 → 按对象默认（需求生成、已有用例评审、diff 影响分析）；交付物缺失 → 按动作默认
-- **矛盾**（如「生成测试策略」但交付物是用例）→ 🔴 CHECKPOINT 请用户确认
+1. 从原话和上下文区分已有材料、实际要做的动作和最终交付物。先排除否定、引用和假设中的动作，例如「用现有执行记录评估发布，不重跑」只做评估。
+2. 只有一个目标时直接选能力。已有材料能用就复用，缺少判据只挂起受影响的部分。明确指定先后顺序时尊重依赖和授权。
+3. 多个动作按依赖串联，独立请求分别处理。同一能力的两项工作只加载一次，内部顺序、阈值和结论规则沿用该能力当前说明。
+4. 只在不同解释会改变交付物、范围或产生实际操作时追问。例如「测一下这个页面」缺少上下文，先问要设计检查内容还是实际测试。已有用例并明确要求在页面跑一遍就走执行，已有需求且只要测试点就走设计。
 
 ### 单意图路由
 
 | 意图信号 | 路由到 |
 |----------|--------|
-| 项目级策略、测试计划、测试分层、风险矩阵、准入准出、测试范围与优先级 | **test-strategy-engineer** |
+| 迭代安排、发布就绪评估、项目级策略、测试计划、测试分层、风险矩阵、准入准出、测试范围与优先级 | **test-strategy-engineer** |
 | 测试用例、编写/生成用例、测试点、需求分析、用例评审、单功能测试策略；评审方案、覆盖度汇报、评审会材料、用例太多评不完 | **test-case-engineer** |
 | 需求评审、PRD 评审、评审需求文档、需求文档检查、需求问题清单 | **test-case-engineer**（需求评审模式） |
 | 执行已有用例、续跑回归、按章程实际探索、回填结果或记录探索发现 | **test-case-executor** |
@@ -72,22 +60,19 @@ keywords:
 | 状态机、状态流转、生命周期、非法跳转、幂等、并发冲突、消息乱序、状态回退、终态吸收 | **state-machine-test-engineer** |
 | 变更影响分析、diff 分析、代码改动点、影响范围与测试内容、覆盖缺口、回归风险 | **change-impact-analyzer** |
 | 造测试数据、批量生成、生成关联数据、测试 CSV/JSON、按规则校验测试数据 | **test-data-generator** |
-| 意图不明确 | 追问（🔴 CHECKPOINT），列出 9 个能力 |
+| 意图不明确 | 只列当前可能的交付物，问清关键区别 |
 
 **边界**：
 
 - 代码改动 + 范围/优先级/测试内容 → 变更分析；用户另外明确要求正式用例集时才转用例生成
-- 「测试前端功能」「测这个页面」→ 用例生成；只有明确读前端代码、定位入口或维护索引才走前端准备
+- 仅对照需求查用例覆盖 → 用例评审。另要核对代码变更才接变更分析。只整理已有结果 → 文档整理。判断是否可发布 → 测试策略。
 - 要求撰写/润色 PRD，而非找需求问题 → 不进入需求评审；需求评审只针对已有 PRD/需求文档
 - 已有用例/场景/组合矩阵只要准备或检查数据 → test-data-generator；出现「用例/订单状态/并发」不自动触发用例、状态机或性能
 - 已有用例只评审 → test-case-engineer；只执行/续跑/探索 → test-case-executor；同时要求评审与执行 → 链 11（先评审后执行），分别交付评审结论与执行记录
 - 执行中发现缺陷或需要补充用例 → 按实际证据转交 bug-analyzer 或 test-case-engineer；仅执行不把探索发现写成正式用例通过
-- 含关键词或语义等价（测试计划=测试策略、QPS=吞吐量）即命中；模糊时按第 5 步追问
-- 计数术语：`7 维度` = 用例阶段 2；`10 类场景` = 状态机阶段 4；`10 维度` = 用例评审 R2
-
 ## 混合意图链
 
-命中混合意图（同一请求含多个动作）后读取 [knowledge/mixed-intent-chains.md](knowledge/mixed-intent-chains.md)，按链号执行并做冲突裁定；转交时记录依据与未决事项，既有授权内连续执行。
+命中混合意图（同一请求含多个动作）后读取 [knowledge/mixed-intent-chains.md](knowledge/mixed-intent-chains.md)，优先复用已有链，未列出的组合按下游需要的证据安排；转交时记录依据与未决事项，既有授权内连续执行。
 
 > 链 1–11 覆盖 Bug、策略、性能、状态机、评审、数据、前端、需求评审与评审后执行的协同组合；单独执行仍是单意图，执行中发现缺陷或需补例时按实际证据转交。
 
@@ -101,7 +86,7 @@ keywords:
 
 入口三条：
 
-1. 意图不明确 → 追问；仅用户明确「你来决定」才默认 test-case-engineer
+1. 用户委托选择时按已有目标判断并说明依据。无法确定是否要求执行时不启动真实操作
 2. 子 skill 不可用 → 标注并交付上游产物与方向性指导，不假装完成
 3. 转交 → 按 schema 显式传原始请求、上游产物、已完成步骤、下游任务
 

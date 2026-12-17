@@ -6,8 +6,8 @@
 
 ### 1. Testing Bundle (testing-bundle)
 
-**版本**：v3.8.0
-**上下文用量**：入口 ≈ 3,242 Token；默认路径（route）≈ 7,450 Token。其他独立 skill：test-case-executor 入口 ≈ 2,513、默认路径 ≈ 2,513（exploration ≈ 3,143）；test-review-board 入口 ≈ 2,399、默认路径 ≈ 8,757。
+**版本**：v3.9.0
+**上下文用量**：入口 ≈ 2,921 Token；默认路径（route）≈ 6,926 Token。其他独立 skill：test-case-executor 入口 ≈ 2,513、默认路径 ≈ 2,513（exploration ≈ 3,143）；test-review-board 入口 ≈ 2,399、默认路径 ≈ 8,757。
 **功能**：测试能力 bundle 入口，统一路由到 8 个专业子 skill 和用例执行：test-strategy-engineer（项目级策略）/ test-case-engineer（功能用例生成、需求评审与用例评审）/ performance-test-engineer（性能测试）/ bug-analyzer（Bug 根因分析）/ state-machine-test-engineer（状态机测试）/ change-impact-analyzer（变更影响分析）/ frontend-test-preparation（前端测试准备）/ test-data-generator（离线数据生成与校验）/ test-case-executor（已有用例执行、续跑与按章程探索）。另有可独立调用的测试评审看板、业务图解和测试文档整理。
 
 > Bundle 是元 skill，本身不实现具体能力，而是根据用户意图自动路由到对应子 skill。
@@ -16,7 +16,7 @@
 
 | 用户意图关键词 | 路由到 | 说明 |
 |---------------|--------|------|
-| 测试策略、测试计划、测试分层、风险矩阵、准入准出、测试范围与优先级 | test-strategy-engineer | 项目级策略 |
+| 测试策略、测试计划、测试分层、风险矩阵、准入准出、测试范围与优先级 | test-strategy-engineer | 项目策略、迭代安排、风险或发布就绪 |
 | 生成/评审测试用例、需求分析、单功能测试策略、评审方案/覆盖度汇报 | test-case-engineer | 功能用例生成；按需加载评审模板与工具说明 |
 | 需求评审、PRD 评审、评审需求文档、需求文档检查、需求问题清单 | test-case-engineer | 需求评审模式（10 维度 + P0–P3） |
 | 执行已有用例、续跑回归、按章程实际探索 | test-case-executor | 逐例执行/取证；探索记录发现，不回填正式用例 |
@@ -29,7 +29,7 @@
 | 画业务流程图、数据流、状态或时间规则 | business-flow-diagram | 独立说明图；需要图与用例联动时用 test-review-board |
 | 整理测试说明、结果或交接记录 | test-doc-organizer | 按需调用 business-flow-diagram 配图 |
 | 混合意图（11 条链） | 见 SKILL.md 混合意图链 | 转交披露依据，按既有授权继续 |
-| 意图不明确 | 追问用户 | 列出 9 个能力让用户选择 |
+| 意图不明确 | 追问用户 | 只问会改变交付物或执行范围的分歧 |
 
 **11 条混合意图链**：
 - 链 1：Bug 分析 + 补充用例 → bug-analyzer → case-engineer
@@ -37,7 +37,7 @@
 - 链 3：性能测试 + 瓶颈定位 → performance（内部完成）
 - 链 4：性能瓶颈 + 代码缺陷 → performance → bug-analyzer
 - 链 5：状态机建模 + 用例生成 → state-machine → case-engineer（v3.0.0 新增）
-- 链 6：评审→覆盖缺口验证 → case-engineer 评审模式 → change-impact-analyzer
+- 链 6：评审→对照代码变更核查覆盖 → case-engineer 评审模式 → change-impact-analyzer
 - 链 7：评审→风险用例根因反推 → case-engineer 评审模式 → bug-analyzer
 - 链 8：编写/修订用例→离线数据准备 → case-engineer → test-data-generator
 - 链 9：前端测试准备→用例编写 → frontend-test-preparation → case-engineer

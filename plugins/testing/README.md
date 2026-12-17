@@ -12,7 +12,7 @@
 
 | Skill | 版本 | 类型 | 职责 |
 |---|---|---|---|
-| [testing-bundle](skills/testing-bundle/) | v3.8.0 | 元 skill / 路由入口 | 9 个能力路由（8 个专业子 skill + 用例执行）+ 11 条混合意图链 |
+| [testing-bundle](skills/testing-bundle/) | v3.9.0 | 元 skill / 路由入口 | 9 个能力路由（8 个专业子 skill + 用例执行）+ 11 条混合意图链 |
 | [test-strategy-engineer](skills/test-strategy-engineer/) | v1.4.0 | 子 skill | 项目策略、迭代计划、专项风险与发布就绪评估 |
 | [test-case-engineer](skills/test-case-engineer/) | v9.20.0 | 子 skill | 需求拆分与评审 / 功能用例生成与定向修订 / 测试点提取与去重 / 脚本校验闸门 |
 | [performance-test-engineer](skills/performance-test-engineer/) | v1.2.7 | 子 skill | 负载设计、发起与完成统计、证据驱动的瓶颈定位（资源与架构层） |
@@ -28,7 +28,7 @@
 
 test-data-generator 可独立调用，也可经 bundle 路由或链 8 协同；使用 Python 3.11 和其 scripts/requirements.txt，Faker 使用可选 requirements-faker.txt，无需 MCP。数据校验通过只表示已声明约束通过，系统执行保持 not_run。使用方式见 [运行指南](skills/test-data-generator/integrations/quickstart.md)（v1.1.1）。
 
-[frontend-test-preparation](skills/frontend-test-preparation/SKILL.md) v1.0.1：从本机定制版迁入，保留入口与交接模板两个文件。用于读取前端代码、增量维护分层索引，再按单需求准备入口、角色、数据与检查点；运行核实遵循当次授权。作为 bundle 第 8 个专业子 skill 接入（链 9 协同），普通「测试前端功能」仍走用例生成。
+[frontend-test-preparation](skills/frontend-test-preparation/SKILL.md) v1.0.1：从本机定制版迁入，保留入口与交接模板两个文件。用于读取前端代码、增量维护分层索引，再按单需求准备入口、角色、数据与检查点；运行核实遵循当次授权。作为 bundle 第 8 个专业子 skill 接入（链 9 协同），页面测试按上下文区分设计与实际执行。
 
 评审看板随插件安装，可直接调用。用现有需求、测试点和用例准备 `review.json`，生成泳道图、单流程图、状态图、规则表、决策树或时间线。查看 [内置样例与生成命令](skills/test-review-board/references/template-data.md)。
 
