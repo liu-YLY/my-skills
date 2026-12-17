@@ -213,7 +213,26 @@ def test_explicit_retry_capability_works_without_timeout_keywords():
     data["scenario_applicability"] = {"timeout_retry": {
         "status": "applicable", "reason": "需求规定输入可重试", "source": "PRD §重试"}}
     result = generate_scenarios(StateMachine.model_validate(data), ["timeout_retry"])
-    assert result.scenarios
+    assert len(result.scenarios) == 1
+    candidate = result.scenarios[0]
+    assert candidate.expected_target_state == "待确认"
+    assert candidate.expected_target_state_reason
+    assert candidate.evidence_type.value == "待确认"
+    assert candidate.source == "PRD §重试"
+    assert candidate.transition_id == data["transitions"][0]["id"]
+    assert candidate.related_objects == data["transitions"][0]["side_effects"]
+    assert result.pending_confirmation == [candidate]
+
+
+def test_timeout_hint_is_pending_unless_excluded():
+    sm = _load_order_refund()
+    hinted = generate_scenarios(sm, ["timeout_retry"], evidence_filter="待确认")
+    assert [s.current_state for s in hinted.scenarios] == ["待支付"]
+    assert hinted.scenarios[0].guard_conditions == ["创建后 30 分钟未支付"]
+    data = sm.model_dump(by_alias=True)
+    data["scenario_applicability"] = {"timeout_retry": {
+        "status": "not_applicable", "reason": "本次只评正常支付", "source": "范围说明"}}
+    assert not generate_scenarios(StateMachine.model_validate(data), ["timeout_retry"]).scenarios
 
 
 def test_failure_semantics_do_not_treat_response_loss_as_unpaid():

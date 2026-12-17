@@ -184,6 +184,6 @@ P0 未澄清或用例不可执行时先修订/保留待确认，不执行问题�
 3. bundle 按意图三要素与九路路由决策表判断意图并路由到对应子 skill
 4. 混合意图按对应链路执行（11 条链），转交点披露依据并按既有授权继续
 5. 子 skill 执行具体任务并输出结果
-6. state-machine-test-engineer 可选安装配套 MCP Server 进入增强模式（v0.8.6 协议层 stdio + HTTP 已端到端联调验证，安装后增强模式可用；详见 [state-machine-test-engineer/integrations/quickstart.md](../../state-machine-test-engineer/integrations/quickstart.md)）
+6. state-machine-test-engineer 可选安装配套 MCP Server 进入增强模式（v0.8.7 协议层 stdio + HTTP 已端到端联调验证，安装后增强模式可用；详见 [state-machine-test-engineer/integrations/quickstart.md](../../state-machine-test-engineer/integrations/quickstart.md)）
 7. test-case-engineer 评审模式可选安装配套 review-checker MCP Server 进入增强模式（详见 [review-checker README](https://github.com/liu-YLY/my-skills/blob/main/plugins/testing/mcp-servers/review-checker/README.md)）
 8. test-data-generator 无需 MCP；运行依赖与命令见 [运行指南](../../test-data-generator/integrations/quickstart.md)，文件校验通过不代表系统执行通过

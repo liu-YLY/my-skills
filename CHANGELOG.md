@@ -15,6 +15,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- state-machine-test-engineer v1.8.1 与 state-machine-testing v0.8.7 修正超时后沿用正常目标的问题。待确认候选和历史推断保留计数，不能填补覆盖缺口。
+
 ### Added
 - state-machine-test-engineer v1.8.0 与 state-machine-testing v0.8.6 支持非回调的重复操作候选，未定结果不算覆盖。test-review-board v1.2.0 校验待删除标记，定位缺少有效用例的分支。
 - test-case-executor v0.7.0 续跑按断言核对版本和证据，区分改号、拆分、合并、删除后的历史结果与本轮新增执行。

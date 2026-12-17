@@ -34,7 +34,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | test-case-engineer | v9.20.0 | 需求拆分与评审 + 测试点提取与去重 + 功能用例生成与定向修订 + 脚本校验 + 10 维度用例评审 + 规模化/干系人评审方案 | review-checker v0.4.2（可选） |
 | performance-test-engineer | v1.2.7 | 负载设计、发起与完成口径、证据驱动的瓶颈定位 | - |
 | bug-analyzer | v1.3.0 | Bug 根因分析（五步定位法/鱼骨图/5 Whys） | - |
-| state-machine-test-engineer | v1.8.0 | 状态机建模 + 10 类场景穷举 | state-machine-testing v0.8.6（可选） |
+| state-machine-test-engineer | v1.8.1 | 状态机建模 + 10 类场景穷举 | state-machine-testing v0.8.7（可选） |
 | change-impact-analyzer | v1.6.0 | 固定 PR 版本或分析本地 diff，分列改动范围与影响范围，从业务调用链给出测试内容和方式 | - |
 | test-data-generator | v1.1.1 | 可重复离线造数、边界配方、关联与场景验收、JSON/JSONL/CSV 独立校验 | - |
 | [frontend-test-preparation](plugins/testing/skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 前端导航索引、增量维护与单需求测试准备（链 9 协同，亦可单独调用） | - |
@@ -125,7 +125,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | change-impact-analyzer | 45 | 1,365 | 9,746 | 6 |
 | frontend-test-preparation | 91 | 2,896 | 3,867 | 1 |
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
-| state-machine-test-engineer | 121 | 3,127 | 17,759 | 16 |
+| state-machine-test-engineer | 121 | 3,127 | 17,766 | 16 |
 | test-case-engineer | 43 | 1,083 | 9,076 | 23 |
 | test-case-executor | 81 | 2,471 | 2,471 | 8 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
@@ -137,7 +137,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 
 - business-flow-diagram 的其他路径估算（Token）为 svg-sequence ≈ 7,226。
 - change-impact-analyzer 的其他路径估算（Token）为 brief ≈ 1,365、collection-troubleshooting ≈ 6,319、detailed-report ≈ 16,615。
-- state-machine-test-engineer 的其他路径估算（Token）为 anti-pattern-review ≈ 21,148。
+- state-machine-test-engineer 的其他路径估算（Token）为 anti-pattern-review ≈ 21,155。
 - test-case-engineer 的其他路径估算（Token）为 project-input ≈ 9,697、requirement-review ≈ 3,714、review ≈ 4,304。
 - test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,101。
 - test-doc-organizer 的其他路径估算（Token）为 archive ≈ 4,311、svg-sequence ≈ 13,188。
@@ -339,7 +339,14 @@ python3 scripts/check_review_map.py review-example.html
 | MCP Server | 版本 | 配套 skill | 功能 |
 |---|---|---|---|
 | [review-checker](plugins/testing/mcp-servers/review-checker/README.md) | v0.4.2 | test-case-engineer 评审模式 | 10 维度检查 + 候选问题及未评估范围 + 度量报告 |
-| [state-machine-testing](plugins/testing/mcp-servers/state-machine-testing/README.md) | v0.8.6 | state-machine-test-engineer | Schema 校验 + 场景穷举 + 覆盖度报告 |
+| [state-machine-testing](plugins/testing/mcp-servers/state-machine-testing/README.md) | v0.8.7 | state-machine-test-engineer | Schema 校验 + 场景穷举 + 覆盖度报告 |
+
+**如何判断超时重试是否已覆盖**
+
+例如退款请求超时，需求只说允许重试。此时无法确定服务端是否受理，不能直接写成「退款中」。先按原请求核对退款单和资金流水，再根据业务规则决定能否重试。
+
+- `generate_scenarios` 把自动生成的 `timeout_retry` 场景列为「待确认」，保留原转换和需要核对的副作用。
+- `check_coverage` 会统计候选数量。如果该类型适用，但只有候选或旧版推断，仍会在 `applicable_missing_scenario_types` 中提示缺口。补齐需求明确的目标状态和出处后，才可计入设计覆盖。实际执行结果另算。
 
 > MCP Server 为可选增强组件，未安装时 skill 降级为纯 LLM 推理，不影响核心能力。
 

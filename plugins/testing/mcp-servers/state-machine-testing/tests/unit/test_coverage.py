@@ -121,6 +121,50 @@ def test_layered_coverage_distinguishes_missing_and_explicit_empty_baselines():
     assert empty.layers["requirements"].ratio is None
 
 
+def test_timeout_candidates_and_legacy_inference_do_not_satisfy_coverage():
+    from state_machine_testing_mcp.schemas import CoverageContext, ScenarioList
+
+    data = _load_order_refund().model_dump(by_alias=True)
+    data["transitions"] = [t for t in data["transitions"] if t["event"] == "管理员发起退款"]
+    data["scenario_applicability"] = {"timeout_retry": {
+        "status": "applicable", "reason": "允许重试，首次是否受理未知",
+        "source": "PRD §重试", "evidence_type": "需求明确"}}
+    sm = StateMachine.model_validate(data)
+    generated = generate_scenarios(sm, ["timeout_retry"])
+    (candidate,) = generated.scenarios
+    assert candidate.guard_conditions == ["订单已支付"]
+
+    def check(item, covered):
+        scenario = dict(item, id="S", stable_ref="refund-timeout")
+        context = CoverageContext.model_validate({
+            "requirement_baseline": {"source": "PRD", "version": "1", "items": ["R"]},
+            "requirement_links": [{"item_id": "R", "scenario_ref": "refund-timeout", "confirmation": "confirmed"}],
+            "design_baseline": {"source": "退款", "version": "1", "items": ["refund-timeout"]}})
+        report = check_coverage(sm, ScenarioList.model_validate({"scenarios": [scenario]}), context)
+        assert report.scenario_type_coverage["timeout_retry"] == 1
+        assert "timeout_retry" not in report.missing_scenario_types
+        if sm.scenario_applicability["timeout_retry"].status == "unknown":
+            assert "timeout_retry" in report.unknown_scenario_types
+            assert "timeout_retry" not in report.applicable_missing_scenario_types
+        else:
+            assert ("timeout_retry" in report.applicable_missing_scenario_types) == (not covered)
+        assert report.layers["requirements"].numerator == int(covered)
+        assert report.layers["scenario_design"].numerator == int(covered)
+        assert report.layers["execution"].status == "not_assessed"
+
+    check(candidate.model_dump(), False)
+    legacy = dict(candidate.model_dump(), expected_target_state="退款中",
+                  expected_target_state_reason=None, evidence_type="合理推理", source="业务常识")
+    check(legacy, False)
+    confirmed = dict(legacy, expected_target_state="已支付", evidence_type="需求明确",
+                     source="PRD §退款超时，确认未受理时保留已支付", precondition="超时后查原请求，确认未受理")
+    check(dict(confirmed, source="  "), False)
+    check(confirmed, True)
+
+    sm.scenario_applicability["timeout_retry"].status = "unknown"
+    check(confirmed, False)
+
+
 def test_design_coverage_never_claims_execution_and_duplicate_evidence_counts_once():
     from state_machine_testing_mcp.schemas import CoverageContext
     sm = _load_order_refund()

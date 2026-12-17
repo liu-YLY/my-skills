@@ -282,6 +282,7 @@ def _generate_timeout_retry(sm: StateMachine) -> list[Scenario]:
     scenarios: list[Scenario] = []
     base = 300
     idx = 0
+    scope = sm.scenario_applicability.get("timeout_retry")
     for t in sm.transitions:
         if (not _is_timeout_event(t.event) and not _explicitly_applicable(sm, "timeout_retry")
                 and not any("超时" in g or "retry" in g.lower() for g in t.guards)):
@@ -290,16 +291,19 @@ def _generate_timeout_retry(sm: StateMachine) -> list[Scenario]:
         scenarios.append(
             Scenario(
                 id=f"SM-{base + idx:03d}",
-                title=f"{t.from_state} 超时后 {t.event} 的状态正确",
+                title=f"{t.event} 超时后的状态与重试条件待核实",
+                transition_id=t.id,
+                guard_conditions=list(t.guards),
                 current_state=t.from_state,
                 trigger_event=f"{t.event}（超时触发）",
-                precondition=f"{t.from_state} 状态，超时后触发",
-                expected_target_state=t.to_state,
-                forbidden_states=[],
+                precondition=f"从 {t.from_state} 发起 {t.event}，超时条件待核实",
+                expected_target_state="待确认",
+                expected_target_state_reason="超时或允许重试不能确定原操作是否完成及目标状态",
                 risk_type="timeout_retry",
-                related_objects=[],
-                evidence_type=EvidenceType.INFERRED,
-                source="业务常识",
+                related_objects=list(t.side_effects),
+                evidence_type=EvidenceType.PENDING,
+                source=scope.source if scope else t.source or "事件或守卫线索",
+                notes="先核对原请求、业务状态和实际副作用，再按已确认的规则判断能否重试",
             )
         )
     return scenarios
