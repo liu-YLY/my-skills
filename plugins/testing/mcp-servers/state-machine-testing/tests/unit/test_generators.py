@@ -51,14 +51,31 @@ def test_failure_recovery_always_generated() -> None:
     assert all(s.evidence_type.value == "待确认" for s in result.scenarios)
 
 
-def test_idempotency_only_for_callbacks() -> None:
-    """idempotency 仅对涉及外部回调的 transition 生成。"""
+def test_callback_or_retry_is_only_a_candidate() -> None:
     sm = _load_order_refund()
+    sm.transitions[1].event = "定时任务断点重跑"
     result = generate_scenarios(sm, scenario_types=["idempotency"])
-    # 订单退款 fixture 中，"支付成功回调"/"退款成功回调"/"退款失败回调" 都涉及回调
-    assert len(result.scenarios) > 0
-    for s in result.scenarios:
-        assert "回调" in s.trigger_event or "重复" in s.trigger_event
+    assert any("回调" in s.trigger_event for s in result.scenarios)
+    assert any("断点重跑" in s.trigger_event for s in result.scenarios)
+    assert all(s.expected_target_state == "待确认" for s in result.scenarios)
+
+
+def test_repeat_scope_does_not_define_the_outcome() -> None:
+    from state_machine_testing_mcp.coverage import check_coverage
+
+    data = _load_order_refund().model_dump(by_alias=True)
+    data["scenario_applicability"] = {"idempotency": {
+        "status": "applicable", "source": "PRD §6", "reason": "允许再次取消，结果未定"}}
+    sm = StateMachine.model_validate(data)
+    result = generate_scenarios(sm, ["idempotency"])
+    cancel = next(s for s in result.scenarios if s.trigger_event == "用户取消（重复）")
+    assert cancel.transition_id == sm.transitions[1].id
+    assert cancel.related_objects == ["释放库存"]
+    assert cancel.source == "PRD §6"
+    assert cancel.expected_target_state == "待确认"
+    assert "idempotency" in check_coverage(sm, result).applicable_missing_scenario_types
+    sm.scenario_applicability["idempotency"].status = "not_applicable"
+    assert not generate_scenarios(sm, ["idempotency"]).scenarios
 
 
 def test_evidence_filter() -> None:

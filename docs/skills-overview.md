@@ -7,7 +7,7 @@
 ### 1. Testing Bundle (testing-bundle)
 
 **版本**：v3.9.0
-**上下文用量**：入口 ≈ 2,921 Token；默认路径（route）≈ 6,926 Token。其他独立 skill：test-case-executor 入口 ≈ 2,471、默认路径 ≈ 2,471（exploration ≈ 3,101）；test-review-board 入口 ≈ 2,399、默认路径 ≈ 8,757。
+**上下文用量**：入口 ≈ 2,921 Token；默认路径（route）≈ 6,926 Token。其他独立 skill：test-case-executor 入口 ≈ 2,471、默认路径 ≈ 2,471（exploration ≈ 3,101）；test-review-board 入口 ≈ 2,296、默认路径 ≈ 8,775。
 **功能**：测试能力 bundle 入口，统一路由到 8 个专业子 skill 和用例执行：test-strategy-engineer（项目级策略）/ test-case-engineer（功能用例生成、需求评审与用例评审）/ performance-test-engineer（性能测试）/ bug-analyzer（Bug 根因分析）/ state-machine-test-engineer（状态机测试）/ change-impact-analyzer（变更影响分析）/ frontend-test-preparation（前端测试准备）/ test-data-generator（离线数据生成与校验）/ test-case-executor（已有用例执行、续跑与按章程探索）。另有可独立调用的测试评审看板、业务图解和测试文档整理。
 
 > Bundle 是元 skill，本身不实现具体能力，而是根据用户意图自动路由到对应子 skill。
@@ -81,19 +81,11 @@ AI（testing-bundle）：
 
 示例 3：意图不明确，追问用户
 ```
-用户：我有个测试相关的问题
+用户：帮我看看重复提交的问题
 
 AI（testing-bundle）：
-→ 意图判断：不明确
-→ 追问用户：
-  "请告诉我您需要哪类帮助：
-   A. 项目级测试策略（test-strategy-engineer）
-   B. 生成测试用例（test-case-engineer）
-   C. 性能测试方案/瓶颈定位（performance-test-engineer）
-   D. 分析 Bug 根因（bug-analyzer）
-   E. 状态机驱动的状态型需求测试（state-machine-test-engineer）
-   F. 变更影响分析（change-impact-analyzer）
-   G. 离线测试数据生成/校验（test-data-generator）"
+→ 先确认要定位已发生的异常，还是设计重复操作的测试场景。
+→ 前者按故障证据定位，后者按状态和副作用设计，只有明确要求实际操作才执行。
 ```
 
 ### 1a. 测试策略工程师 (test-strategy-engineer)
@@ -355,8 +347,8 @@ AI（bug-analyzer）：
 
 ### 1e. 状态机测试工程师 (state-machine-test-engineer)
 
-**版本**：v1.7.7
-**上下文用量**：入口 ≈ 3,018 Token；默认路径 ≈ 17,463 Token；其他路径为 anti-pattern-review ≈ 20,852 Token。
+**版本**：v1.8.0
+**上下文用量**：入口 ≈ 3,127 Token；默认路径 ≈ 17,759 Token；其他路径为 anti-pattern-review ≈ 21,148 Token。
 **功能**：扮演资深测试工程师角色，基于 MAE（主流程/替代流程/异常流程）+ State Machine 方法论，为状态型业务对象（订单/审批/工单/会员等）构建状态机模型并穷举 10 类测试场景。
 
 > testing-bundle v3.0.0 新增子 skill，专注状态型需求测试。与 test-case-engineer 的粒度边界：本 skill 输出场景级清单（含依据类型标注），test-case-engineer 基于清单落地用例步骤级（链 5 协同）。

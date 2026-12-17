@@ -56,7 +56,7 @@ my-skill/
 │   │   │   │   ├── knowledge/     # 含 bug-patterns-index.md 指向 ../test-case-engineer/knowledge/bug-patterns.md
 │   │   │   │   ├── integrations/
 │   │   │   │   └── scripts/
-│   │   │   ├── state-machine-test-engineer/  # 状态机测试工程师 v1.7.7（状态型需求）
+│   │   │   ├── state-machine-test-engineer/  # 状态机测试工程师 v1.8.0（状态型需求）
 │   │   │   │   ├── SKILL.md       # 入口（五阶段流程 + 10 类场景穷举）
 │   │   │   │   ├── state-machine-core.md
 │   │   │   │   ├── README.md
@@ -93,7 +93,7 @@ my-skill/
 │   │       │   ├── tests/
 │   │       │   ├── README.md
 │   │       │   └── pyproject.toml
-│   │       └── state-machine-testing/  # state-machine-testing MCP Server v0.8.5（状态机校验）
+│   │       └── state-machine-testing/  # state-machine-testing MCP Server v0.8.6（状态机校验）
 │   │           ├── src/state_machine_testing_mcp/
 │   │           └── tests/
 │   │

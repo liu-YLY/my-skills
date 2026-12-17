@@ -78,7 +78,7 @@ keywords:
 
 ## 子 skill 加载
 
-路由确定后只读目标 skill 的 `SKILL.md`；混合链按顺序加载，禁止预载全部。state-machine-test-engineer 可选 state-machine MCP v0.8.5；各子 skill 的依赖、降级与 MCP 细节由其自身说明维护。安装/依赖/MCP 配置见 [../../README.md](https://github.com/liu-YLY/my-skills/blob/main/plugins/testing/README.md)；复制安装只交付 Skill 资源，缺 MCP 时子 skill 进入独立模式并如实标记。
+路由确定后只读目标 skill 的 `SKILL.md`；混合链按顺序加载，禁止预载全部。state-machine-test-engineer 可选 state-machine MCP v0.8.6；各子 skill 的依赖、降级与 MCP 细节由其自身说明维护。安装/依赖/MCP 配置见 [../../README.md](https://github.com/liu-YLY/my-skills/blob/main/plugins/testing/README.md)；复制安装只交付 Skill 资源，缺 MCP 时子 skill 进入独立模式并如实标记。
 
 ## 失败模式与约束
 

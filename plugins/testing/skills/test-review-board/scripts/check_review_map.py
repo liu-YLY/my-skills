@@ -101,6 +101,13 @@ def with_layout(data):
     return result
 
 
+def validate_case_fields(case):
+    if "deferred" in case and type(case["deferred"]) is not bool:
+        raise ValueError(f"{case.get('id', '用例')} 的 deferred 应为布尔值")
+    for field in ("pre", "steps", "expected"):
+        strings(case, field, required=not case.get("deferred"))
+
+
 def normalize_viewer(data):
     """Validate layout fields and adapt nested cases to the shared ID checks."""
     stages = index_rows(data, "stages")
@@ -170,8 +177,7 @@ def normalize_viewer(data):
         for case in group:
             if not isinstance(case, dict):
                 raise ValueError(f"{ident} 的用例应为对象")
-            for field in ("pre", "steps", "expected"):
-                strings(case, field, required=not case.get("deferred"))
+            validate_case_fields(case)
             mapped = {**case, "point_ids": [ident]}
             if "nodes" in case:
                 mapped["node_ids"] = case["nodes"]
@@ -183,8 +189,7 @@ def normalize_viewer(data):
     for case in orphan_cases:
         if not isinstance(case, dict) or not isinstance(case.get("unmapped_reason"), str) or not case["unmapped_reason"].strip():
             raise ValueError("未映射用例须说明 unmapped_reason")
-        for field in ("pre", "steps", "expected"):
-            strings(case, field, required=not case.get("deferred"))
+        validate_case_fields(case)
         mapped = {**case, "point_ids": []}
         if "nodes" in case:
             mapped["node_ids"] = case["nodes"]
@@ -293,6 +298,13 @@ def coverage_gaps(data, owners):
     mode = data["view"]
     anchored = set().union(*owners.values())
     linked = {n for point in data["points"] for n in point.get("nodes", [])}
+    branches, mapped_cases = set(), set()
+    if mode not in ("state", "rules"):
+        for point in data["points"]:
+            for case in point["cases"]:
+                if not case.get("deferred"):
+                    branches.update(point.get("nodes", []))
+                    mapped_cases.update(case.get("nodes", point.get("nodes", [])))
     if mode == "state":
         linked.update(n for edge in data["edges"] if owners[edge["id"]] for n in (edge["a"], edge["b"]))
     if mode in ("rules", "state"):
@@ -313,6 +325,8 @@ def coverage_gaps(data, owners):
         ident = node["id"]
         if ident not in linked and not node.get("no_test_reason"):
             add("node_without_point", ident, node["title"] + "尚无直接关联的测试点", "n-" + ident)
+        if node.get("kind") == "branch" and ident in branches and ident not in mapped_cases and not node.get("no_test_reason"):
+            add("node_without_case", ident, node["title"] + "尚无定位到此处的可执行用例", "n-" + ident)
         if mode != "timeline" and len(data["nodes"]) > 1 and ident not in incident:
             add("disconnected_node", ident, node["title"] + "与其他节点未连通", "n-" + ident)
     for point in data["points"]:

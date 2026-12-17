@@ -1,6 +1,6 @@
 ---
 name: state-machine-test-engineer
-version: 1.7.7
+version: 1.8.0
 description: >-
   Use when user needs state-machine-driven testing for stateful business objects
   (orders, approvals, tickets, membership, etc.). Triggers on: 状态机、状态流转、状态转换、
@@ -78,7 +78,7 @@ MCP 配置方式见 [integrations/quickstart.md](integrations/quickstart.md)。
 - 状态模型：`meta / states / transitions / forbidden`；transition/forbidden 有稳定 `id`，每条带 `evidence_type` 与 `source`。
 - 合法场景带 `transition_id`、`guard_conditions`；非法场景带 `forbidden_id`、`attempted_target_state`。
 - 场景至少含 `id / title / current_state / trigger_event / expected_target_state / risk_type / evidence_type / source`；无法唯一匹配的进 `unmatched_scenarios`。
-- 下游只消费场景契约，不依赖 MCP 是否启用。
+- 幂等按重复操作能否到达判断。用户重复提交、超时重试、任务重跑、消息重投都可能适用。核对同一次业务意图、状态和实际副作用。MCP 候选须按需求筛选。
 
 ## 按阶段查阅
 
@@ -114,6 +114,7 @@ MCP 配置方式见 [integrations/quickstart.md](integrations/quickstart.md)。
 4. **完整性检查独立成阶段**：不混在建模里；skill 是主，MCP 仅复核。
 5. **状态用名词，事件用动词**；输出格式跨模式一致。
 6. **区分操作反馈和业务状态**：页面提示或请求受理不能作为处理完成的依据。
+7. **结果未知时先查原请求**。超时、响应丢失或任务中断时，交付中明确写出先核对哪次业务记录、凭什么关联、何种条件下才允许再次操作。查不到时保留未知，按已有契约处理，不能从按钮可点推断可安全重试。设计重复触发场景与授权真实重放分开。
 
 ---
 

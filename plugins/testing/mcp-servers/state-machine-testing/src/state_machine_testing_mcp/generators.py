@@ -75,9 +75,10 @@ def _next_scenario_id(existing: list[str]) -> str:
     return f"SM-{max_num + 1:03d}"
 
 
-def _is_external_callback(event: str) -> bool:
-    """判断事件是否涉及外部回调（用于 idempotency 场景生成条件）。"""
-    keywords = ["回调", "通知", "消息", "callback", "notify", "message"]
+def _has_repeat_hint(event: str) -> bool:
+    """事件名称只能提示可核对的重复路径。"""
+    keywords = ("回调", "通知", "消息", "callback", "notify", "message", "重试", "重跑",
+                "重复提交", "重复点击", "重投", "定时任务", "retry", "rerun", "redelivery")
     return any(kw in event.lower() for kw in keywords)
 
 
@@ -188,23 +189,27 @@ def _generate_idempotency(sm: StateMachine) -> list[Scenario]:
     scenarios: list[Scenario] = []
     base = len(sm.transitions) + len(sm.forbidden)
     idx = 0
+    scope = sm.scenario_applicability.get("idempotency")
     for t in sm.transitions:
-        if not _is_external_callback(t.event) and not _explicitly_applicable(sm, "idempotency"):
+        if not _has_repeat_hint(t.event) and not _explicitly_applicable(sm, "idempotency"):
             continue
         idx += 1
         scenarios.append(
             Scenario(
                 id=f"SM-{base + idx:03d}",
-                title=f"{t.event} 重复到达不应重复触发 {t.from_state} → {t.to_state}",
+                title=f"{t.event} 重复触发时的状态与副作用待核实",
+                transition_id=t.id,
+                guard_conditions=list(t.guards),
                 current_state=t.to_state,
                 trigger_event=f"{t.event}（重复）",
-                precondition=f"已是 {t.to_state} 状态，收到第二次 {t.event}",
-                expected_target_state=t.to_state,
-                forbidden_states=[],
+                precondition=f"首次从 {t.from_state} 到 {t.to_state} 后再次触发同一业务操作",
+                expected_target_state="待确认",
+                expected_target_state_reason="需核对本操作的重复识别与处理规则",
                 risk_type="idempotency",
-                related_objects=[],
-                evidence_type=EvidenceType.INFERRED,
-                source="业务常识（外部回调可能重复到达）",
+                related_objects=list(t.side_effects),
+                evidence_type=EvidenceType.PENDING,
+                source=scope.source if scope else t.source or "事件名称线索",
+                notes="核对是否为同一次意图，分别观察响应、状态和关联记录的次数与内容",
             )
         )
     return scenarios

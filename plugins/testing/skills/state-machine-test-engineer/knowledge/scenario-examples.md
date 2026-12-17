@@ -84,17 +84,19 @@ state_machine:
 
 ```yaml
 - id: SM-004
-  title: 支付成功回调重复到达不应重复更新订单状态
+  title: 重复收到支付成功回调的处理待确认
   current_state: 已支付
   trigger_event: 支付成功回调（重复）
-  precondition: 订单已是已支付状态，收到第二次支付成功回调
-  expected_target_state: 已支付
-  forbidden_states: [重复生成支付记录]
+  precondition: 已支付后再次收到同一支付事件，重复投递能力待核
+  expected_target_state: 待确认
+  expected_target_state_reason: 缺少重复事件的处理规则
+  forbidden_states: []
   risk_type: idempotency
-  related_objects: [支付记录, 订单日志, 消息队列]
-  evidence_type: 合理推理
-  source: 业务常识（支付回调可能因网络重试重复到达）
-  notes: 验证幂等键/状态校验/支付记录不重复生成
+  related_objects: [支付记录]
+  transition_id: T-PAY
+  evidence_type: 待确认
+  source: 示例基线 T-PAY 只定义首次支付
+  notes: 核对重复识别依据、订单状态和支付记录次数
 ```
 
 ```yaml

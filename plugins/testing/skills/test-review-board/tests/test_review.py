@@ -65,6 +65,29 @@ class ReviewTests(unittest.TestCase):
         _, gaps = render(self.data)
         self.assertTrue(any(g["id"] == "P2" and g["kind"] == "point_without_case" for g in gaps))
 
+    def test_deferred_flag_requires_a_boolean(self):
+        for case in (self.data["points"][0]["cases"][0], self.data["orphan_cases"][0]):
+            for value in ("false", 0, None):
+                with self.subTest(case=case["id"], value=value):
+                    case["deferred"] = value
+                    with self.assertRaisesRegex(ValueError, case["id"] + ".*deferred"):
+                        render(self.data)
+            case["deferred"] = False
+        _, gaps = render(self.data)
+        self.assertFalse(any(g["kind"] == "node_without_case" for g in gaps))
+
+    def test_retiring_only_refusal_case_exposes_branch_gap(self):
+        point = self.data["points"][0]
+        point["cases"][1]["deferred"] = True
+        _, gaps = render(self.data)
+        self.assertEqual([g["target"] for g in gaps if g["kind"] == "node_without_case"], ["n-refuse"])
+        self.assertFalse(any(g["kind"] == "point_without_case" and g["id"] == point["id"] for g in gaps))
+        self.data["nodes"][2]["no_test_reason"] = "仅供说明"
+        self.assertFalse(any(g["kind"] == "node_without_case" for g in validate(self.data, quiet=True)))
+        del self.data["nodes"][2]["no_test_reason"]
+        del point["cases"][0]["nodes"]
+        self.assertFalse(any(g["kind"] == "node_without_case" for g in validate(self.data, quiet=True)))
+
     def test_rules_without_a_diagram_report_only_rule_and_case_gaps(self):
         data = load_data(ROOT / "assets/rules-example/review.json")
         self.assertEqual([(g["kind"], g["id"]) for g in validate(data, quiet=True)],
