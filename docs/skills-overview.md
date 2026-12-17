@@ -348,7 +348,7 @@ AI（bug-analyzer）：
 ### 1e. 状态机测试工程师 (state-machine-test-engineer)
 
 **版本**：v1.8.0
-**上下文用量**：入口 ≈ 3,050 Token；默认路径 ≈ 17,683 Token；其他路径为 anti-pattern-review ≈ 21,071 Token。
+**上下文用量**：入口 ≈ 3,127 Token；默认路径 ≈ 17,759 Token；其他路径为 anti-pattern-review ≈ 21,148 Token。
 **功能**：扮演资深测试工程师角色，基于 MAE（主流程/替代流程/异常流程）+ State Machine 方法论，为状态型业务对象（订单/审批/工单/会员等）构建状态机模型并穷举 10 类测试场景。
 
 > testing-bundle v3.0.0 新增子 skill，专注状态型需求测试。与 test-case-engineer 的粒度边界：本 skill 输出场景级清单（含依据类型标注），test-case-engineer 基于清单落地用例步骤级（链 5 协同）。

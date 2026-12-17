@@ -125,7 +125,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | change-impact-analyzer | 45 | 1,365 | 9,746 | 6 |
 | frontend-test-preparation | 91 | 2,896 | 3,867 | 1 |
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
-| state-machine-test-engineer | 120 | 3,050 | 17,683 | 16 |
+| state-machine-test-engineer | 121 | 3,127 | 17,759 | 16 |
 | test-case-engineer | 43 | 1,083 | 9,076 | 23 |
 | test-case-executor | 81 | 2,471 | 2,471 | 8 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
@@ -137,7 +137,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 
 - business-flow-diagram 的其他路径估算（Token）为 svg-sequence ≈ 7,226。
 - change-impact-analyzer 的其他路径估算（Token）为 brief ≈ 1,365、collection-troubleshooting ≈ 6,319、detailed-report ≈ 16,615。
-- state-machine-test-engineer 的其他路径估算（Token）为 anti-pattern-review ≈ 21,071。
+- state-machine-test-engineer 的其他路径估算（Token）为 anti-pattern-review ≈ 21,148。
 - test-case-engineer 的其他路径估算（Token）为 project-input ≈ 9,697、requirement-review ≈ 3,714、review ≈ 4,304。
 - test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,101。
 - test-doc-organizer 的其他路径估算（Token）为 archive ≈ 4,311、svg-sequence ≈ 13,188。
