@@ -16,6 +16,7 @@
 ## [Unreleased]
 
 ### Added
+- state-machine-test-engineer v1.8.0 与 state-machine-testing v0.8.6 支持非回调的重复操作候选，未定结果不算覆盖。test-review-board v1.2.0 校验待删除标记，定位缺少有效用例的分支。
 - test-case-executor v0.7.0 续跑按断言核对版本和证据，区分改号、拆分、合并、删除后的历史结果与本轮新增执行。
 - bug-analyzer v1.3.0 对照同一事件的证据核查候选原因，区分反馈频率、实际复现和未验证事项。
 - testing-bundle v3.9.0 按交付目标和证据安排评审、执行、发布评估与汇报，修正性能诊断顺序。

@@ -34,12 +34,12 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | test-case-engineer | v9.20.0 | 需求拆分与评审 + 测试点提取与去重 + 功能用例生成与定向修订 + 脚本校验 + 10 维度用例评审 + 规模化/干系人评审方案 | review-checker v0.4.2（可选） |
 | performance-test-engineer | v1.2.7 | 负载设计、发起与完成口径、证据驱动的瓶颈定位 | - |
 | bug-analyzer | v1.3.0 | Bug 根因分析（五步定位法/鱼骨图/5 Whys） | - |
-| state-machine-test-engineer | v1.7.7 | 状态机建模 + 10 类场景穷举 | state-machine-testing v0.8.5（可选） |
+| state-machine-test-engineer | v1.8.0 | 状态机建模 + 10 类场景穷举 | state-machine-testing v0.8.6（可选） |
 | change-impact-analyzer | v1.6.0 | 固定 PR 版本或分析本地 diff，分列改动范围与影响范围，从业务调用链给出测试内容和方式 | - |
 | test-data-generator | v1.1.1 | 可重复离线造数、边界配方、关联与场景验收、JSON/JSONL/CSV 独立校验 | - |
 | [frontend-test-preparation](plugins/testing/skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 前端导航索引、增量维护与单需求测试准备（链 9 协同，亦可单独调用） | - |
 | [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.7.0 | 执行已有用例、续跑回归、按章程探索与暂停交接（可直接调用，也可由 bundle 路由） | - |
-| [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | v1.1.0 | 将已有测试材料整理为离线 HTML 评审看板，支持六种业务视图和用例双向定位（独立调用） | - |
+| [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | v1.2.0 | 将已有测试材料整理为离线 HTML 评审看板，支持六种业务视图和用例双向定位（独立调用） | - |
 | [business-flow-diagram](plugins/testing/skills/business-flow-diagram/SKILL.md) | v1.1.0 | 按场景选择画法，支持同题多稿和 SVG 泳道时序图，可选业务侧、技术侧或双版（独立调用） | - |
 | [test-doc-organizer](plugins/testing/skills/test-doc-organizer/SKILL.md) | v1.2.0 | 按实际场景写测试说明，整理结果和交接记录，按需配图（独立调用） | - |
 
@@ -68,7 +68,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 |---|---|---|
 | 意图单一且明确（只想生成用例 / 只想分析 Bug / 只想定位瓶颈） | 直连对应子 skill | runtime 直接命中子 skill，bundle 不介入 |
 | 请求同时包含多个动作（如「分析 Bug 并补充用例」「评审用例并验证覆盖缺口」） | bundle 按混合意图链串联 | 按业务依赖顺序转交，一次授权内连续执行 |
-| 目标模糊或用户明确要求路由（"不确定用哪个测试能力"） | bundle 追问后路由 | 先列出 9 个能力与适用场景，不默认选择 |
+| 目标模糊或用户明确要求路由（"不确定用哪个测试能力"） | bundle 追问后路由 | 只问会改变任务的分歧，例如要分析重复触发的风险，还是执行已有回归 |
 | 只给了代码改动，要影响范围 / 回归测试内容 | bundle 路由到 change-impact-analyzer | 不因出现「测试内容」自动转为完整用例生成 |
 | 只说了「测试前端功能 / 测这个页面」 | 结合上下文区分设计与执行，仍不明确时追问 | 读前端代码或定位入口用 frontend-test-preparation |
 | 已有用例只要求造数或校验文件 | bundle 路由到 test-data-generator | 出现「用例 / 状态 / 并发」不自动触发用例生成、状态机建模或性能测试 |
@@ -125,19 +125,19 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | change-impact-analyzer | 45 | 1,365 | 9,746 | 6 |
 | frontend-test-preparation | 91 | 2,896 | 3,867 | 1 |
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
-| state-machine-test-engineer | 120 | 3,018 | 17,463 | 16 |
+| state-machine-test-engineer | 120 | 3,050 | 17,683 | 16 |
 | test-case-engineer | 43 | 1,083 | 9,076 | 23 |
 | test-case-executor | 81 | 2,471 | 2,471 | 8 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-doc-organizer | 174 | 3,472 | 5,963 | 9 |
-| test-review-board | 77 | 2,399 | 8,757 | 9 |
+| test-review-board | 73 | 2,296 | 8,775 | 9 |
 | test-strategy-engineer | 37 | 1,238 | 6,277 | 5 |
 | testing-bundle | 101 | 2,921 | 6,926 | 3 |
 | wechat-formatter | 169 | 4,026 | 15,463 | 29 |
 
 - business-flow-diagram 的其他路径估算（Token）为 svg-sequence ≈ 7,226。
 - change-impact-analyzer 的其他路径估算（Token）为 brief ≈ 1,365、collection-troubleshooting ≈ 6,319、detailed-report ≈ 16,615。
-- state-machine-test-engineer 的其他路径估算（Token）为 anti-pattern-review ≈ 20,852。
+- state-machine-test-engineer 的其他路径估算（Token）为 anti-pattern-review ≈ 21,071。
 - test-case-engineer 的其他路径估算（Token）为 project-input ≈ 9,697、requirement-review ≈ 3,714、review ≈ 4,304。
 - test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,101。
 - test-doc-organizer 的其他路径估算（Token）为 archive ≈ 4,311、svg-sequence ≈ 13,188。
@@ -339,7 +339,7 @@ python3 scripts/check_review_map.py review-example.html
 | MCP Server | 版本 | 配套 skill | 功能 |
 |---|---|---|---|
 | [review-checker](plugins/testing/mcp-servers/review-checker/README.md) | v0.4.2 | test-case-engineer 评审模式 | 10 维度检查 + 候选问题及未评估范围 + 度量报告 |
-| [state-machine-testing](plugins/testing/mcp-servers/state-machine-testing/README.md) | v0.8.5 | state-machine-test-engineer | Schema 校验 + 场景穷举 + 覆盖度报告 |
+| [state-machine-testing](plugins/testing/mcp-servers/state-machine-testing/README.md) | v0.8.6 | state-machine-test-engineer | Schema 校验 + 场景穷举 + 覆盖度报告 |
 
 > MCP Server 为可选增强组件，未安装时 skill 降级为纯 LLM 推理，不影响核心能力。
 

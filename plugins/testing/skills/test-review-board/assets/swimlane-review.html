@@ -627,7 +627,7 @@ const factLabels = {documented:'资料事实',inferred:'推断',pending:'待确�
 const gapLabels = {
   node_without_point:['未关联','unlinked'],point_without_node:['未关联','unlinked'],unmapped_case:['未关联','unlinked'],
   rule_without_point:['未关联','unlinked'],transition_without_point:['未关联','unlinked'],point_without_rule:['未关联','unlinked'],
-  point_without_case:['缺用例','missing'],rule_without_case:['缺用例','missing'],transition_without_case:['缺用例','missing'],
+  node_without_case:['缺用例','missing'],point_without_case:['缺用例','missing'],rule_without_case:['缺用例','missing'],transition_without_case:['缺用例','missing'],
   disconnected_node:['连线待核对','line']
 };
 const sourceMap = new Map((data.sources || []).map(s=>[s.id,s]));
@@ -691,6 +691,13 @@ function coverageGaps(){
   const anchorFieldName=mode==='rules'?'rule_ids':'transition_ids';
   const anchored=new Set(anchorRows.flatMap(row=>row.point_ids||[]));
   const linked=new Set(data.points.flatMap(p=>p.nodes));
+  const branches=new Set(),mappedCases=new Set();
+  if(mode!=='state'&&mode!=='rules')for(const point of data.points){
+    for(const c of point.cases)if(!c.deferred){
+      for(const id of point.nodes)branches.add(id);
+      for(const id of c.nodes||point.nodes)mappedCases.add(id);
+    }
+  }
   if(mode==='state')for(const edge of data.edges)if((edge.point_ids||[]).length)for(const id of [edge.a,edge.b])linked.add(id);
   const incident=new Set(data.edges.flatMap(e=>[e.a,e.b]));
   for(const row of anchorRows){
@@ -703,6 +710,8 @@ function coverageGaps(){
   }
   for(const n of data.nodes){
     if(!linked.has(n.id)&&!n.no_test_reason)add('node_without_point',n.id,n.title+'尚无直接关联的测试点','n-'+n.id);
+    if(n.kind==='branch'&&branches.has(n.id)&&!mappedCases.has(n.id)&&!n.no_test_reason)
+      add('node_without_case',n.id,n.title+'尚无定位到此处的可执行用例','n-'+n.id);
     if(!timeline&&data.nodes.length>1&&!incident.has(n.id))add('disconnected_node',n.id,n.title+'与其他流程节点未连通','n-'+n.id);
   }
   for(const p of data.points){

@@ -20,7 +20,7 @@
 | legal_transition | 每条 transition 1 个 | 同 transition |
 | illegal_transition | 每条 forbidden 1 个；无 forbidden 时对终态生成吸收场景 | 同 forbidden |
 | guard_violation | 每条 transition 移除 1 个 guard | 合理推理 |
-| idempotency | 涉及外部回调的 transition | 合理推理 |
+| idempotency | 可重复触发或有幂等要求的操作 | 按规则来源，结果未知标待确认 |
 | concurrency | 同对象同前置状态的可竞争事件 | 合理推理 |
 | message_reorder | 涉及异步消息的 transition | 合理推理 |
 | timeout_retry | 涉及等待/重试的 transition | 合理推理 |
@@ -44,7 +44,10 @@
 
 ### idempotency
 
-对涉及外部回调的 transition（支付/退款/通知）生成重复触发场景。需求确认事件可能重复或明确要求幂等才生成；回调/通知/消息关键词只是候选，不能证明幂等规则。示例：已支付后第二次支付回调仍为已支付，支付记录不重复。
+- 沿入口找重复提交、重试、任务断点重跑、消息或回调重投。要求明确或路径可达时按实际范围设计。先区分同一业务意图与合法的第二次操作，依据契约核对主体、对象、请求标识和有效窗口。条件不明不假定同参数就是重复。
+- 对照首次提交、再次到达和最终可见结果。分别核对响应、主状态和关联记录的次数与内容。首次结果未知先查原业务记录，不能据超时重放。异步通知按已知完成条件判断，缺时限不猜。
+- 例如同一批任务重跑，已完成项检查是否重复写入，未完成项按恢复规则核对。不从状态不变推断只写一次，不补造唯一键或响应码。
+- MCP 的 `scenario_applicability.idempotency` 声明全局适用性，不能确定每个事件的重复结果。筛出有依据的转换，补充目标和副作用依据后再核对覆盖。没有工具候选也要检查可达的重复入口。
 
 ### concurrency
 
@@ -60,7 +63,7 @@
 
 ### data_consistency
 
-对 `side_effects` 非空的 transition 生成一致性场景，验证关联对象、支付记录、履约单等同步更新或部分失败回滚。
+对 `side_effects` 非空的 transition 生成一致性场景，按契约核对关联对象与记录。分别检查受理、完成和失败恢复，不能假定同步完成或必然回滚。
 
 ### access_control
 
@@ -85,7 +88,7 @@
 | legal_transition | 不跳过 |
 | illegal_transition | 无 forbidden 且无终态 |
 | guard_violation | transition 无 guards |
-| idempotency | 无外部回调 |
+| idempotency | 有依据确认不可重复且无幂等要求；仅缺回调不可跳过 |
 | concurrency | 无同源竞争事件 |
 | message_reorder | 同步且明确无消息通道 |
 | timeout_retry | 无等待/重试 |

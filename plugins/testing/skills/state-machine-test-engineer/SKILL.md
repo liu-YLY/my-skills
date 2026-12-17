@@ -1,6 +1,6 @@
 ---
 name: state-machine-test-engineer
-version: 1.7.7
+version: 1.8.0
 description: >-
   Use when user needs state-machine-driven testing for stateful business objects
   (orders, approvals, tickets, membership, etc.). Triggers on: 状态机、状态流转、状态转换、
@@ -78,7 +78,7 @@ MCP 配置方式见 [integrations/quickstart.md](integrations/quickstart.md)。
 - 状态模型：`meta / states / transitions / forbidden`；transition/forbidden 有稳定 `id`，每条带 `evidence_type` 与 `source`。
 - 合法场景带 `transition_id`、`guard_conditions`；非法场景带 `forbidden_id`、`attempted_target_state`。
 - 场景至少含 `id / title / current_state / trigger_event / expected_target_state / risk_type / evidence_type / source`；无法唯一匹配的进 `unmatched_scenarios`。
-- 下游只消费场景契约，不依赖 MCP 是否启用。
+- 幂等按重复操作能否到达判断。用户重复提交、超时重试、任务重跑、消息重投都可能适用。核对同一次业务意图、状态和实际副作用。MCP 候选须按需求筛选。
 
 ## 按阶段查阅
 
