@@ -30,7 +30,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | Skill | 版本 | 功能 | MCP Server |
 |---|---|---|---|
 | **testing-bundle** | v3.8.0 | bundle 入口，8 个专业子 skill + 用例执行路由 + 11 条混合意图链 | - |
-| test-strategy-engineer | v1.3.3 | 项目级风险矩阵、按风险分层、契约验证和准入准出 | - |
+| test-strategy-engineer | v1.4.0 | 项目策略、迭代计划、专项风险与发布就绪评估 | - |
 | test-case-engineer | v9.19.0 | 需求拆分与评审 + 测试点提取与去重 + 功能用例生成与定向修订 + 脚本校验 + 10 维度用例评审 + 规模化/干系人评审方案 | review-checker v0.4.1（可选） |
 | performance-test-engineer | v1.2.7 | 负载设计、发起与完成口径、证据驱动的瓶颈定位 | - |
 | bug-analyzer | v1.2.4 | Bug 根因分析（五步定位法/鱼骨图/5 Whys） | - |
@@ -131,7 +131,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-doc-organizer | 174 | 3,472 | 5,963 | 9 |
 | test-review-board | 77 | 2,399 | 8,757 | 9 |
-| test-strategy-engineer | 33 | 893 | 6,344 | 5 |
+| test-strategy-engineer | 37 | 1,238 | 6,277 | 5 |
 | testing-bundle | 116 | 3,242 | 7,450 | 3 |
 | wechat-formatter | 169 | 4,026 | 15,463 | 29 |
 
