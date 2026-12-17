@@ -1,6 +1,6 @@
 ---
 name: test-case-engineer
-version: 9.18.0
+version: 9.19.0
 description: >-
   Use when analyzing or decomposing business requirements, reviewing PRDs,
   writing, revising, or reviewing test cases and single-feature test strategies.
@@ -26,7 +26,8 @@ keywords:
 
 按需读一次，连续交付。仅缺关键输入、范围变化、写入未授权或用户要求先审时暂停。
 
-- **需求拆分或分析**：读 [核心流程](test-case-engineer-core.md) 阶段 1。只要分析就交付业务变化、带依据的规则和影响判断的疑问，到此为止。只要测试点走到阶段 2。另要用例时继续编写。
+- **需求拆分或分析**：读 [核心流程](test-case-engineer-core.md) 阶段 1。只要分析就交付业务变化、带依据的规则和影响判断的疑问，到此为止。
+- **提取或拆分测试点**：按核心流程阶段 1–2，从业务结果找独立验证目标，合并等价场景并校验。另要用例时继续编写。
 - **编写**：读 [核心流程](test-case-engineer-core.md) 至阶段 4。单字段纯校验且无联动、状态或资金风险，或用户要求时可用快速模式。
 - **定向修订**：明确只改措辞、编排或补指定场景时，先读核心流程「定向修订」和「阶段 4」。要求先评审再改时走评审。
 - **纯重构无行为变化**：直接列回归验证清单（序号、验证项、关联变更、优先级）。探索式测试另列章程（时间盒、范围、关注点、证据、退出条件）。

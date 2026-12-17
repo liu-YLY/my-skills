@@ -31,7 +31,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 |---|---|---|---|
 | **testing-bundle** | v3.8.0 | bundle 入口，8 个专业子 skill + 用例执行路由 + 11 条混合意图链 | - |
 | test-strategy-engineer | v1.3.3 | 项目级风险矩阵、按风险分层、契约验证和准入准出 | - |
-| test-case-engineer | v9.18.0 | 需求拆分与评审 + 功能用例生成与定向修订 + 脚本校验 + 10 维度用例评审 + 规模化/干系人评审方案 | review-checker v0.4.1（可选） |
+| test-case-engineer | v9.19.0 | 需求拆分与评审 + 测试点提取与去重 + 功能用例生成与定向修订 + 脚本校验 + 10 维度用例评审 + 规模化/干系人评审方案 | review-checker v0.4.1（可选） |
 | performance-test-engineer | v1.2.7 | 负载设计、发起与完成口径、证据驱动的瓶颈定位 | - |
 | bug-analyzer | v1.2.4 | Bug 根因分析（五步定位法/鱼骨图/5 Whys） | - |
 | state-machine-test-engineer | v1.7.7 | 状态机建模 + 10 类场景穷举 | state-machine-testing v0.8.5（可选） |
@@ -126,7 +126,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | frontend-test-preparation | 91 | 2,896 | 3,867 | 1 |
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 120 | 3,018 | 17,463 | 16 |
-| test-case-engineer | 42 | 1,057 | 8,441 | 23 |
+| test-case-engineer | 43 | 1,083 | 9,076 | 23 |
 | test-case-executor | 85 | 2,513 | 2,513 | 8 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-doc-organizer | 174 | 3,472 | 5,963 | 9 |
@@ -138,7 +138,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 - business-flow-diagram 的其他路径估算（Token）为 svg-sequence ≈ 7,226。
 - change-impact-analyzer 的其他路径估算（Token）为 brief ≈ 1,365、collection-troubleshooting ≈ 6,319、detailed-report ≈ 16,615。
 - state-machine-test-engineer 的其他路径估算（Token）为 anti-pattern-review ≈ 20,852。
-- test-case-engineer 的其他路径估算（Token）为 project-input ≈ 9,061、requirement-review ≈ 3,688、review ≈ 3,951。
+- test-case-engineer 的其他路径估算（Token）为 project-input ≈ 9,697、requirement-review ≈ 3,714、review ≈ 3,990。
 - test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,143。
 - test-doc-organizer 的其他路径估算（Token）为 archive ≈ 4,311、svg-sequence ≈ 13,188。
 
