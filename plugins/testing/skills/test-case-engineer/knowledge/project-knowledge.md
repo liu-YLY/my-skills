@@ -10,7 +10,7 @@
 
 ## Office / PDF 转换流程
 
-优先直读 `.md`/`.csv`/纯文本/PDF/图片。遇到 `.docx`/`.xlsx`/`.xls`/`.pptx`（或直读受限的 `.pdf`）且无同名 `.md`/`.csv` 时，主动转换后继续执行四阶段，**禁止让用户手动转换**：
+优先直读 `.md`/`.csv`/纯文本/PDF/图片。遇到 `.docx`/`.xlsx`/`.xls`/`.pptx`（或直读受限的 `.pdf`）且无同名 `.md`/`.csv` 时，主动转换后按用户要求继续相应阶段，**禁止让用户手动转换**：
 
 1. 执行前必须遵守 [integrations/quickstart.md](../integrations/quickstart.md)「安全约束」，严禁拼接命令或篡改用户路径。
 2. 优先用 MarkItDown（首次缺环境时在临时 `TOOLS_ENV` 安装 `$TOOLS_ROOT/scripts/requirements.txt`）：
