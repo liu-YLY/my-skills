@@ -1,6 +1,6 @@
 # 用例编写规则与格式标准（写作契约）
 
-> **何时阅读**：阶段 3 必读，写作规则唯一权威源。好坏对照见 [writing-examples.md](writing-examples.md)；动词与可读性细则见 [readability.md](readability.md)；编排见 [case-arrangement.md](case-arrangement.md)；失败语义与追溯契约见 [failure-semantics.md](failure-semantics.md)。
+> **何时阅读**：默认 Markdown 交付按本节模板。其它字段细则按需查阅，写作规则唯一权威源。好坏对照见 [writing-examples.md](writing-examples.md)；动词与可读性细则见 [readability.md](readability.md)；编排见 [case-arrangement.md](case-arrangement.md)；失败语义与追溯契约见 [failure-semantics.md](failure-semantics.md)。
 
 ## 通用块结构与 ID 规范（强制）
 
@@ -30,6 +30,8 @@
 **后置条件**:
 - 删除 Webhook「订单通知」
 ```
+
+默认 Markdown 直接复制上面的结构，标题编号后保留冒号，每条都单列优先级、类型。操作与预期使用两个段落，各项独占一行。公共说明可解释业务背景，不能代替单条必填字段。示例外层代码围栏只为展示，实际文件去掉。Markdown 表格可补充参数，仍须在步骤和业务结果中明确输入与判断。项目另有模板时使用项目模板和配套校验。
 
 - **紧凑表格模式（仅限 P2/P3 同构组）**：同一 `### TC_xxx` 块内，可将 ≥5 条逻辑同构的 P2/P3 数据变体合并为 `| 用例 ID | 输入值 | 操作 | 预期结果 |`（≤10 行，每行独立 ID ）；P0/P1 必须完整块，**严禁用一张大表罗列全部用例**。
 - **ID 续编规则**：从同模块已有 ID 提取前缀，`序号 = 同模块同功能最大序号 + 1`；禁止 `TC_001`、`TC_NEW_001`、跳号或缩写漂移（已有 `WEBHOOK` 禁写 `WH`）。性能/安全变体见 [test-standards.md](test-standards.md)。

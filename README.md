@@ -31,7 +31,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 |---|---|---|---|
 | **testing-bundle** | v3.9.0 | bundle 入口，8 个专业子 skill + 用例执行路由 + 11 条混合意图链 | - |
 | test-strategy-engineer | v1.4.0 | 项目策略、迭代计划、专项风险与发布就绪评估 | - |
-| test-case-engineer | v9.20.0 | 需求拆分与评审 + 测试点提取与去重 + 功能用例生成与定向修订 + 脚本校验 + 10 维度用例评审 + 规模化/干系人评审方案 | review-checker v0.4.2（可选） |
+| test-case-engineer | v9.21.0 | 需求拆分与评审 + 测试点提取与去重 + 手工用例三步编写与定向修订 + 最终文件校验 + 10 维度用例评审 + 规模化/干系人评审方案 | review-checker v0.4.2（可选） |
 | performance-test-engineer | v1.2.7 | 负载设计、发起与完成口径、证据驱动的瓶颈定位 | - |
 | bug-analyzer | v1.3.0 | Bug 根因分析（五步定位法/鱼骨图/5 Whys） | - |
 | state-machine-test-engineer | v1.8.1 | 状态机建模 + 10 类场景穷举 | state-machine-testing v0.8.7（可选） |
@@ -44,6 +44,8 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | [test-doc-organizer](plugins/testing/skills/test-doc-organizer/SKILL.md) | v1.2.0 | 按实际场景写测试说明，整理结果和交接记录，按需配图（独立调用） | - |
 
 > 上表中 **testing-bundle** 为 bundle 入口，按用户意图把请求路由到 8 个专业子 skill 或用例执行；**frontend-test-preparation** 仅在明确要求读前端代码、定位入口或维护页面索引时接入，页面测试先区分准备、设计与执行。用例执行、评审看板、业务图解与文档整理随测试插件安装，可独立调用，执行类请求也可经 bundle 路由。
+
+[手工用例编写](plugins/testing/skills/test-case-engineer/README.md) 默认先核对验收依据，再设计场景，最后编写并校验交付文件。需要测试点清单或正式追溯基线时保留完整流程。
 
 **11 条混合意图链**：
 - 链 1：Bug 分析 + 补充用例 → bug-analyzer → case-engineer
@@ -126,7 +128,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | frontend-test-preparation | 91 | 2,896 | 3,867 | 1 |
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 121 | 3,127 | 17,766 | 16 |
-| test-case-engineer | 43 | 1,083 | 9,076 | 23 |
+| test-case-engineer | 52 | 1,800 | 5,130 | 23 |
 | test-case-executor | 80 | 2,185 | 2,511 | 9 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-doc-organizer | 174 | 3,472 | 5,963 | 9 |
@@ -138,7 +140,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 - business-flow-diagram 的其他路径估算（Token）为 svg-sequence ≈ 7,226。
 - change-impact-analyzer 的其他路径估算（Token）为 brief ≈ 1,365、collection-troubleshooting ≈ 6,319、detailed-report ≈ 16,615。
 - state-machine-test-engineer 的其他路径估算（Token）为 anti-pattern-review ≈ 21,155。
-- test-case-engineer 的其他路径估算（Token）为 project-input ≈ 9,697、requirement-review ≈ 3,714、review ≈ 4,304。
+- test-case-engineer 的其他路径估算（Token）为 full ≈ 10,060、project-input ≈ 5,750、requirement-review ≈ 4,431、review ≈ 5,021。
 - test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,141。
 - test-doc-organizer 的其他路径估算（Token）为 archive ≈ 4,311、svg-sequence ≈ 13,188。
 
