@@ -124,7 +124,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | bug-analyzer | 151 | 2,999 | 7,261 | 6 |
 | business-flow-diagram | 67 | 1,981 | 1,981 | 2 |
 | change-impact-analyzer | 45 | 1,365 | 9,746 | 6 |
-| exploratory-testing | 29 | 885 | 1,210 | 8 |
+| exploratory-testing | 29 | 885 | 1,210 | 9 |
 | frontend-test-preparation | 91 | 2,896 | 3,867 | 1 |
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 121 | 3,127 | 17,766 | 16 |
