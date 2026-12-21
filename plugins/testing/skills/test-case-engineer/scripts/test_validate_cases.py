@@ -346,6 +346,20 @@ class TestValidationCLI(unittest.TestCase):
                 status = main([str(target), "--json", *args])
             return status, json.loads(output.getvalue())
 
+    def test_documented_markdown_template_is_deliverable(self):
+        rules = Path(__file__).resolve().parents[1] / "knowledge" / "writing-rules.md"
+        example = rules.read_text(encoding="utf-8").split("```markdown\n", 1)[1].split("```", 1)[0]
+        status, report = self.validate({"cases.md": example}, "--mode", "generate")
+        self.assertEqual(status, 0, report["issues"])
+        self.assertEqual(report["summary"]["cases"], 1)
+
+        for field in ("优先级", "类型"):
+            with self.subTest(field=field):
+                lines = [line for line in example.splitlines() if not line.startswith(f"- **{field}**:")]
+                status, report = self.validate({"cases.md": "\n".join(lines)}, "--mode", "generate")
+                self.assertEqual(status, 1)
+                self.assertEqual(report["by_rule"]["FIELD_REQUIRED"], 1)
+
     def test_unparseable_input_cannot_pass_generation(self):
         for name, content in [("a.yaml", "- id: TC_PAY_ADD_001\n  steps: ["),
                               ("a.md", "### TC_PAY_ADD_001")]:
