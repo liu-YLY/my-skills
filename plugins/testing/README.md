@@ -14,7 +14,7 @@
 |---|---|---|---|
 | [testing-bundle](skills/testing-bundle/) | v3.9.0 | 元 skill / 路由入口 | 9 个能力路由（8 个专业子 skill + 用例执行）+ 11 条混合意图链 |
 | [test-strategy-engineer](skills/test-strategy-engineer/) | v1.4.0 | 子 skill | 项目策略、迭代计划、专项风险与发布就绪评估 |
-| [test-case-engineer](skills/test-case-engineer/) | v9.20.0 | 子 skill | 需求拆分与评审 / 功能用例生成与定向修订 / 测试点提取与去重 / 脚本校验闸门 |
+| [test-case-engineer](skills/test-case-engineer/) | v9.21.0 | 子 skill | 需求拆分与评审 / 功能用例生成与定向修订 / 测试点提取与去重 / 最终文件校验 |
 | [performance-test-engineer](skills/performance-test-engineer/) | v1.2.7 | 子 skill | 负载设计、发起与完成统计、证据驱动的瓶颈定位（资源与架构层） |
 | [bug-analyzer](skills/bug-analyzer/) | v1.3.0 | 子 skill | Bug 根因分析（代码逻辑层）：五步定位法 / 鱼骨图 / 5 Whys |
 | [state-machine-test-engineer](skills/state-machine-test-engineer/) | v1.8.1 | 子 skill | 状态机驱动的状态型需求测试：10 类场景穷举 |
@@ -25,6 +25,8 @@
 | [test-review-board](skills/test-review-board/SKILL.md) | v1.2.0 | 独立 skill | 六种业务视图、离线 HTML、用例双向定位、来源和设计缺口 |
 | [business-flow-diagram](skills/business-flow-diagram/SKILL.md) | v1.1.0 | 独立 skill | 按业务问题选图，默认业务侧，可选技术侧或双版，支持图片、离线 HTML 和 Mermaid |
 | [test-doc-organizer](skills/test-doc-organizer/SKILL.md) | v1.2.0 | 独立 skill | 整理测试说明、结果和交接记录，按需调用业务图解配图 |
+
+用 `$test-case-engineer` 编写手工用例时，默认在内部核对测试点。要求清单或正式追溯时走完整流程。默认 Markdown 按[写作规范](skills/test-case-engineer/knowledge/writing-rules.md)逐条分块并校验最终文件，项目有专用模板时沿用项目校验方式。
 
 test-data-generator 可独立调用，也可经 bundle 路由或链 8 协同；使用 Python 3.11 和其 scripts/requirements.txt，Faker 使用可选 requirements-faker.txt，无需 MCP。数据校验通过只表示已声明约束通过，系统执行保持 not_run。使用方式见 [运行指南](skills/test-data-generator/integrations/quickstart.md)（v1.1.1）。
 

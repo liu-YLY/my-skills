@@ -54,6 +54,16 @@
           "description": "用已提供的可读材料生成用例，无须查项目或转换附件",
           "files": [
             "SKILL.md",
+            "knowledge/writing-rules.md",
+            "knowledge/test-standards.md"
+          ],
+          "budget": 37000,
+          "target": 22000
+        },
+        "full": {
+          "description": "正式需求基线或交付测试点与用例时使用完整四阶段",
+          "files": [
+            "SKILL.md",
             "test-case-engineer-core.md",
             "knowledge/scope-discipline.md",
             "knowledge/writing-rules.md",
@@ -67,11 +77,8 @@
           "description": "生成用例时另查项目资料或文档转换指引",
           "files": [
             "SKILL.md",
-            "test-case-engineer-core.md",
-            "knowledge/scope-discipline.md",
             "knowledge/writing-rules.md",
             "knowledge/test-standards.md",
-            "knowledge/case-arrangement.md",
             "knowledge/project-knowledge.md"
           ],
           "budget": 22000,
