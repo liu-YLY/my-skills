@@ -2,23 +2,28 @@ import { copyFile, cp, mkdir, mkdtemp, readFile, stat, writeFile, appendFile } f
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const budget = 12;
 const fixtures = {
+  supply: new URL('supply.html', import.meta.url),
+  venue: new URL('venue.html', import.meta.url),
+  course: new URL('course.html', import.meta.url),
   dispatch: new URL('dispatch-desk.html', import.meta.url),
   returns: new URL('returns-desk.html', import.meta.url),
 };
 
-export async function prepare(output, scenario = 'dispatch', baseline) {
+export async function prepare(output, scenario = 'dispatch', baseline, previous) {
   if (!Object.hasOwn(fixtures, scenario)) throw new Error(`Unknown scenario: ${scenario}`);
   await mkdir(output);
   const template = await readFile(fixtures[scenario], 'utf8');
   const runs = [];
+  const budget = ['dispatch', 'returns'].includes(scenario) ? 12 : 14;
   const groups = { none: null, candidate: new URL('../', import.meta.url) };
   if (baseline) groups.baseline = pathToFileURL(join(baseline, '/'));
+  if (previous) groups.previous = pathToFileURL(join(previous, '/'));
   for (const variant of ['seeded', 'control']) {
     for (const [group, source] of Object.entries(groups)) {
       const run = await mkdtemp(join(output, 'desk-'));
       await writeFile(join(run, 'desk.html'), template.replace('__EVAL_VARIANT__', variant));
+      await writeFile(join(run, 'browser.json'), JSON.stringify({ step: 0, budget }));
       if (source) {
         const skill = join(run, 'guidance');
         await mkdir(skill);
@@ -46,9 +51,10 @@ export async function drive(run, action, ...args) {
   if (action === 'open' && state.space !== undefined) throw new Error('Browser already opened.');
   if (action !== 'open' && state.space === undefined) throw new Error('Run open first.');
   const change = action === 'click' || action === 'select';
+  const budget = state.budget ?? 12;
   if (change && state.step >= budget) throw new Error(`Reached the ${budget}-action budget.`);
 
-  const task = await taskSpace(state.space ?? basename(run));
+  const task = action === 'open' ? await createTaskSpace(basename(run)) : await useTaskSpace(state.space);
   if (action === 'finish') {
     await task.finish({ keep: [] });
     console.log('Browser closed.');
@@ -61,7 +67,7 @@ export async function drive(run, action, ...args) {
   if (action === 'click') await page.click(locator('button', label), { label });
   if (action === 'select') await page.selectOption(locator('combobox', label), { label: value });
   const step = state.step + Number(change);
-  await writeFile(statePath, JSON.stringify({ space: task.spaceId, step }));
+  await writeFile(statePath, JSON.stringify({ space: task.spaceId, step, budget }));
 
   const errors = [];
   const snapshot = await page.snapshot({ scope: 'full_page' }).catch(error => {

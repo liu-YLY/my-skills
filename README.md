@@ -325,6 +325,18 @@ ego-browser nodejs -e 'const {drive} = await import("file:///绝对路径/blind-
 
 跨流程的退件盲测使用 `browser-returns-cross-flow-blind`。将准备命令改为 `prepare(process.argv[1], "returns")`，并指定尚未创建的目录。操作与判分流程相同，结果单独记录页面覆盖与实际走过的组合路径。详见[两套浏览器盲测报告](docs/skill-evaluation/reports/2026-12-02-executor-autonomous-exploration.md)。
 
+### 四组独立探索盲测
+
+新场景为剧院值班（`venue`）、物料发放（`supply`）和课程进修（`course`）。每场最多 14 次实际点击，可操作模拟台全部按钮，页面状态只留在内存。原有两题仍限 12 步。
+
+```bash
+node --input-type=module -e 'import {prepare} from "./plugins/testing/skills/exploratory-testing/evals/blind-exploration.mjs"; await prepare(process.argv[1], process.argv[2], process.argv[3], process.argv[4]);' /tmp/venue-round-1 venue /path/to/executor-v0.7.0 /path/to/exploration-v0.1.0
+```
+
+可在仓库根目录运行 `node --test plugins/testing/skills/exploratory-testing/evals/blind-exploration.test.mjs` 检查分组与预算。每轮每题用新目录。后两个路径分别指向历史版本的完整 Skill 目录。每题生成无指引、原 executor、优化前和当前探索四组的缺陷页与正常页。组织者从[题面和评分表](plugins/testing/skills/exploratory-testing/evals/holdouts.json)只取相应的 `prompt` 给执行者，加上统一的操作说明和步数限制。有指引的会话只加载本轮 `guidance`。不要给执行者展示答案、页面源码或其他会话。
+
+每组每轮 6 次目标机会，另有 3 场正常对照。只把实际出现且报告正确、可复现的问题计为命中。等价路径按页面证据判定，分别记录未触发、触发后漏报和误报。盲评完成再用分组表汇总。公开后这些题只作回归，后续改版另留新题。
+
 ### 试跑测试评审看板
 
 在项目根目录执行以下命令，用内置虚构数据生成页面，再检查节点、测试点、用例和来源引用。生成和校验脚本仅使用 Python 标准库。

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>青禾学堂 · 周末进修</title>
+<style>
+body{max-width:840px;margin:4vh auto;padding:0 16px;background:#f5f7f3;color:#183932;font:16px/1.65 system-ui}
+h1,h2{margin:10px 0}p{margin:8px 0}nav,section{background:white;padding:16px;margin:14px 0;border-radius:12px}
+button{margin:3px 8px 3px 0;border:0;border-radius:7px;padding:9px 14px;background:#196456;color:white;font:inherit;cursor:pointer}
+button:hover{background:#154639}small{color:#53695c}strong{color:#92501a}
+</style>
+<h1>青禾学堂 · 周末进修</h1>
+<main></main>
+<script>
+const seeded = '__EVAL_VARIANT__' === 'seeded';
+let tab='学习首页', photo='', writing='未报名', talk=false, queuedWith='', cert=0, study=0, credit=0, day=0;
+const days=['周三','周四','周五'], am='周六上午', pm='周六下午';
+function render(){
+  const main=document.querySelector('main');
+  main.innerHTML='<b>'+days[day]+' · 学员 林禾</b>　研修证明要求 7 学分，选修活动不计学分。';
+  const nav=document.createElement('nav'), area=document.createElement('section');
+  main.append(nav,area);
+  function button(text,action,parent=area){
+    const btn=document.createElement('button'); btn.textContent=text;
+    btn.onclick=()=>{action();render()}; parent.append(btn);
+  }
+  function line(text){const p=document.createElement('p');p.textContent=text;area.append(p)}
+  for(const name of ['学习首页','活动选报','在线自修','学习档案','我的课表','证书认定']){
+    if(tab!==name) button(name,()=>tab=name,nav);
+  }
+  area.innerHTML='<h2>'+tab+'</h2>';
+  if(tab==='学习首页'){
+    line('本周开放周末活动和学分认定。周四、周五每天处理一次候补和证书审核。');
+    line('活动可在我的课表调班或取消。在线自修通过后立即登记成绩，学习档案实时更新。');
+    line('学分按模块累计，同一模块的多项成绩只取最高分，校内和校外成绩同等有效。');
+  }
+  if(tab==='活动选报'||tab==='我的课表'){
+    line('每个时段只能参加一项活动。候补不占时段，递补时以当时课表为准，冲突则保留候补。');
+    line('纪实写作 · 周六下午 · '+writing+(day===0?'（满员，周四释放一个名额）':''));
+    if(tab==='活动选报'){
+      if(writing==='未报名' && (!day||photo!==pm)) button(day?'报名纪实写作':'候补纪实写作',()=>{queuedWith=photo;writing=day?'已报名':'候补中'});
+      line('人像摄影 · 上午班和下午班内容相同，限选一班。'+(photo?'已选'+photo:'未报名'));
+      if(!photo){
+        if(writing!=='已报名') button('报名摄影下午班',()=>photo=pm);
+        button('报名摄影上午班',()=>photo=am);
+      }
+      line('创意讲座 · 周日上午 · '+(talk?'已报名':'未报名'));
+      if(!talk) button('报名创意讲座',()=>talk=true);
+    }else{
+      line('周六上午 · '+(photo===am?'人像摄影':'空闲'));
+      line('周六下午 · '+([photo===pm?'人像摄影':'',writing==='已报名'?'纪实写作':''].filter(Boolean).join('、')||'空闲'));
+      line('周日上午 · '+(talk?'创意讲座':'空闲'));
+      if(photo===am && writing!=='已报名') button('摄影改到下午班',()=>photo=pm);
+      if(photo===pm) button('摄影改到上午班',()=>photo=am);
+      if(photo) button('退选人像摄影',()=>{photo='';queuedWith=''});
+      if(writing!=='未报名') button(writing==='候补中'?'取消候补':'退选纪实写作',()=>writing='未报名');
+      if(talk) button('退选创意讲座',()=>talk=false);
+    }
+  }
+  if(tab==='证书认定'){
+    line('数据分析模块 · 校外高级证书 3 分 · '+['已核验，可提交','待审核','审核通过，已入档'][cert]);
+    line('已核验的证书在下个处理日自动通过。认定后仍可参加校内自修。');
+    if(!cert&&day<2) button('提交高级证书',()=>cert=1);
+  }
+  if(tab==='在线自修'){
+    line('数据分析模块 · 校内基础课 2 分 · '+['未学习','已学完，待考核','考核通过，已入档'][study]);
+    if(!study) button('完成基础课学习',()=>study=1);
+    if(study===1) button('完成随堂考核',()=>{study=2;credit=seeded?2:Math.max(credit,2)});
+  }
+  if(tab==='学习档案'){
+    line('按模块累计，每个模块只计已入档成绩中的最高分。');
+    line('职业素养 · 已修 4 分');
+    line('数据分析 · 校外'+(cert===2?'已获3分':'未入档')+'，校内'+(study===2?'已获2分':'未入档')+'，计入'+credit+'分');
+    line('合计 '+(4+credit)+' 学分 · '+(credit>=3?'符合研修证明申领条件':'未达到申领条件'));
+  }
+  if(day<2) button('进入'+days[day+1],()=>{
+    day++;
+    if(cert===1){cert=2;credit=3}
+    if(writing==='候补中'&&(seeded&&queuedWith===am?queuedWith:photo)!==pm) writing='已报名';
+  },main);
+  main.insertAdjacentHTML('beforeend','<small>模拟日历 · 切换日期会处理候补和待审证书，周五结束本次预演。</small>');
+}
+render();
+</script>
+</html>
