@@ -7,7 +7,8 @@
 | 触发条件 | 一线修复 | 仍失败兜底 |
 |----------|----------|------------|
 | 意图不明确 | 先沿用上下文，列出会改变结果的候选动作 | 问清关键分歧，避免默认执行 |
-| 已有用例执行与评审混淆 | 按动作分流：评审→test-case-engineer；执行/续跑/探索→test-case-executor；两者都有→链 11（先评审后执行） | 仍不明时追问要评审结论还是执行记录（🔴 CHECKPOINT） |
+| 已有用例执行与评审混淆 | 按动作分流：评审→test-case-engineer；执行/续跑回归→test-case-executor，实际探索→exploratory-testing；两者都有→链 11（先评审后执行） | 仍不明时追问要评审结论还是执行记录（🔴 CHECKPOINT） |
+| exploratory-testing 未安装 | 说明独立安装方式。用户明确要求执行旧章程时可用已有 executor 兼容流程 | 标明未实际探索的范围，不以方案代替实测 |
 | test-case-executor 未安装 | 提示安装并给出安装命令；交付执行计划与取证要求，不代执行 | 标注「子 skill 不可用」，不把计划或离线演练写成真实执行结果 |
 | 混合意图判定争议（如「防御性用例反推」边界模糊） | 有实际故障证据先诊断，再转生成用例；只有用例质量问题直接进用例修订 | 用户明确只要用例时直接 test-case-engineer |
 | 子 skill 未安装 | 提示安装对应 skill 并给安装命令 | 标注「子 skill 不可用」，给方向性模板：bug-analyzer 五步定位；case-engineer 四阶段；strategy 按待决问题给出范围和证据缺口；performance 四阶段；state-machine 五阶段；frontend 五步；其余按其自身说明 |

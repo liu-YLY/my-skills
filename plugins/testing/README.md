@@ -12,7 +12,7 @@
 
 | Skill | 版本 | 类型 | 职责 |
 |---|---|---|---|
-| [testing-bundle](skills/testing-bundle/) | v3.9.0 | 元 skill / 路由入口 | 9 个能力路由（8 个专业子 skill + 用例执行）+ 11 条混合意图链 |
+| [testing-bundle](skills/testing-bundle/) | v3.10.0 | 元 skill / 路由入口 | 10 个能力路由（8 个专业子 skill + 用例执行与探索）+ 11 条混合意图链 |
 | [test-strategy-engineer](skills/test-strategy-engineer/) | v1.4.0 | 子 skill | 项目策略、迭代计划、专项风险与发布就绪评估 |
 | [test-case-engineer](skills/test-case-engineer/) | v9.20.0 | 子 skill | 需求拆分与评审 / 功能用例生成与定向修订 / 测试点提取与去重 / 脚本校验闸门 |
 | [performance-test-engineer](skills/performance-test-engineer/) | v1.2.7 | 子 skill | 负载设计、发起与完成统计、证据驱动的瓶颈定位（资源与架构层） |
@@ -21,7 +21,8 @@
 | [change-impact-analyzer](skills/change-impact-analyzer/) | v1.6.0 | 协同 skill | 固定 PR 版本，分列改动范围与影响范围，沿业务链路说明测试方式（链 6 协同，可独立使用） |
 | [test-data-generator](skills/test-data-generator/) | v1.1.1 | 子 skill | 项目规则配置 → 可重复数据、边界与异常配方 → 场景验收与独立文件校验 |
 | [frontend-test-preparation](skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 子 skill | 前端导航索引、需求入口和测试前置（链 9） |
-| [test-case-executor](skills/test-case-executor/SKILL.md) | v0.7.1 | 可独立调用 / bundle 可路由 | 逐例执行、回归续跑、按章程探索与暂停交接 |
+| [test-case-executor](skills/test-case-executor/SKILL.md) | v0.8.0 | 可独立调用 / bundle 可路由 | 逐例执行、回归续跑与已知问题复测 |
+| [exploratory-testing](skills/exploratory-testing/SKILL.md) | v0.1.0 | 可独立调用 / bundle 可路由 | 根据现场自主设计场景、验证发现与交接 |
 | [test-review-board](skills/test-review-board/SKILL.md) | v1.2.0 | 独立 skill | 六种业务视图、离线 HTML、用例双向定位、来源和设计缺口 |
 | [business-flow-diagram](skills/business-flow-diagram/SKILL.md) | v1.1.0 | 独立 skill | 按业务问题选图，默认业务侧，可选技术侧或双版，支持图片、离线 HTML 和 Mermaid |
 | [test-doc-organizer](skills/test-doc-organizer/SKILL.md) | v1.2.0 | 独立 skill | 整理测试说明、结果和交接记录，按需调用业务图解配图 |
@@ -36,7 +37,7 @@ test-data-generator 可独立调用，也可经 bundle 路由或链 8 协同；�
 
 用 `$test-doc-organizer` 整理测试说明、结果和交接记录。需要把流程、状态变化或等待条件画进正文时，按需调用 `$business-flow-diagram`。
 
-用 `$test-case-executor` 执行已有用例，或给定章程与测试前置后明确要求实际探索。探索模式记录实际触达的状态、发现和证据。只编写探索章程时走用例设计流程。 [按需录屏](skills/test-case-executor/references/evidence-capture.md#按需录屏)
+用 `$test-case-executor` 执行已有用例，用 `$exploratory-testing` 从业务目标或章程开展实际探索。探索模式记录实际触达的状态、发现和证据。只编写探索章程时走用例设计流程。 [按需录屏](skills/test-case-executor/references/evidence-capture.md#按需录屏)
 
 **可选配套**：[state-machine-testing MCP Server](mcp-servers/state-machine-testing/) v0.8.7 — 为 state-machine-test-engineer 提供 5 个工具（build / validate / generate / export / coverage，协议层 stdio + HTTP 已端到端联调验证），未安装时降级为纯 LLM 推理。
 
@@ -90,7 +91,8 @@ testing/
     ├── bug-analyzer/                 # Bug 根因（bug-patterns-index 指向 test-case-engineer）
     ├── state-machine-test-engineer/  # 状态机测试
     ├── frontend-test-preparation/    # 前端测试准备（链 9 协同，含 references/handoff-template.md）
-    ├── test-case-executor/           # 用例执行和按章程探索（可独立调用）
+    ├── test-case-executor/           # 用例执行（可独立调用）
+    ├── exploratory-testing/          # 探索性测试（可独立调用）
     ├── change-impact-analyzer/       # 协同 skill（链 6，随 plugin 整体安装）
     ├── test-review-board/            # 独立测试评审看板（HTML 样板、生成器和测试）
     ├── business-flow-diagram/       # 独立业务图解（选图、业务侧和技术侧样例）

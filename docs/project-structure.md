@@ -36,7 +36,7 @@ my-skill/
 │   │   │   │   ├── knowledge/     # risk-matrix / test-pyramid / entry-exit / templates
 │   │   │   │   ├── integrations/
 │   │   │   │   └── test-prompts.json
-│   │   │   ├── test-case-engineer/  # 测试用例工程师 v9.20.0
+│   │   │   ├── test-case-engineer/  # 测试用例工程师 v9.21.0
 │   │   │   │   ├── SKILL.md
 │   │   │   │   ├── test-case-engineer-core.md
 │   │   │   │   ├── README.md
@@ -71,7 +71,8 @@ my-skill/
 │   │   │   │   ├── README.md
 │   │   │   │   ├── knowledge/     # diff-modes / cross-impact-analysis / report-template / anti-patterns
 │   │   │   │   └── test-prompts.json
-│   │   │   ├── test-case-executor/ # 独立用例执行与按章程探索
+│   │   │   ├── test-case-executor/ # 逐例执行与回归续跑
+│   │   │   ├── exploratory-testing/ # 自主探索、验证发现与复盘
 │   │   │   ├── test-review-board/  # 独立评审看板，含 HTML 样板、JSON 示例、生成与校验脚本
 │   │   │   ├── business-flow-diagram/  # 独立业务图解，含选图、双版与 SVG 泳道时序图样例
 │   │   │   ├── test-doc-organizer/  # 独立测试文档整理，含成稿示例与评估素材

@@ -1,12 +1,12 @@
 ---
 name: test-case-executor
-description: 执行已有业务用例、续跑回归，或按章程实际执行探索式测试。准备前置、保存现场证据并回填用例结果或记录探索发现。仅编写章程、设计或评审用例、静态分析时不触发。
-version: 0.7.1
+description: 执行已有业务用例、回归续跑或已知问题复测。准备前置、验证断言、保存证据并回填结果。设计、评审、静态分析及自主探索时不触发。
+version: 0.8.0
 ---
 
 # 用例执行
 
-已有用例、回归或续跑走逐例流程。明确要求实际探索时，共用启动检查后按[探索执行](references/exploratory-execution.md)操作。两种模式分别记录覆盖与结论。
+自主探索交给 exploratory-testing，混合任务分开记录。仅用户明确指定旧入口且未安装独立能力时，按[兼容指引](references/exploratory-execution.md)执行或续接旧的章程。
 
 ## 启动与续跑
 

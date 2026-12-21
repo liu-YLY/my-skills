@@ -8,24 +8,26 @@ const fixtures = {
   returns: new URL('returns-desk.html', import.meta.url),
 };
 
-export async function prepare(output, scenario = 'dispatch') {
+export async function prepare(output, scenario = 'dispatch', baseline) {
   if (!Object.hasOwn(fixtures, scenario)) throw new Error(`Unknown scenario: ${scenario}`);
   await mkdir(output);
   const template = await readFile(fixtures[scenario], 'utf8');
   const runs = [];
+  const groups = { none: null, candidate: new URL('../', import.meta.url) };
+  if (baseline) groups.baseline = pathToFileURL(join(baseline, '/'));
   for (const variant of ['seeded', 'control']) {
-    for (const withSkill of [false, true]) {
+    for (const [group, source] of Object.entries(groups)) {
       const run = await mkdtemp(join(output, 'desk-'));
       await writeFile(join(run, 'desk.html'), template.replace('__EVAL_VARIANT__', variant));
-      if (withSkill) {
+      if (source) {
         const skill = join(run, 'guidance');
         await mkdir(skill);
-        await copyFile(new URL('../SKILL.md', import.meta.url), join(skill, 'SKILL.md'));
+        await copyFile(new URL('SKILL.md', source), join(skill, 'SKILL.md'));
         for (const directory of ['references', 'assets']) {
-          await cp(new URL(`../${directory}`, import.meta.url), join(skill, directory), { recursive: true });
+          await cp(new URL(directory, source), join(skill, directory), { recursive: true });
         }
       }
-      runs.push({ directory: basename(run), variant, withSkill });
+      runs.push({ directory: basename(run), variant, group, withSkill: Boolean(source) });
     }
   }
   await writeFile(join(output, 'organizer.json'), JSON.stringify(runs, null, 2) + '\n');

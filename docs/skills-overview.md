@@ -6,9 +6,9 @@
 
 ### 1. Testing Bundle (testing-bundle)
 
-**版本**：v3.9.0
-**上下文用量**：入口 ≈ 2,921 Token；默认路径（route）≈ 6,926 Token。其他独立 skill：test-case-executor 入口 ≈ 2,471、默认路径 ≈ 2,471（exploration ≈ 3,101）；test-review-board 入口 ≈ 2,296、默认路径 ≈ 8,775。
-**功能**：测试能力 bundle 入口，统一路由到 8 个专业子 skill 和用例执行：test-strategy-engineer（项目级策略）/ test-case-engineer（功能用例生成、需求评审与用例评审）/ performance-test-engineer（性能测试）/ bug-analyzer（Bug 根因分析）/ state-machine-test-engineer（状态机测试）/ change-impact-analyzer（变更影响分析）/ frontend-test-preparation（前端测试准备）/ test-data-generator（离线数据生成与校验）/ test-case-executor（已有用例执行、续跑与按章程探索）。另有可独立调用的测试评审看板、业务图解和测试文档整理。
+**版本**：v3.10.0
+**上下文用量**：各入口与模式用量见[项目文件构成](../README.md#项目文件构成)；test-review-board 入口 ≈ 2,296、默认路径 ≈ 8,775。
+**功能**：测试能力 bundle 入口，统一路由到 8 个专业子 skill 和两项独立执行能力，涵盖 test-strategy-engineer（项目级策略）/ test-case-engineer（功能用例生成、需求评审与用例评审）/ performance-test-engineer（性能测试）/ bug-analyzer（Bug 根因分析）/ state-machine-test-engineer（状态机测试）/ change-impact-analyzer（变更影响分析）/ frontend-test-preparation（前端测试准备）/ test-data-generator（离线数据生成与校验）/ test-case-executor（用例执行与回归续跑）/ exploratory-testing（自主探索与续跑）。另有可独立调用的测试评审看板、业务图解和测试文档整理。
 
 > Bundle 是元 skill，本身不实现具体能力，而是根据用户意图自动路由到对应子 skill。
 
@@ -19,7 +19,8 @@
 | 测试策略、测试计划、测试分层、风险矩阵、准入准出、测试范围与优先级 | test-strategy-engineer | 项目策略、迭代安排、风险或发布就绪 |
 | 生成/评审测试用例、需求分析、单功能测试策略、评审方案/覆盖度汇报 | test-case-engineer | 功能用例生成；按需加载评审模板与工具说明 |
 | 需求评审、PRD 评审、评审需求文档、需求文档检查、需求问题清单 | test-case-engineer | 需求评审模式（10 维度 + P0–P3） |
-| 执行已有用例、续跑回归、按章程实际探索 | test-case-executor | 逐例执行/取证；探索记录发现，不回填正式用例 |
+| 执行已有用例、续跑回归 | test-case-executor | 逐例执行、取证与回填 |
+| 从目标或章程实际探索 | exploratory-testing | 记录发现和风险，不回填正式用例 |
 | 前端代码准备测试、页面索引、入口定位、账号与数据状态 | frontend-test-preparation | 导航索引 + 单需求上下文映射 |
 | 性能测试、负载测试、压力测试、TPS、响应时间、瓶颈、容量评估 | performance-test-engineer | 性能场景 + 瓶颈分析 |
 | Bug 根因分析、缺陷定位、5 Whys、鱼骨图、防御性用例反推 | bug-analyzer | 功能缺陷根因 |
@@ -47,7 +48,7 @@
 已有用例或组合矩阵仅准备数据时，直接调用 test-data-generator；链 8 只在明确要求新编/修订用例并交付对应数据时触发。
 
 **安装方式**：
-- **整体安装（推荐）**：测试插件包括 testing-bundle、8 个专业子 skill、[用例执行](../plugins/testing/skills/test-case-executor/SKILL.md)、[测试评审看板](../plugins/testing/skills/test-review-board/SKILL.md)、[业务图解](../plugins/testing/skills/business-flow-diagram/SKILL.md)和[测试文档整理](../plugins/testing/skills/test-doc-organizer/SKILL.md)，均可独立调用
+- **整体安装（推荐）**：测试插件包括 testing-bundle、8 个专业子 skill、[用例执行](../plugins/testing/skills/test-case-executor/SKILL.md)、[探索性测试](../plugins/testing/skills/exploratory-testing/SKILL.md)、[测试评审看板](../plugins/testing/skills/test-review-board/SKILL.md)、[业务图解](../plugins/testing/skills/business-flow-diagram/SKILL.md)和[测试文档整理](../plugins/testing/skills/test-doc-organizer/SKILL.md)，均可独立调用
 - **按需安装**：仅安装需要的子 skill（bug-analyzer 单独安装时缺陷模式库引用会降级；state-machine-test-engineer 可选再装配套 MCP Server 进入增强模式）
 
 **使用场景**：
