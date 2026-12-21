@@ -107,6 +107,7 @@ def test_every_skill_has_complete_trigger_coverage():
         "state-machine-test-engineer",
         "test-case-engineer",
         "test-case-executor",
+        "exploratory-testing",
         "test-data-generator",
         "test-strategy-engineer",
         "testing-bundle",

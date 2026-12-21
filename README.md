@@ -39,6 +39,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | test-data-generator | v1.1.1 | 可重复离线造数、边界配方、关联与场景验收、JSON/JSONL/CSV 独立校验 | - |
 | [frontend-test-preparation](plugins/testing/skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 前端导航索引、增量维护与单需求测试准备（链 9 协同，亦可单独调用） | - |
 | [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.7.1 | 执行已有用例、续跑回归、按章程探索与暂停交接（可直接调用，也可由 bundle 路由） | - |
+| [exploratory-testing](plugins/testing/skills/exploratory-testing/SKILL.md) | v0.1.0 | 按业务目标或章程自主探索，核实异常并报告未覆盖风险，可单独安装 | - |
 | [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | v1.2.0 | 将已有测试材料整理为离线 HTML 评审看板，支持六种业务视图和用例双向定位（独立调用） | - |
 | [business-flow-diagram](plugins/testing/skills/business-flow-diagram/SKILL.md) | v1.1.0 | 按场景选择画法，支持同题多稿和 SVG 泳道时序图，可选业务侧、技术侧或双版（独立调用） | - |
 | [test-doc-organizer](plugins/testing/skills/test-doc-organizer/SKILL.md) | v1.2.0 | 按实际场景写测试说明，整理结果和交接记录，按需配图（独立调用） | - |
@@ -123,6 +124,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | bug-analyzer | 151 | 2,999 | 7,261 | 6 |
 | business-flow-diagram | 67 | 1,981 | 1,981 | 2 |
 | change-impact-analyzer | 45 | 1,365 | 9,746 | 6 |
+| exploratory-testing | 29 | 885 | 1,210 | 8 |
 | frontend-test-preparation | 91 | 2,896 | 3,867 | 1 |
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 121 | 3,127 | 17,766 | 16 |
@@ -142,7 +144,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 - test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,141。
 - test-doc-organizer 的其他路径估算（Token）为 archive ≈ 4,311、svg-sequence ≈ 13,188。
 
-2 个插件共包含 14 个 Skills，测试插件包含 13 个 Skills 和 2 个可选 MCP 服务。
+2 个插件共包含 15 个 Skills，测试插件包含 14 个 Skills 和 2 个可选 MCP 服务。
 
 用 `python3 scripts/skill-context-report.py` 查看各路径与 CI 目标的差距。加 `--skill <名称> --json` 可查看具体文件，用 `python3 scripts/check-context-budget.py --target` 复跑 CI 的字符数检查。
 
@@ -286,6 +288,14 @@ Windows 用户可直接运行仓库内的 PowerShell 脚本：
 整理测试说明时，`test-doc-organizer` 先明确读者要记住的一句话。需要配图时，由 `business-flow-diagram` 画清顺序和关键条件，并用一句图注说明读者该看什么。比如用时间轴画出从列表加载起算的刷新时点和停止条件，在正文写清怎么测、去哪看请求、怎样判断结果。 [配图写法](plugins/testing/skills/test-doc-organizer/SKILL.md#按需配图)
 
 同一张时序图需要展示多个页面或服务时，可以要求「用 `$test-doc-organizer` 整理测试说明，把单行更新和整页刷新画成双色 SVG 泳道图，交付一份离线 HTML」。图随正文一起打开，窄屏可在图内横向滚动。 [V4 可复用时序图样例](plugins/testing/skills/business-flow-diagram/assets/v4-refresh-sequence.html)
+
+### 单独使用探索性测试
+
+单独安装 `npx skills add liu-YLY/my-skills --skill exploratory-testing -g -y`，也可以只复制 [exploratory-testing](plugins/testing/skills/exploratory-testing/) 目录。无需安装其他 Skill，实际操作仍需相应工具、环境和权限。
+
+> 使用 $exploratory-testing，以普通运营身份探索订单筛选与详情返回。最多 12 次操作，只允许浏览、筛选和导航。请根据观察选择下一步，保留可复核的证据，说明未验证的风险。
+
+维护共享文件时只修改 `test-case-executor` 中的源文件，再运行 `python3 scripts/sync-execution-resources.py` 并提交同步结果。CI 通过 `--check` 核对两份资源，安装后各自读取本目录。
 
 ### 试跑按章程探索
 
