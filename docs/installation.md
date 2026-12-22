@@ -180,7 +180,7 @@ cd plugins/testing/skills/test-case-engineer/scripts
 pip install -r requirements.txt
 ```
 
-录制 MP4 和导出 GIF 需要 Ego Lite 与完整的 `test-case-executor` 目录，无需另装 FFmpeg。 [运行说明](../plugins/testing/skills/test-case-executor/references/evidence-and-results.md#运行命令和依赖)
+录制 MP4 和导出 GIF 需要 Ego Lite 与完整的 `test-case-executor` 目录，无需另装 FFmpeg。 [运行说明](../plugins/testing/skills/test-case-executor/references/evidence-capture.md#运行命令和依赖)
 
 #### 步骤 2：重启运行环境
 

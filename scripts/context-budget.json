@@ -31,13 +31,13 @@
       "modes": {
         "default": {
           "description": "逐例执行通用路径，条件参考按需加载",
-          "files": ["SKILL.md"],
+          "files": ["SKILL.md", "references/execution-basics.md"],
           "budget": 3900,
           "target": 3900
         },
         "exploration": {
           "description": "按章程执行探索，项目与取证参考按需加载",
-          "files": ["SKILL.md", "references/exploratory-execution.md"],
+          "files": ["SKILL.md", "references/execution-basics.md", "references/exploratory-execution.md"],
           "budget": 4900,
           "target": 4900
         }

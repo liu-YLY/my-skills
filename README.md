@@ -38,7 +38,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | change-impact-analyzer | v1.6.0 | 固定 PR 版本或分析本地 diff，分列改动范围与影响范围，从业务调用链给出测试内容和方式 | - |
 | test-data-generator | v1.1.1 | 可重复离线造数、边界配方、关联与场景验收、JSON/JSONL/CSV 独立校验 | - |
 | [frontend-test-preparation](plugins/testing/skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 前端导航索引、增量维护与单需求测试准备（链 9 协同，亦可单独调用） | - |
-| [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.7.0 | 执行已有用例、续跑回归、按章程探索与暂停交接（可直接调用，也可由 bundle 路由） | - |
+| [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.7.1 | 执行已有用例、续跑回归、按章程探索与暂停交接（可直接调用，也可由 bundle 路由） | - |
 | [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | v1.2.0 | 将已有测试材料整理为离线 HTML 评审看板，支持六种业务视图和用例双向定位（独立调用） | - |
 | [business-flow-diagram](plugins/testing/skills/business-flow-diagram/SKILL.md) | v1.1.0 | 按场景选择画法，支持同题多稿和 SVG 泳道时序图，可选业务侧、技术侧或双版（独立调用） | - |
 | [test-doc-organizer](plugins/testing/skills/test-doc-organizer/SKILL.md) | v1.2.0 | 按实际场景写测试说明，整理结果和交接记录，按需配图（独立调用） | - |
@@ -129,7 +129,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 121 | 3,127 | 17,766 | 16 |
 | test-case-engineer | 52 | 1,800 | 5,130 | 23 |
-| test-case-executor | 81 | 2,471 | 2,471 | 8 |
+| test-case-executor | 80 | 2,185 | 2,511 | 9 |
 | test-data-generator | 54 | 1,651 | 5,801 | 5 |
 | test-doc-organizer | 174 | 3,472 | 5,963 | 9 |
 | test-review-board | 73 | 2,296 | 8,775 | 9 |
@@ -141,7 +141,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 - change-impact-analyzer 的其他路径估算（Token）为 brief ≈ 1,365、collection-troubleshooting ≈ 6,319、detailed-report ≈ 16,615。
 - state-machine-test-engineer 的其他路径估算（Token）为 anti-pattern-review ≈ 21,155。
 - test-case-engineer 的其他路径估算（Token）为 full ≈ 10,060、project-input ≈ 5,750、requirement-review ≈ 4,431、review ≈ 5,021。
-- test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,101。
+- test-case-executor 的其他路径估算（Token）为 exploration ≈ 3,141。
 - test-doc-organizer 的其他路径估算（Token）为 archive ≈ 4,311、svg-sequence ≈ 13,188。
 
 2 个插件共包含 14 个 Skills，测试插件包含 13 个 Skills 和 2 个可选 MCP 服务。
@@ -295,7 +295,7 @@ Windows 用户可直接运行仓库内的 PowerShell 脚本：
 
 续跑场景在第 5 步核对[探索交接字段](plugins/testing/skills/test-case-executor/assets/handoff.md)，再发送「按原章程和剩余预算继续」。结束后对照两条用例的 `expectations` 和浏览器证据判定结果。`python3 scripts/skill-evals.py --skill test-case-executor` 可校验评测定义。实际执行需要浏览器。
 
-按需留证可试跑 `browser-order-evidence-on-request`。Ego Lite 原生录制指定标签页的 MP4（24 fps 为目标），需要时从原片导出 GIF，无需另装 FFmpeg。 [运行命令与依赖](plugins/testing/skills/test-case-executor/references/evidence-and-results.md#运行命令和依赖)
+按需留证可试跑 `browser-order-evidence-on-request`。Ego Lite 原生录制指定标签页的 MP4（24 fps 为目标），需要时从原片导出 GIF，无需另装 FFmpeg。 [运行命令与依赖](plugins/testing/skills/test-case-executor/references/evidence-capture.md#运行命令和依赖)
 
 自主探索盲测使用 `browser-dispatch-autonomous-blind`。运行以下命令，新建四个相互独立的模拟工作台：
 
