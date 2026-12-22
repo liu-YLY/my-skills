@@ -22,7 +22,7 @@
 | [test-data-generator](skills/test-data-generator/) | v1.1.1 | 子 skill | 项目规则配置 → 可重复数据、边界与异常配方 → 场景验收与独立文件校验 |
 | [frontend-test-preparation](skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 子 skill | 前端导航索引、需求入口和测试前置（链 9） |
 | [test-case-executor](skills/test-case-executor/SKILL.md) | v0.8.0 | 可独立调用 / bundle 可路由 | 逐例执行、回归续跑与已知问题复测 |
-| [exploratory-testing](skills/exploratory-testing/SKILL.md) | v0.1.0 | 可独立调用 / bundle 可路由 | 根据现场自主设计场景、验证发现与交接 |
+| [exploratory-testing](skills/exploratory-testing/SKILL.md) | v0.2.2 | 可独立调用 / bundle 可路由 | 根据现场自主设计场景、验证发现与交接 |
 | [test-review-board](skills/test-review-board/SKILL.md) | v1.2.0 | 独立 skill | 六种业务视图、离线 HTML、用例双向定位、来源和设计缺口 |
 | [business-flow-diagram](skills/business-flow-diagram/SKILL.md) | v1.1.0 | 独立 skill | 按业务问题选图，默认业务侧，可选技术侧或双版，支持图片、离线 HTML 和 Mermaid |
 | [test-doc-organizer](skills/test-doc-organizer/SKILL.md) | v1.2.0 | 独立 skill | 整理测试说明、结果和交接记录，按需调用业务图解配图 |
