@@ -8,6 +8,12 @@ SKILLS = Path(__file__).resolve().parents[1] / "plugins/testing/skills"
 SHARED = (
     "references/execution-basics.md",
     "references/data-and-time.md",
+    "references/evidence-capture.md",
+    "scripts/ego-page-recording.mjs",
+    "scripts/ego-gif-export.mjs",
+    "scripts/vendor/gifenc.esm.js",
+    "scripts/vendor/gifenc-LICENSE.md",
+    "evals/order-filter.html",
 )
 
 
