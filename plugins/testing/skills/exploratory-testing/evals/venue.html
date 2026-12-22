@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>江湾剧院 · 值班台</title>
+<style>
+body{margin:4vh auto;padding:0 16px;max-width:850px;background:#f6f2e9;color:#282e32;font:17px/1.65 system-ui}
+h1,h2{font-family:serif;margin:10px 0}section{background:#fff;padding:18px 22px;border-left:5px solid #a94c30;margin:14px 0}
+button{font:inherit;background:#164d4b;color:white;padding:7px 16px;border:0;border-radius:5px;margin:4px;cursor:pointer}
+button:hover{background:#a94c30}p{margin:6px 0}strong{color:#963915}
+</style>
+<h1>江湾剧院 · 周末值班台</h1>
+小剧场《候鸟》团体票务　／　大剧场周六演出统筹
+<main></main>
+<script>
+const seeded = '__EVAL_VARIANT__' === 'seeded';
+let count=30, day='周六', moved=false, freed=0;
+let encore=false, booked='', ticketNote='', stageNote='';
+const early='20:20', late='21:00';
+function show(title,content,actions){
+  const main=document.querySelector('main');
+  main.innerHTML='<section><h2>'+title+'</h2>'+content+'</section>';
+  for(const [name,fn] of actions){
+    if(!fn) continue;
+    const b=document.createElement('button');
+    b.textContent=name;b.onclick=fn;main.append(b);
+  }
+}
+function home(){
+  show('交接事项','<p>青松学校已订周六午场，带队老师正在核对到场人数和日期。周六另有一笔企业意向单。</p><p>大剧场首演团队希望加演返场曲，巡演团也递交了当晚的场地申请。</p>',
+  [['大剧场排期',stage],['小剧场票务',tickets],['查阅值班记录',log]]);
+}
+function log(){
+  show('最近办理结果','<p>票务　'+(ticketNote||'暂无变更')+'</p><p>舞台　'+(stageNote||'暂无变更')+'</p>',[['回值班台',home]]);
+}
+function tickets(view='list'){
+  const sat=100-40-5-(moved?0:count)+freed;
+  const sun=100-50-(moved?count:0);
+  const summary=`<p>每场 100 席。可售余票扣除散客已售、学校团票和企业锁座。企业意向单未付款也占座，撤销后释放。</p>
+  <p>周六午场　散客已售 40 席，学校 ${moved?0:count} 席，企业锁座 5 席</p><p>周六可售余票 ${sat} 席</p>
+  <p>周日午场　散客已售 50 席，学校 ${moved?count:0} 席，无锁座</p><p>周日可售余票 ${sun} 席</p>
+  <p>青松学校 · ${day}午场 ${count} 席。减订立即放票，整单改签只转移当前团票，散客和企业订单不变。</p><strong>${ticketNote}</strong>`;
+  if(view==='move') return show('核对改签',summary+`<p>将 ${count} 席改至周日午场。</p>`,[
+    ['确认改签',()=>{freed=seeded?30-count:0;moved=true;day='周日';ticketNote='改签成功，已通知带队老师。';tickets()}],['放弃改签',tickets]]);
+  if(view==='school') return show('青松学校订单',summary,[
+    ['整单改至周日',!moved&&(()=>tickets('move'))],
+    ['减订十席',count===30&&(()=>{count-=10;ticketNote='已减订十席。';tickets('school')})],['返回票务',tickets]]);
+  show('小剧场售票表',summary,[['管理学校订单',()=>tickets('school')],
+    ['查企业意向单',()=>show('云杉集团',summary+'<p>待付款，周六午场连座五席，开演前两小时自动撤销。</p>',[['返回票务',tickets]])],['回值班台',home]]);
+}
+function stage(view='list'){
+  const end=encore?'20:00':'19:30';
+  const summary=`<p>周六大剧场 · 首演 18:00 至 ${end}，${encore?'含返场曲':'标准版'}。</p>
+  <p>每场散场后需独占舞台拆台 40 分钟，下场最早可在拆台结束时开演。核验冲突时必须拒绝排入，申请可换档。</p>
+  <p>巡演团 · ${booked?(encore?'返场版后已排入 ':'标准版后已排入 ')+booked+' 开演':'待排期'}，演出时长 90 分钟。</p><strong>${stageNote}</strong>`;
+  if(view===early||view===late) return show('核对巡演申请',summary+'<p>申请开演时间 '+view+'</p>',[
+    ['核验并排入',()=>{
+      if(encore&&view===early&&!seeded) stageNote='排期冲突，未排入，拆台至 20:40。';
+      else {booked=view;stageNote='排期成功，已向巡演团确认档期。'}
+      stage();
+    }],['重新选档',()=>stage('apply')]]);
+  if(view==='apply') return show('巡演团可接受的开演时间',summary,[
+    ['首选档二十点二十',()=>stage(early)],['备选档二十一点',()=>stage(late)],['返回排期',stage]]);
+  if(view==='change') return show('首演节目单',summary+'<p>返场曲将延长演出 30 分钟。</p>',[
+    [encore?'取消返场曲':'增加返场曲',()=>{encore=!encore;stageNote='节目单已更新。';stage()}],['返回排期',stage]]);
+  show('大剧场日程',summary,[['受理巡演申请',!booked&&(()=>stage('apply'))],
+    ['调整首演节目',!booked&&(()=>stage('change'))],['回值班台',home]]);
+}
+home();
+</script></html>

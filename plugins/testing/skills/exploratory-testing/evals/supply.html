@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>装配厂物料台账</title>
+<style>
+body{margin:24px auto;padding:0 16px;max-width:950px;background:#f3f5f3;color:#1b3532;font:16px/1.6 system-ui}
+section{padding:14px 20px;background:white;border:1px solid #dfe6e2;border-radius:10px;margin:12px 0}
+h1,h2,p{margin:4px 0}h1{font-size:24px}h2{font-size:17px;color:#276859}
+button{cursor:pointer;border:1px solid #206659;border-radius:6px;background:#eff8f5;color:#154c43;font:inherit;margin:6px 8px 0 0;padding:5px 12px}
+button:hover{background:#206659;color:white}ol{margin:4px 0;padding-left:25px}
+</style>
+<h1>装配厂 · 线边物料发放</h1>
+<section><h2>申领单 SL-0826　耐油密封圈</h2>
+<p>申领部门　甲线　｜　申请 36 件　｜　每箱 12 件　｜　期初在库 60 件</p>
+<div id="summary"></div></section>
+<section><h2>作业区</h2><div id="actions"></div></section>
+<section><h2>当班流水</h2><ol id="journal"></ol></section>
+<section><h2>仓库执行口径</h2>
+<p>批准后全额预留，发放时同步扣减在库与预留。可用量＝在库量－预留量。终止余量只释放未发部分。</p>
+<p>转交只影响未发部分。每批耗用归签收产线，原批次退料冲减该批签收线耗用。</p>
+<p>首箱有 4 件未用，可整笔申请退料。待验期间仍计入产线耗用，验收合格按实收数入库。退料不恢复申领额度。</p></section>
+<script>
+const seeded = '__EVAL_VARIANT__' === 'seeded';
+const byId = id => document.getElementById(id);
+let status='待审批', line='甲线', held=0, stock=60, sent=0, back='无', a=0, b=0;
+let records=['甲线提交申领单，等待仓库审批。'];
+function action(label, run){
+  const btn=document.createElement('button');
+  btn.textContent=label;
+  btn.onclick=()=>{records.push(run());render()};
+  byId('actions').append(btn);
+}
+function issue(count){
+  const start=sent/12+1, amount=count*12;
+  const charged=seeded && line==='乙线' ? '甲线' : line;
+  if(charged==='甲线') a+=amount; else b+=amount;
+  held-=amount; stock-=amount; sent+=amount;
+  if(!held)status='已发完';
+  return '第'+start+(count>1?'至'+sent/12:'')+'箱　'+line+'签收，计入'+charged+'耗用 '+amount+' 件。';
+}
+function render(){
+  byId('summary').innerHTML='<p>单据状态　'+status+'　｜　累计发放 '+sent+' 件　｜　首箱退料　'+back+'</p>'+
+    '<p>在库 '+stock+' 件　｜　预留 '+held+' 件　｜　可用 '+(stock-held)+' 件'+(held?'　｜　余量领用方　'+line:'')+'</p>'+
+    '<p>净耗用　甲线 '+a+' 件　｜　乙线 '+b+' 件</p>';
+  byId('journal').innerHTML=records.map(s=>'<li>'+s+'</li>').join('');
+  const el=byId('actions'); el.replaceChildren();
+  if(status==='待审批'){
+    action('批准申领',()=>{held=36;status='发放中';return '审批通过，预留 36 件。'});
+    action('退回申请',()=>{status='已退回';return '申请退回，未占用库存。'});
+  }
+  if(held){
+    if(held>12) action('发完剩余整箱',()=>issue(held/12));
+    action('发放一箱',()=>issue(1));
+    if(sent && line==='甲线') action('余量转交乙线',()=>{line='乙线';return '余量 '+held+' 件转交乙线，后续由乙线签收。'});
+    action('终止未发部分',()=>{const n=held;held=0;status='已终止';return '终止发放，释放预留 '+n+' 件。'});
+  }
+  if(sent && back==='无') action('登记首箱退料',()=>{back='待验';return '甲线交回首箱余料 4 件，待验收。'});
+  if(back==='待验'){
+    action('验收合格入库',()=>{
+      const added=seeded && held>0 ? 8 : 4;
+      stock+=added; a-=4; back='已入库';
+      return '首箱退料实收 4 件，在库增加 '+added+' 件，冲减甲线耗用 4 件。';
+    });
+    action('验收不合格退回',()=>{back='已退回';return '余料退还甲线，未入库。'});
+  }
+  if(!el.childElementCount)el.textContent='本单业务已办结。';
+  action('重新模拟',()=>{
+    status='待审批';line='甲线';held=sent=a=b=0;stock=60;back='无';records=[];
+    return '甲线提交申领单，等待仓库审批。';
+  });
+}
+render();
+</script>
+</html>
