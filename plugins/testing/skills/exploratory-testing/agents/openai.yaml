@@ -1,0 +1,4 @@
+interface:
+  display_name: "探索性测试"
+  short_description: "动态设计测试场景，验证业务异常，交付现场证据与剩余风险"
+  default_prompt: "使用 $exploratory-testing 实际探索指定功能，根据现场选择下一步，报告已核实的发现与未覆盖项。"

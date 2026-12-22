@@ -43,6 +43,17 @@
         }
       }
     },
+    "exploratory-testing": {
+      "entry": {"file": "SKILL.md", "budget": 3000, "target": 3000},
+      "modes": {
+        "default": {
+          "description": "自主探索与基础执行，按需查策略、异常判断和交接",
+          "files": ["SKILL.md", "references/execution-basics.md"],
+          "budget": 3900,
+          "target": 3900
+        }
+      }
+    },
     "test-case-engineer": {
       "entry": {
         "file": "SKILL.md",

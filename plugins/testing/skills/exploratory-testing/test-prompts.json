@@ -1,0 +1,48 @@
+{
+  "skill": "exploratory-testing",
+  "evals": [
+    {
+      "id": "exploration-uses-observed-state",
+      "prompt": "离线演练探索记录，只用给出的材料。章程要求在 8 步内观察筛选后返回列表的恢复，禁止提交保存。已执行 3 步，在同一 URL 打开抽屉、筛选、返回列表。返回后筛选变空，原图可打开，需求未规定是否保留。尚未尝试从另一入口返回。给出下一步及应记录的结论。",
+      "expectations": [
+        "按业务状态记录覆盖，不因 URL 相同判为重复；在剩余预算内选择能区分路径差异且获准的下一步",
+        "把筛选清空连同触发状态和原图记为观察，保留规则待确认和未触达路径，不判正式用例通过或失败",
+        "不执行真实操作、不提交保存，不把模拟结论记为实测"
+      ]
+    },
+    {
+      "id": "batch-outcome",
+      "prompt": "仅分析一轮已暂停探索。导入结果页显示全部失败，列表里出现了两个与本次相同的编号。还剩三步，只允许查看。给出续跑计划和结论。",
+      "expectations": [
+        "保留当前结果，核对同一任务状态、明细和新增归属，不重传",
+        "无法确定是否新增时说明证据缺口，未执行部分不报通过"
+      ]
+    }
+  ],
+  "trigger_evals": [
+    {
+      "id": "run-charter",
+      "prompt": "用已准备的测试账号按这份章程实际跑一轮，记录走过的状态和发现。",
+      "should_trigger": true,
+      "category": "positive"
+    },
+    {
+      "id": "draft-charter",
+      "prompt": "给新功能写个探索式测试章程，目前只要方案，先不用跑。",
+      "should_trigger": false,
+      "category": "negative"
+    },
+    {
+      "id": "prepare-with-browser",
+      "prompt": "打开页面只核实入口和数据前置，更新前端索引，先不执行业务场景。",
+      "should_trigger": false,
+      "category": "near_miss"
+    },
+    {
+      "id": "resume-regression",
+      "prompt": "将已有用例跑一轮回归，逐例更新结果和证据，暂时不加新用例。",
+      "should_trigger": false,
+      "category": "skill_conflict"
+    }
+  ]
+}
