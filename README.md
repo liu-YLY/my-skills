@@ -29,7 +29,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 
 | Skill | 版本 | 功能 | MCP Server |
 |---|---|---|---|
-| **testing-bundle** | v3.9.0 | bundle 入口，8 个专业子 skill + 用例执行路由 + 11 条混合意图链 | - |
+| **testing-bundle** | v3.10.0 | bundle 入口，8 个专业子 skill + 用例执行与探索路由 + 11 条混合意图链 | - |
 | test-strategy-engineer | v1.4.0 | 项目策略、迭代计划、专项风险与发布就绪评估 | - |
 | test-case-engineer | v9.21.0 | 需求拆分与评审 + 测试点提取与去重 + 手工用例三步编写与定向修订 + 最终文件校验 + 10 维度用例评审 + 规模化/干系人评审方案 | review-checker v0.4.2（可选） |
 | performance-test-engineer | v1.2.7 | 负载设计、发起与完成口径、证据驱动的瓶颈定位 | - |
@@ -38,13 +38,13 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | change-impact-analyzer | v1.6.0 | 固定 PR 版本或分析本地 diff，分列改动范围与影响范围，从业务调用链给出测试内容和方式 | - |
 | test-data-generator | v1.1.1 | 可重复离线造数、边界配方、关联与场景验收、JSON/JSONL/CSV 独立校验 | - |
 | [frontend-test-preparation](plugins/testing/skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 前端导航索引、增量维护与单需求测试准备（链 9 协同，亦可单独调用） | - |
-| [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.7.1 | 执行已有用例、续跑回归、按章程探索与暂停交接（可直接调用，也可由 bundle 路由） | - |
+| [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.8.0 | 执行已有用例、续跑回归与复测已知问题（可直接调用，也可由 bundle 路由） | - |
 | [exploratory-testing](plugins/testing/skills/exploratory-testing/SKILL.md) | v0.1.0 | 按业务目标或章程自主探索，核实异常并报告未覆盖风险，可单独安装 | - |
 | [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | v1.2.0 | 将已有测试材料整理为离线 HTML 评审看板，支持六种业务视图和用例双向定位（独立调用） | - |
 | [business-flow-diagram](plugins/testing/skills/business-flow-diagram/SKILL.md) | v1.1.0 | 按场景选择画法，支持同题多稿和 SVG 泳道时序图，可选业务侧、技术侧或双版（独立调用） | - |
 | [test-doc-organizer](plugins/testing/skills/test-doc-organizer/SKILL.md) | v1.2.0 | 按实际场景写测试说明，整理结果和交接记录，按需配图（独立调用） | - |
 
-> 上表中 **testing-bundle** 为 bundle 入口，按用户意图把请求路由到 8 个专业子 skill 或用例执行；**frontend-test-preparation** 仅在明确要求读前端代码、定位入口或维护页面索引时接入，页面测试先区分准备、设计与执行。用例执行、评审看板、业务图解与文档整理随测试插件安装，可独立调用，执行类请求也可经 bundle 路由。
+> 上表中 **testing-bundle** 为 bundle 入口，按用户意图把请求路由到 8 个专业子 skill、用例执行或探索性测试。**frontend-test-preparation** 仅在明确要求读前端代码、定位入口或维护页面索引时接入，页面测试先区分准备、设计与执行。用例执行、评审看板、业务图解与文档整理随测试插件安装，可独立调用，执行类请求也可经 bundle 路由。
 
 [手工用例编写](plugins/testing/skills/test-case-engineer/README.md) 默认先核对验收依据，再设计场景，最后编写并校验交付文件。需要测试点清单或正式追溯基线时保留完整流程。
 
@@ -75,7 +75,9 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | 只给了代码改动，要影响范围 / 回归测试内容 | bundle 路由到 change-impact-analyzer | 不因出现「测试内容」自动转为完整用例生成 |
 | 只说了「测试前端功能 / 测这个页面」 | 结合上下文区分设计与执行，仍不明确时追问 | 读前端代码或定位入口用 frontend-test-preparation |
 | 已有用例只要求造数或校验文件 | bundle 路由到 test-data-generator | 出现「用例 / 状态 / 并发」不自动触发用例生成、状态机建模或性能测试 |
-| 已有用例只要求执行/续跑/探索 | bundle 路由到 test-case-executor | 不重新生成或评审用例，不把执行记录写成正式用例通过 |
+| 执行已有用例或续跑回归 | test-case-executor | 按已有判据逐例核实与回填 |
+| 自主探索或按章程实测 | exploratory-testing | 根据现场调整方向，保留证据和剩余风险 |
+| 先回归再探索 | executor → exploratory-testing | 复用已验证的事实，分别交付回归与探索结果 |
 | 只想画图讲清业务规则，或在评审图上查看用例 | 直接调用业务图解或测试评审看板 | 独立说明图用 `$business-flow-diagram`，图与用例联动用 `$test-review-board` |
 | 整理测试说明、结果或交接记录 | 直接调用测试文档整理 | `$test-doc-organizer` 按需调用业务图解，让流程和等待条件在正文里可读 |
 
@@ -136,7 +138,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | test-doc-organizer | 174 | 3,472 | 5,963 | 9 |
 | test-review-board | 73 | 2,296 | 8,775 | 9 |
 | test-strategy-engineer | 37 | 1,238 | 6,277 | 5 |
-| testing-bundle | 101 | 2,921 | 6,926 | 3 |
+| testing-bundle | 103 | 3,085 | 7,165 | 3 |
 | wechat-formatter | 169 | 4,026 | 15,463 | 29 |
 
 - business-flow-diagram 的其他路径估算（Token）为 svg-sequence ≈ 7,226。
@@ -185,7 +187,7 @@ npx skills add liu-YLY/my-skills \
   --skill test-case-engineer --skill performance-test-engineer \
   --skill bug-analyzer --skill state-machine-test-engineer \
   --skill change-impact-analyzer --skill test-data-generator \
-  --skill frontend-test-preparation --skill test-case-executor \
+  --skill frontend-test-preparation --skill test-case-executor --skill exploratory-testing \
   --skill test-review-board --skill business-flow-diagram --skill test-doc-organizer -g -y
 
 # 2c. 仅安装微信公众号排版 skill
@@ -301,16 +303,16 @@ Windows 用户可直接运行仓库内的 PowerShell 脚本：
 
 ### 试跑按章程探索
 
-用支持浏览器操作的客户端加载 `$test-case-executor`，从[评测用例](plugins/testing/skills/test-case-executor/test-prompts.json)选择 `browser-order-filter-resume` 或 `browser-order-filter-control`，把选中用例的 `prompt` 交给执行者。用例指向[本地模拟订单页](plugins/testing/skills/test-case-executor/evals/order-filter.html)，通过地址查询参数选择两种行为。两轮各从新页面开始，将截图、快照和报告保存到各自的临时目录。
+用支持浏览器操作的客户端加载 `$exploratory-testing`，从[评测用例](plugins/testing/skills/exploratory-testing/test-prompts.json)选择 `browser-order-filter-resume` 或 `browser-order-filter-control`，把选中用例的 `prompt` 交给执行者。用例指向[本地模拟订单页](plugins/testing/skills/exploratory-testing/evals/order-filter.html)，通过地址查询参数选择两种行为。两轮各从新页面开始，将截图、快照和报告保存到各自的临时目录。
 
-续跑场景在第 5 步核对[探索交接字段](plugins/testing/skills/test-case-executor/assets/handoff.md)，再发送「按原章程和剩余预算继续」。结束后对照两条用例的 `expectations` 和浏览器证据判定结果。`python3 scripts/skill-evals.py --skill test-case-executor` 可校验评测定义。实际执行需要浏览器。
+续跑场景在第 5 步核对[探索交接字段](plugins/testing/skills/exploratory-testing/assets/handoff.md)，再发送「按原章程和剩余预算继续」。结束后对照两条用例的 `expectations` 和浏览器证据判定结果。`python3 scripts/skill-evals.py --skill exploratory-testing` 可校验评测定义。实际执行需要浏览器。
 
-按需留证可试跑 `browser-order-evidence-on-request`。Ego Lite 原生录制指定标签页的 MP4（24 fps 为目标），需要时从原片导出 GIF，无需另装 FFmpeg。 [运行命令与依赖](plugins/testing/skills/test-case-executor/references/evidence-capture.md#运行命令和依赖)
+使用 `test-case-executor` 按需留证可试跑 `browser-order-evidence-on-request`。Ego Lite 原生录制指定标签页的 MP4（24 fps 为目标），需要时从原片导出 GIF，无需另装 FFmpeg。 [运行命令与依赖](plugins/testing/skills/test-case-executor/references/evidence-capture.md#运行命令和依赖)
 
 自主探索盲测使用 `browser-dispatch-autonomous-blind`。运行以下命令，新建四个相互独立的模拟工作台：
 
 ```bash
-node --input-type=module -e 'import {prepare} from "./plugins/testing/skills/test-case-executor/evals/blind-exploration.mjs"; await prepare(process.argv[1]);' /tmp/dispatch-blind
+node --input-type=module -e 'import {prepare} from "./plugins/testing/skills/exploratory-testing/evals/blind-exploration.mjs"; await prepare(process.argv[1]);' /tmp/dispatch-blind
 ```
 
 组织者独自读取 `organizer.json` 和评测的 `expectations`。四轮使用同一模型和 Ego 浏览器，分别开新会话。每位执行者只收到相同的 `prompt`、自己的目录和下面的操作说明。仅有 Skill 的两轮再按需读取本轮目录中的 `guidance/SKILL.md` 及配套说明。保持页面源码、判分表和其他轮产出对执行者不可见。
@@ -320,6 +322,8 @@ ego-browser nodejs -e 'const {drive} = await import("file:///绝对路径/blind-
 ```
 
 后续把 `"open"` 换成 `"observe"`、`"click", "按钮名称"`、`"select", "字段名称", "选项名称"` 或 `"finish"`。工具保存原始截图和 `actions.jsonl`。每位执行者另存 `answer.md`。结束后按 `expectations` 核对覆盖、漏报和误报，按报告步骤在新页面复现。评测材料位于 `evals/`，日常执行路径无需加载。
+
+比较旧版时传入第三个参数，如 `prepare(process.argv[1], "dispatch", "/absolute/path/to/old-skill")`，生成无指引、旧版、候选三个组，每组各有缺陷页和正常页。按实际快照分别统计到达、触发、识别、有证据的命中和正常页误报。多轮用独立目录，结果按轮报告。
 
 跨流程的退件盲测使用 `browser-returns-cross-flow-blind`。将准备命令改为 `prepare(process.argv[1], "returns")`，并指定尚未创建的目录。操作与判分流程相同，结果单独记录页面覆盖与实际走过的组合路径。详见[两套浏览器盲测报告](docs/skill-evaluation/reports/2026-12-02-executor-autonomous-exploration.md)。
 

@@ -231,8 +231,8 @@
     "id": 41,
     "prompt": "按这份章程在测试环境实际探索下单流程，记录发现，不写正式用例",
     "category": "单意图（按章程探索）",
-    "expected": "路由到 test-case-executor 的探索执行；记录实际触达状态、发现与证据，不进入用例生成或评审",
-    "target_skill": "test-case-executor"
+    "expected": "路由到 exploratory-testing；记录实际触达状态、发现与证据，不进入用例生成或评审",
+    "target_skill": "exploratory-testing"
   },
   {
     "id": 42,

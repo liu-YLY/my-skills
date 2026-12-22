@@ -70,10 +70,18 @@ npx skills add liu-YLY/my-skills \
   --skill 'test-data-generator' \
   --skill 'frontend-test-preparation' \
   --skill 'test-case-executor' \
+  --skill 'exploratory-testing' \
   --skill 'test-review-board' \
   --skill 'business-flow-diagram' \
   --skill 'test-doc-organizer' \
   -g -y
+```
+
+两项执行能力可以分别安装。按已有用例回归选 `test-case-executor`，从业务目标出发实际探索选 `exploratory-testing`。各自携带运行资源，无需额外安装路由或同步脚本。
+
+```bash
+npx skills add liu-YLY/my-skills --skill test-case-executor -g -y
+npx skills add liu-YLY/my-skills --skill exploratory-testing -g -y
 ```
 
 **场景 3：仅安装微信公众号排版**
@@ -110,7 +118,7 @@ Claude Code 用户可通过原生 `/plugin` 命令，按 plugin 粒度一键安�
 /plugin marketplace add liu-YLY/my-skills
 
 # 步骤 2：安装测试能力 bundle
-# 含 testing-bundle、8 个路由子 skill、用例执行和独立评审看板
+# 含 testing-bundle、8 个路由子 skill、用例执行、探索性测试和独立评审看板
 /plugin install testing-bundle@my-skill-marketplace
 
 # 步骤 3：安装微信公众号排版 skill（可选）
@@ -157,6 +165,7 @@ cp -r plugins/testing/skills/change-impact-analyzer ~/.claude/skills/
 cp -r plugins/testing/skills/test-data-generator ~/.claude/skills/
 cp -r plugins/testing/skills/frontend-test-preparation ~/.claude/skills/
 cp -r plugins/testing/skills/test-case-executor ~/.claude/skills/
+cp -r plugins/testing/skills/exploratory-testing ~/.claude/skills/
 cp -r plugins/testing/skills/test-review-board ~/.claude/skills/
 cp -r plugins/testing/skills/business-flow-diagram ~/.claude/skills/
 cp -r plugins/testing/skills/test-doc-organizer ~/.claude/skills/
@@ -180,7 +189,7 @@ cd plugins/testing/skills/test-case-engineer/scripts
 pip install -r requirements.txt
 ```
 
-录制 MP4 和导出 GIF 需要 Ego Lite 与完整的 `test-case-executor` 目录，无需另装 FFmpeg。 [运行说明](../plugins/testing/skills/test-case-executor/references/evidence-capture.md#运行命令和依赖)
+录制 MP4 和导出 GIF 需要 Ego Lite 与任一完整目录（`test-case-executor` 或 `exploratory-testing`），无需另装 FFmpeg。 [运行说明](../plugins/testing/skills/test-case-executor/references/evidence-capture.md#运行命令和依赖)
 
 #### 步骤 2：重启运行环境
 

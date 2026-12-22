@@ -1,6 +1,6 @@
 ---
 name: testing-bundle
-version: 3.9.0
+version: 3.10.0
 description: >-
   Use when user has mixed, ambiguous, or explicitly routing-required testing requests —
   e.g. "analyze bug AND generate test cases", "design strategy AND generate layered cases",
@@ -10,7 +10,7 @@ description: >-
   or "not sure which testing capability is needed".
   For single-intent requests (test cases only, strategy only, performance only, bug analysis only,
   state-machine only, change-impact only, frontend navigation preparation only,
-  offline test-data generation/validation only, existing-case execution only),
+  offline test-data generation/validation only, existing-case execution or autonomous exploration only),
   the corresponding sub-skill handles directly without bundle routing.
   Standalone business diagrams use business-flow-diagram. Interactive test-review
   boards linking business nodes to test points and cases use test-review-board.
@@ -19,7 +19,7 @@ description: >-
   This is a bundle entry that routes to test-strategy-engineer, test-case-engineer,
   performance-test-engineer, bug-analyzer, state-machine-test-engineer,
   change-impact-analyzer, frontend-test-preparation, test-data-generator,
-  or test-case-executor.
+  test-case-executor, or exploratory-testing.
 keywords:
   - 测试bundle
   - 测试路由
@@ -30,7 +30,7 @@ keywords:
 
 # Testing Bundle
 
-测试能力 bundle 入口：统一路由到 8 个专业子 skill（策略、用例、性能、缺陷根因、状态机、变更影响、前端准备、离线数据）和独立用例执行 skill，只判断与传递上下文，不实现专业流程。各能力均可独立调用，随 testing plugin 整体安装。
+测试能力 bundle 入口：统一路由到 8 个专业子 skill（策略、用例、性能、缺陷根因、状态机、变更影响、前端准备、离线数据）和用例执行、探索性测试，只判断与传递上下文，不实现专业流程。各能力均可独立调用，随 testing plugin 整体安装。
 
 ## 独立图解、评审看板与文档整理
 
@@ -53,7 +53,8 @@ keywords:
 | 迭代安排、发布就绪评估、项目级策略、测试计划、测试分层、风险矩阵、准入准出、测试范围与优先级 | **test-strategy-engineer** |
 | 测试用例、编写/生成用例、测试点、需求分析、用例评审、单功能测试策略；评审方案、覆盖度汇报、评审会材料、用例太多评不完 | **test-case-engineer** |
 | 需求评审、PRD 评审、评审需求文档、需求文档检查、需求问题清单 | **test-case-engineer**（需求评审模式） |
-| 执行已有用例、续跑回归、按章程实际探索、回填结果或记录探索发现 | **test-case-executor** |
+| 执行已有用例、回归续跑、已知问题复测、回填结果 | **test-case-executor** |
+| 实际自主探索、按章程测试、续跑探索、查找未知问题 | **exploratory-testing** |
 | 读前端代码、页面索引、前端导航索引、需求入口定位、测试账号与数据状态、更新页面索引 | **frontend-test-preparation** |
 | Bug 分析、根因、缺陷定位、复现、5 Whys、鱼骨图、防御性用例反推 | **bug-analyzer** |
 | 性能测试、负载/压力/并发测试、TPS、响应时间、瓶颈、容量评估 | **performance-test-engineer** |
@@ -68,7 +69,8 @@ keywords:
 - 仅对照需求查用例覆盖 → 用例评审。另要核对代码变更才接变更分析。只整理已有结果 → 文档整理。判断是否可发布 → 测试策略。
 - 要求撰写/润色 PRD，而非找需求问题 → 不进入需求评审；需求评审只针对已有 PRD/需求文档
 - 已有用例/场景/组合矩阵只要准备或检查数据 → test-data-generator；出现「用例/订单状态/并发」不自动触发用例、状态机或性能
-- 已有用例只评审 → test-case-engineer；只执行/续跑/探索 → test-case-executor；同时要求评审与执行 → 链 11（先评审后执行），分别交付评审结论与执行记录
+- 已有用例只评审 → test-case-engineer；只执行用例/续跑回归 → test-case-executor；同时要求评审与执行 → 链 11（先评审后执行），分别交付评审结论与执行记录
+- 仅写探索章程 → test-case-engineer。回归后补探索 → test-case-executor 交接实际环境、身份、已证事实、未决请求和恢复责任给 exploratory-testing。沿用原预算和授权，不重放已完成动作，探索结果不回填正式用例。
 - 执行中发现缺陷或需要补充用例 → 按实际证据转交 bug-analyzer 或 test-case-engineer；仅执行不把探索发现写成正式用例通过
 ## 混合意图链
 
@@ -93,7 +95,7 @@ keywords:
 约束：
 
 - 只路由，不实现能力；不默认或随机路由
-- 执行请求默认 test-case-executor，评审/设计请求默认 test-case-engineer；同一对象按动作分流
+- 用例执行选 test-case-executor，自主探索选 exploratory-testing，评审/设计请求默认 test-case-engineer；同一对象按动作分流
 - 性能类默认 performance，仅瓶颈指向代码逻辑层才转 bug-analyzer
 - strategy 是并列 peer，不是必经入口
 - 混合意图按业务依赖转交；已授权内连续执行，文末列依据与未决
