@@ -39,7 +39,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | test-data-generator | v1.1.1 | 可重复离线造数、边界配方、关联与场景验收、JSON/JSONL/CSV 独立校验 | - |
 | [frontend-test-preparation](plugins/testing/skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 前端导航索引、增量维护与单需求测试准备（链 9 协同，亦可单独调用） | - |
 | [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.8.0 | 执行已有用例、续跑回归与复测已知问题（可直接调用，也可由 bundle 路由） | - |
-| [exploratory-testing](plugins/testing/skills/exploratory-testing/SKILL.md) | v0.2.2 | 按业务目标或章程自主探索，核实异常并报告未覆盖风险，可单独安装 | - |
+| [exploratory-testing](plugins/testing/skills/exploratory-testing/SKILL.md) | v0.3.0 | 按范围、风险或指定路线实际探索，核实异常并报告未覆盖风险，可单独安装 | - |
 | [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | v1.2.0 | 将已有测试材料整理为离线 HTML 评审看板，支持六种业务视图和用例双向定位（独立调用） | - |
 | [business-flow-diagram](plugins/testing/skills/business-flow-diagram/SKILL.md) | v1.1.0 | 按场景选择画法，支持同题多稿和 SVG 泳道时序图，可选业务侧、技术侧或双版（独立调用） | - |
 | [test-doc-organizer](plugins/testing/skills/test-doc-organizer/SKILL.md) | v1.2.0 | 按实际场景写测试说明，整理结果和交接记录，按需配图（独立调用） | - |
@@ -76,7 +76,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | 只说了「测试前端功能 / 测这个页面」 | 结合上下文区分设计与执行，仍不明确时追问 | 读前端代码或定位入口用 frontend-test-preparation |
 | 已有用例只要求造数或校验文件 | bundle 路由到 test-data-generator | 出现「用例 / 状态 / 并发」不自动触发用例生成、状态机建模或性能测试 |
 | 执行已有用例或续跑回归 | test-case-executor | 按已有判据逐例核实与回填 |
-| 自主探索或按章程实测 | exploratory-testing | 根据现场调整方向，保留证据和剩余风险 |
+| 自主探索、沿路线或按章程实测 | exploratory-testing | 根据现场调整方向，保留证据和剩余风险 |
 | 先回归再探索 | executor → exploratory-testing | 复用已验证的事实，分别交付回归与探索结果 |
 | 只想画图讲清业务规则，或在评审图上查看用例 | 直接调用业务图解或测试评审看板 | 独立说明图用 `$business-flow-diagram`，图与用例联动用 `$test-review-board` |
 | 整理测试说明、结果或交接记录 | 直接调用测试文档整理 | `$test-doc-organizer` 按需调用业务图解，让流程和等待条件在正文里可读 |
@@ -128,7 +128,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | bug-analyzer | 151 | 2,999 | 7,261 | 6 |
 | business-flow-diagram | 67 | 1,981 | 1,981 | 2 |
 | change-impact-analyzer | 45 | 1,365 | 9,746 | 6 |
-| exploratory-testing | 29 | 982 | 1,308 | 9 |
+| exploratory-testing | 38 | 1,251 | 1,577 | 9 |
 | frontend-test-preparation | 91 | 2,896 | 3,867 | 1 |
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 121 | 3,127 | 17,766 | 16 |
@@ -297,7 +297,15 @@ Windows 用户可直接运行仓库内的 PowerShell 脚本：
 
 单独安装 `npx skills add liu-YLY/my-skills --skill exploratory-testing -g -y`，也可以只复制 [exploratory-testing](plugins/testing/skills/exploratory-testing/) 目录。无需安装其他 Skill，实际操作仍需相应工具、环境和权限。
 
-> 使用 $exploratory-testing，以普通运营身份探索订单筛选与详情返回。最多 12 次操作，只允许浏览、筛选和导航。请根据观察选择下一步，保留可复核的证据，说明未验证的风险。
+用 `$exploratory-testing` 直接描述要查的内容，无需选择模式。以下示例均以普通运营身份进行，最多 12 次操作，只允许浏览、筛选和导航。
+
+| 你可以这样说 | AI 如何开始 |
+|---|---|
+| 帮我探索一下订单工作台。 | 先走一项实际任务，从观察到的依赖中选风险深入验证。 |
+| 查查运营会不会把其他订单的信息当成当前订单的。 | 围绕订单归属选择对照和核对入口，自主设计路径。 |
+| 沿筛选、打开详情、返回列表的顺序探索，重点看是否仍是原来的订单。 | 保留必经步骤和终点核验，围绕订单归属分支，查完接回原路线。 |
+
+给出路线和目标时两者都保留。明确要求只走原路线时不另开分支。仅执行已有用例并回填结果时使用 `$test-case-executor`。
 
 维护共享文件时只修改 `test-case-executor` 中的源文件，再运行 `python3 scripts/sync-execution-resources.py` 并提交同步结果。CI 通过 `--check` 核对两份资源，安装后各自读取本目录。
 
