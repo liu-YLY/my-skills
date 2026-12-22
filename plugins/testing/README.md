@@ -22,7 +22,7 @@
 | [test-data-generator](skills/test-data-generator/) | v1.1.1 | 子 skill | 项目规则配置 → 可重复数据、边界与异常配方 → 场景验收与独立文件校验 |
 | [frontend-test-preparation](skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 子 skill | 前端导航索引、需求入口和测试前置（链 9） |
 | [test-case-executor](skills/test-case-executor/SKILL.md) | v0.8.0 | 可独立调用 / bundle 可路由 | 逐例执行、回归续跑与已知问题复测 |
-| [exploratory-testing](skills/exploratory-testing/SKILL.md) | v0.2.2 | 可独立调用 / bundle 可路由 | 根据现场自主设计场景、验证发现与交接 |
+| [exploratory-testing](skills/exploratory-testing/SKILL.md) | v0.3.1 | 可独立调用 / bundle 可路由 | 按范围、风险或指定路线探索，根据现场分支并核实结果 |
 | [test-review-board](skills/test-review-board/SKILL.md) | v1.2.0 | 独立 skill | 六种业务视图、离线 HTML、用例双向定位、来源和设计缺口 |
 | [business-flow-diagram](skills/business-flow-diagram/SKILL.md) | v1.1.0 | 独立 skill | 按业务问题选图，默认业务侧，可选技术侧或双版，支持图片、离线 HTML 和 Mermaid |
 | [test-doc-organizer](skills/test-doc-organizer/SKILL.md) | v1.2.0 | 独立 skill | 整理测试说明、结果和交接记录，按需调用业务图解配图 |
@@ -39,7 +39,7 @@ test-data-generator 可独立调用，也可经 bundle 路由或链 8 协同；�
 
 用 `$test-doc-organizer` 整理测试说明、结果和交接记录。需要把流程、状态变化或等待条件画进正文时，按需调用 `$business-flow-diagram`。
 
-用 `$test-case-executor` 执行已有用例，用 `$exploratory-testing` 从业务目标或章程开展实际探索。探索模式记录实际触达的状态、发现和证据。只编写探索章程时走用例设计流程。 [按需录屏](skills/test-case-executor/references/evidence-capture.md#按需录屏)
+用 `$test-case-executor` 执行已有用例，用 `$exploratory-testing` 从产品范围、风险目标、指定路线或已有章程开展实际探索。探索模式记录实际触达的状态、发现和证据。只编写探索章程时走用例设计流程。 [按需录屏](skills/test-case-executor/references/evidence-capture.md#按需录屏)
 
 **可选配套**：[state-machine-testing MCP Server](mcp-servers/state-machine-testing/) v0.8.7 — 为 state-machine-test-engineer 提供 5 个工具（build / validate / generate / export / coverage，协议层 stdio + HTTP 已端到端联调验证），未安装时降级为纯 LLM 推理。
 
