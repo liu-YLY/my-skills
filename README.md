@@ -39,7 +39,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | test-data-generator | v1.1.1 | 可重复离线造数、边界配方、关联与场景验收、JSON/JSONL/CSV 独立校验 | - |
 | [frontend-test-preparation](plugins/testing/skills/frontend-test-preparation/SKILL.md) | v1.0.1 | 前端导航索引、增量维护与单需求测试准备（链 9 协同，亦可单独调用） | - |
 | [test-case-executor](plugins/testing/skills/test-case-executor/SKILL.md) | v0.8.0 | 执行已有用例、续跑回归与复测已知问题（可直接调用，也可由 bundle 路由） | - |
-| [exploratory-testing](plugins/testing/skills/exploratory-testing/SKILL.md) | v0.3.0 | 按范围、风险或指定路线实际探索，核实异常并报告未覆盖风险，可单独安装 | - |
+| [exploratory-testing](plugins/testing/skills/exploratory-testing/SKILL.md) | v0.3.1 | 按范围、风险或指定路线实际探索，核实异常并报告未覆盖风险，可单独安装 | - |
 | [test-review-board](plugins/testing/skills/test-review-board/SKILL.md) | v1.2.0 | 将已有测试材料整理为离线 HTML 评审看板，支持六种业务视图和用例双向定位（独立调用） | - |
 | [business-flow-diagram](plugins/testing/skills/business-flow-diagram/SKILL.md) | v1.1.0 | 按场景选择画法，支持同题多稿和 SVG 泳道时序图，可选业务侧、技术侧或双版（独立调用） | - |
 | [test-doc-organizer](plugins/testing/skills/test-doc-organizer/SKILL.md) | v1.2.0 | 按实际场景写测试说明，整理结果和交接记录，按需配图（独立调用） | - |
@@ -128,7 +128,7 @@ My Skill 是一个 AI 驱动的技能集合项目，旨在通过人工智能技�
 | bug-analyzer | 151 | 2,999 | 7,261 | 6 |
 | business-flow-diagram | 67 | 1,981 | 1,981 | 2 |
 | change-impact-analyzer | 45 | 1,365 | 9,746 | 6 |
-| exploratory-testing | 38 | 1,251 | 1,577 | 9 |
+| exploratory-testing | 38 | 1,311 | 1,637 | 9 |
 | frontend-test-preparation | 91 | 2,896 | 3,867 | 1 |
 | performance-test-engineer | 51 | 1,226 | 7,283 | 5 |
 | state-machine-test-engineer | 121 | 3,127 | 17,766 | 16 |
@@ -304,6 +304,8 @@ Windows 用户可直接运行仓库内的 PowerShell 脚本：
 | 帮我探索一下订单工作台。 | 先走一项实际任务，从观察到的依赖中选风险深入验证。 |
 | 查查运营会不会把其他订单的信息当成当前订单的。 | 围绕订单归属选择对照和核对入口，自主设计路径。 |
 | 沿筛选、打开详情、返回列表的顺序探索，重点看是否仍是原来的订单。 | 保留必经步骤和终点核验，围绕订单归属分支，查完接回原路线。 |
+
+若多个来源当前值相同，先在授权范围内让它们可区分，再触发并核对取值。若要查已生成结果是否随来源变化，先保留结果，再改来源并回查。
 
 给出路线和目标时两者都保留。明确要求只走原路线时不另开分支。仅执行已有用例并回填结果时使用 `$test-case-executor`。
 
